@@ -79,7 +79,7 @@ export default {
             
             if (confirmation.customId === 'confirm') {
                 await interaction.guild!.members.ban(targetMember);
-                await confirmation.update({ content: `${emojis.rightArrow2} ${targetMember.user.username} has been banned for reason: ${reason}`, components: [] });
+                await confirmation.update({ content: `${emojis.rightArrow2} ${targetMember.user.username} has been banned with reason: ${reason}`, components: [] });
             } else if (confirmation.customId === 'cancel') {
                 await confirmation.update({ content: `${emojis.rightArrow2} Cancelled.`, components: [] });
             }
