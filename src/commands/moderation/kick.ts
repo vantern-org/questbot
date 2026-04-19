@@ -59,7 +59,7 @@ export default {
 
 		const confirm = new ButtonBuilder()
             .setCustomId('confirm')
-			.setLabel('Confirm Ban')
+			.setLabel('Confirm Kick')
 			.setStyle(ButtonStyle.Danger)
         
         const cancel = new ButtonBuilder()
@@ -69,7 +69,7 @@ export default {
         
         const row = new ActionRowBuilder<ButtonBuilder>().addComponents(cancel, confirm);
         const response = await interaction.reply({
-			content: `${emojis.rightArrow1} Are you sure you want to kick ${targetMember.user.username} for reason: ${reason}?`,
+			content: `${emojis.rightArrow1} Are you sure you want to kick ${targetMember.user.username} with reason: ${reason}?`,
 			components: [row],
             withResponse: true,
 		});
