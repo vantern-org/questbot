@@ -9,8 +9,8 @@ import {
 	type SlashCommandStringOption,
 	type SlashCommandSubcommandBuilder,
 } from 'discord.js';
-import ms, { type StringValue } from 'ms';
 import { containsBlockedWord } from '#lib/automod.js';
+import { parseDuration } from '#lib/duration.js';
 import { LimitError } from '#lib/limits.js';
 import { logger } from '#lib/logger.js';
 import { scheduleReminder, unscheduleReminder } from '#lib/reminderScheduler.js';
@@ -33,7 +33,11 @@ export class ReminderCommand extends Command {
 						.setName('add')
 						.setDescription('Set a new reminder.')
 						.addStringOption((option: SlashCommandStringOption) =>
-							option.setName('duration').setDescription('When to remind you').setRequired(true).setMaxLength(20),
+							option
+								.setName('duration')
+								.setDescription('When to remind you')
+								.setRequired(true)
+								.setMaxLength(20),
 						)
 						.addStringOption((option: SlashCommandStringOption) =>
 							option.setName('message').setDescription('What to remind you about').setRequired(true).setMaxLength(1000),
@@ -57,8 +61,8 @@ export class ReminderCommand extends Command {
 			const durationStr = interaction.options.getString('duration', true);
 			const message = interaction.options.getString('message', true);
 
-			const duration = ms(durationStr as StringValue);
-			if (typeof duration !== 'number' || Number.isNaN(duration) || duration <= 0) {
+			const duration = parseDuration(durationStr);
+			if (duration === undefined || duration <= 0) {
 				await interaction.reply({
 					embeds: [errorEmbed(`${emojis.rightArrow2} Invalid duration.`)],
 					flags: MessageFlags.Ephemeral,
