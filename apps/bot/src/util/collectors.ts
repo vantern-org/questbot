@@ -14,6 +14,14 @@ import type {
 } from 'discord.js';
 import { logger } from '#lib/logger.js';
 
+export function createSessionCollector(
+	message: Message,
+	filter: (i: MessageComponentInteraction) => boolean,
+	idle: number = 5 * 60_000, // 5 min max idle time
+) {
+	return message.createMessageComponentCollector<MessageComponentType>({ filter, idle, time: 14 * 60_000 }); // 15 min max
+}
+
 export async function awaitMessageComponentSafe(
 	message: Message,
 	options: { filter?: (i: MessageComponentInteraction) => boolean; time?: number },
