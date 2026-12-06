@@ -41,7 +41,7 @@
 		"zod": "^4.6.6"
 	},
 	"devDependencies": {
-		"@sapphire/ts-config": "^5.0.3",
+		"@sapphire/ts-config": "^6.0.0",
 		"@types/node": "^26.6.5",
 		"concurrently": "^10.0.6",
 		"rimraf": "^6.1.3",
