@@ -24,6 +24,7 @@ import { createHoneypot, deleteHoneypot } from '#lib/honeypot.js';
 import { logger } from '#lib/logger.js';
 import { logSettingsChange } from '#lib/logging.js';
 import { getSettings, type ServerSettings, updateSettings } from '#lib/settings.js';
+import { createSessionCollector } from '#utils/collectors.js';
 import { errorEmbed, infoEmbed } from '#utils/embeds.js';
 import { emojis } from '#utils/emoji.js';
 import { promptForModalInput } from '#utils/modals.js';
@@ -536,10 +537,7 @@ export class SettingsCommand extends Command {
 				return;
 			}
 
-			const collector = settingChoice.message.createMessageComponentCollector({
-				filter: collectorFilter,
-				time: 60_000,
-			});
+			const collector = createSessionCollector(settingChoice.message, collectorFilter);
 
 			collector.on('collect', async (i) => {
 				if (i.customId === 'welcomeToggle' && i.isStringSelectMenu()) {

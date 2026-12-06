@@ -57,7 +57,7 @@ async function runCollector(
 	handler: (i: MessageComponentInteraction, stop: () => void) => Promise<void>,
 ): Promise<boolean> {
 	return new Promise((resolve) => {
-		const collector = message.createMessageComponentCollector({ filter, time: timeout });
+		const collector = message.createMessageComponentCollector({ filter, idle: timeout });
 		let stopped = false;
 
 		const stop = () => {

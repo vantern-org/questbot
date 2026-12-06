@@ -12,6 +12,7 @@ import {
 	MessageFlags,
 } from 'discord.js';
 import { logger } from '#lib/logger.js';
+import { createSessionCollector } from '#utils/collectors.js';
 import { emojis } from '#utils/emoji.js';
 
 const CMDS_PAGE = 5; // amount of cmds displayed per page
@@ -83,10 +84,11 @@ export class HelpCommand extends Command {
 
 		let page = 0;
 
-		const collector = response.resource!.message!.createMessageComponentCollector({
-			filter: (i: MessageComponentInteraction) => i.user.id === interaction.user.id,
-			time: 120_000, // 2m, normally 1m but people will be reading help longer if not browsing
-		});
+		const collector = createSessionCollector(
+			response.resource!.message!,
+			(i: MessageComponentInteraction) => i.user.id === interaction.user.id,
+			120_000,
+		);
 
 		collector.on('collect', async (i) => {
 			page += i.customId === 'helpNext' ? 1 : -1;
