@@ -31,7 +31,7 @@ export class ConfessCommand extends Command {
 	// I believe this command still needs some touchups
 
 	public override registerApplicationCommands(_registry: Command.Registry) {
-		_registry.registerChatInputCommand((builder) => builder.setName('confess').setDescription('Create a confession'));
+		_registry.registerChatInputCommand((builder) => builder.setName('confess').setDescription('Create a confession.'));
 	}
 
 	public override async chatInputRun(interaction: Command.ChatInputCommandInteraction) {
