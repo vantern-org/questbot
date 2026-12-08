@@ -16,7 +16,7 @@ import {
 } from 'discord.js';
 import ms, { type StringValue } from 'ms';
 import { scheduleUnban } from '#lib/banScheduler.js';
-import { applyBan, createBan } from '#lib/bans.js';
+import { applyBan, createBan, markBotBan } from '#lib/bans.js';
 import { logger } from '#lib/logger.js';
 import { runConfirmedAction } from '#utils/collectors.js';
 import { errorEmbed, infoEmbed, successEmbed } from '#utils/embeds.js';
@@ -152,6 +152,7 @@ export class BanCommand extends Command {
 							reason,
 						);
 						await scheduleUnban(ban);
+						markBotBan(interaction.guild.id, targetMember.id); // needed so guildBanAdd doesn't remove Quest's ban record and temp ban timer
 						await applyBan(interaction.guild, targetMember.id, reason);
 						await targetMember
 							.send(

@@ -5,6 +5,23 @@
 import { prisma } from '@questbot/database';
 import { type Guild, PermissionFlagsBits } from 'discord.js';
 
+const pendingBotBans = new Map<string, number>();
+
+export function markBotBan(guildId: string, userId: string) {
+	const now = Date.now();
+	for (const [key, expires] of pendingBotBans) {
+		if (expires <= now) pendingBotBans.delete(key);
+	}
+	pendingBotBans.set(`${guildId}:${userId}`, now + 30_000);
+}
+
+export function consumeBotBan(guildId: string, userId: string): boolean {
+	const key = `${guildId}:${userId}`;
+	const expires = pendingBotBans.get(key);
+	pendingBotBans.delete(key);
+	return expires !== undefined && expires > Date.now();
+}
+
 export async function createBan(
 	guildId: string,
 	guildName: string,

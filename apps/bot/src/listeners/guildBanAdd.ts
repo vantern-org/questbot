@@ -4,6 +4,9 @@
 
 import { Listener } from '@sapphire/framework';
 import { AuditLogEvent, EmbedBuilder, Events, type GuildBan } from 'discord.js';
+import { discardBanRecord } from '#lib/banScheduler.js';
+import { consumeBotBan } from '#lib/bans.js';
+import { logger } from '#lib/logger.js';
 import { getRecentAuditLogEntry, logEmbed } from '#lib/logging.js';
 
 export class GuildBanAddListener extends Listener<typeof Events.GuildBanAdd> {
@@ -15,6 +18,10 @@ export class GuildBanAddListener extends Listener<typeof Events.GuildBanAdd> {
 	}
 
 	public async run(ban: GuildBan) {
+		if (!consumeBotBan(ban.guild.id, ban.user.id)) { // did it come from the bot or not
+			await discardBanRecord(ban.guild.id, ban.user.id).catch((err) => logger.error(err));
+		}
+
 		const auditEntry = await getRecentAuditLogEntry(ban.guild, AuditLogEvent.MemberBanAdd, ban.user.id);
 
 		const embed = new EmbedBuilder()
