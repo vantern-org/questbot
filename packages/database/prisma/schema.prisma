@@ -129,6 +129,7 @@ model Ban {
   userId    String
   reason    String?
   expiresAt DateTime?
+  bannedAt  DateTime  @default(now())
   createdAt DateTime  @default(now())
 
   server Server @relation(fields: [guildId], references: [id], onDelete: Cascade)
