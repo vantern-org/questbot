@@ -13,9 +13,9 @@ import {
 	ModalBuilder,
 	PermissionFlagsBits,
 } from 'discord.js';
-import { successEmbed } from '#utils/embeds.js';
+import { Colors, successEmbed } from '#utils/embeds.js';
 import { emojis } from '#utils/emoji.js';
-import { channelPicker, rolePicker, text } from '#utils/panels.js';
+import { card, channelPicker, divider, heading, rolePicker, text } from '#utils/panels.js';
 import { actionId, type ModuleContext, type SettingsModule } from './types.js';
 
 function configured({ settings }: ModuleContext) {
@@ -106,10 +106,23 @@ export const TicketsModule: SettingsModule = {
 			}
 
 			await channel.send({
-				content: '**Create a ticket by clicking the button below!**',
+				flags: MessageFlags.IsComponentsV2,
 				components: [
-					new ActionRowBuilder<ButtonBuilder>().addComponents(
-						new ButtonBuilder().setCustomId('create-ticket').setLabel('Create Ticket').setStyle(ButtonStyle.Success),
+					card(
+						[
+							heading(
+								'Ticket',
+								'Need help with something? Open a ticket by clicking the button below.',
+							),
+							divider(),
+							new ActionRowBuilder<ButtonBuilder>().addComponents(
+								new ButtonBuilder()
+									.setCustomId('create-ticket')
+									.setLabel('Create Ticket')
+									.setStyle(ButtonStyle.Secondary),
+							),
+						],
+						Colors.info,
 					),
 				],
 			});
