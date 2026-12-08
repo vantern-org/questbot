@@ -3,7 +3,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { prisma } from '@questbot/database';
-import { type Guild, PermissionFlagsBits } from 'discord.js';
+import { AuditLogEvent, type Guild, PermissionFlagsBits } from 'discord.js';
+import { logger } from './logger.js';
 
 const pendingBotBans = new Map<string, number>();
 
@@ -37,7 +38,7 @@ export async function createBan(
 	return prisma.ban.upsert({
 		where: { guildId_userId: { guildId, userId } },
 		create: { guildId, userId, expiresAt, reason },
-		update: { expiresAt, reason },
+		update: { expiresAt, reason, bannedAt: new Date() },
 	});
 }
 
@@ -83,4 +84,28 @@ export async function removeBan(guild: Guild, userId: string): Promise<boolean> 
 
 	await clearBans(guild.id, userId);
 	return true;
+}
+
+// checks the audit log for an unban made while the bot was offline
+export async function hasMissedUnban(guild: Guild, userId: string, since: Date): Promise<boolean> {
+	if (!guild.members.me?.permissions.has(PermissionFlagsBits.ViewAuditLog)) return false;
+
+	let before: string | undefined;
+	while (true) {
+		const logs = await guild
+			.fetchAuditLogs({ type: AuditLogEvent.MemberBanRemove, limit: 100, before })
+			.catch((err) => {
+				logger.error(err);
+				return null;
+			});
+		if (!logs) return false;
+
+		for (const entry of logs.entries.values()) {
+			if (entry.createdTimestamp <= since.getTime()) return false;
+			if (entry.targetId === userId) return true;
+		}
+
+		if (logs.entries.size < 100) return false;
+		before = logs.entries.last()?.id;
+	}
 }

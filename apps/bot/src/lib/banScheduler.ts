@@ -5,7 +5,7 @@
 import { Prisma, prisma } from '@questbot/database';
 import type { Client } from 'discord.js';
 import { getShardInfo, type ShardInfo, shardOwns } from '#utils/sharding.js';
-import { clearBans, getBan, removeBan } from './bans.js';
+import { clearBans, getBan, hasMissedUnban, removeBan } from './bans.js';
 import { logger } from './logger.js';
 import { createShardQueue } from './queue.js';
 
@@ -23,7 +23,7 @@ export function initBanScheduler(client: Client): void {
 		if (!ban?.expiresAt || ban.expiresAt.getTime() !== job.data.expiresAt) return;
 
 		const guild = client.guilds.cache.get(job.data.guildId);
-		if (guild) {
+		if (guild && !(await hasMissedUnban(guild, job.data.userId, ban.bannedAt))) {
 			await removeBan(guild, job.data.userId);
 		} else {
 			await prisma.ban.deleteMany({ where: { id: ban.id } });
