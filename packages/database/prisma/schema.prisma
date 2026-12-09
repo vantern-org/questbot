@@ -85,6 +85,7 @@ model Server {
   autoroles    AutoRole[]
   automodRules AutoModRule[]
   confessions  Confession[]
+  pendingConfessions PendingConfession[]
   afks         Afk[]
   giveaways    Giveaway[]
   channels     Channel[]
@@ -216,6 +217,22 @@ model Confession {
 
   @@index([guildId])
   @@map("confessions")
+}
+
+model PendingConfession {
+  messageId String   @id
+  guildId   String
+  channelId String
+  creatorId String
+  content   String
+  anonymous Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  server Server @relation(fields: [guildId], references: [id], onDelete: Cascade)
+
+  @@index([guildId])
+  @@index([channelId])
+  @@map("pending_confessions")
 }
 
 model ConfessionBlacklist {

@@ -12,6 +12,9 @@ export type ServerSettings = {
 	staffRole: string | null;
 	confessionChannelId: string | null;
 	confessionEnabled: boolean;
+	confessionAnonymous: boolean;
+	confessionApproval: boolean;
+	confessionApprovalChannelId: string | null;
 	loggingEnabled?: boolean;
 	loggingChannelId?: string | null;
 	haikuEnabled?: boolean;
@@ -34,6 +37,9 @@ export const DefaultSettings: ServerSettings = {
 	staffRole: null,
 	confessionChannelId: null,
 	confessionEnabled: false,
+	confessionAnonymous: true,
+	confessionApproval: false,
+	confessionApprovalChannelId: null,
 	loggingEnabled: false,
 	loggingChannelId: null,
 	haikuEnabled: false,
@@ -60,6 +66,9 @@ export const SETTING_LABELS: Record<keyof ServerSettings, { category: string; na
 
 	confessionChannelId: { category: 'Confessions', name: 'Channel' },
 	confessionEnabled: { category: 'Confessions', name: 'Status' },
+	confessionAnonymous: { category: 'Confessions', name: 'Anonymous' },
+	confessionApproval: { category: 'Confessions', name: 'Require Approval' },
+	confessionApprovalChannelId: { category: 'Confessions', name: 'Approval Channel' },
 
 	loggingEnabled: { category: 'Logging', name: 'Status' },
 	loggingChannelId: { category: 'Logging', name: 'Channel' },

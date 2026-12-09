@@ -6,6 +6,7 @@ import { Listener } from '@sapphire/framework';
 import { ActivityType, type Client, Events } from 'discord.js';
 import { initBanScheduler } from '#lib/banScheduler.js';
 import { initBirthdayScheduler } from '#lib/birthdayScheduler.js';
+import { initConfessionScheduler } from '#lib/confessionScheduler.js';
 import { giveawayScheduler } from '#lib/giveawayEvent.js';
 import { logger } from '#lib/logger.js';
 import { enforceMute, getActiveMutes } from '#lib/mutes.js';
@@ -52,6 +53,7 @@ export class ReadyListener extends Listener<typeof Events.ClientReady> {
 		giveawayScheduler(client);
 		initBanScheduler(client);
 		initBirthdayScheduler(client);
+		initConfessionScheduler(client);
 		initPurgeScheduler();
 
 		const enforceMutes = async () => {

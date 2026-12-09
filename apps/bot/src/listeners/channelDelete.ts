@@ -4,7 +4,7 @@
 
 import { Listener } from '@sapphire/framework';
 import { type APIEmbedField, AuditLogEvent, type Channel, EmbedBuilder, Events } from 'discord.js';
-import { removeConfessionContextsByChannel } from '#lib/confessions.js';
+import { removeConfessionsByChannel, removePendingConfessionsByChannel } from '#lib/confessions.js';
 import { logger } from '#lib/logger.js';
 import { getRecentAuditLogEntry, isLoggingChannel, logEmbed } from '#lib/logging.js';
 import { getSettings, updateSettings } from '#lib/settings.js';
@@ -21,7 +21,8 @@ export class ChannelDeleteListener extends Listener<typeof Events.ChannelDelete>
 	public async run(channel: Channel) {
 		if (!('guild' in channel) || !channel.guild) return;
 
-		await removeConfessionContextsByChannel(channel.id).catch(() => null);
+		await removeConfessionsByChannel(channel.id).catch(() => null);
+		await removePendingConfessionsByChannel(channel.id).catch(() => null);
 
 		const settings = await getSettings(channel.guild.id).catch(() => null);
 

@@ -4,21 +4,16 @@
 
 import { Command } from '@sapphire/framework';
 import {
-	ActionRowBuilder,
-	ButtonBuilder,
-	ButtonStyle,
-	EmbedBuilder,
 	LabelBuilder,
 	MessageFlags,
 	ModalBuilder,
 	type ModalSubmitInteraction,
-	type PublicThreadChannel,
 	TextChannel,
 	TextInputBuilder,
 	TextInputStyle,
 } from 'discord.js';
 import { containsBlockedWord } from '#lib/automod.js';
-import { isConfessionBlacklisted, storeConfessionContext } from '#lib/confessions.js';
+import { isConfessionBlacklisted, publishConfession, submitConfessionForApproval } from '#lib/confessions.js';
 import { getSettings } from '#lib/settings.js';
 import { errorEmbed, successEmbed } from '#utils/embeds.js';
 import { emojis } from '#utils/emoji.js';
@@ -53,7 +48,7 @@ export class ConfessCommand extends Command {
 			return;
 		}
 
-		if (!settings.confessionChannelId) {
+		if (!settings.confessionChannelId || (settings.confessionApproval && !settings.confessionApprovalChannelId)) {
 			await interaction.reply({
 				embeds: [errorEmbed(`${emojis.rightArrow2} Confessions are not configured in this server.`)],
 				flags: MessageFlags.Ephemeral,
@@ -111,51 +106,30 @@ export class ConfessCommand extends Command {
 			return;
 		}
 
-		const confessionChannel = await interaction.guild.channels.fetch(settings.confessionChannelId).catch(() => null);
+		const channelId = settings.confessionApproval ? settings.confessionApprovalChannelId : settings.confessionChannelId;
+		const channel = channelId ? await interaction.guild.channels.fetch(channelId).catch(() => null) : null;
 
-		if (!(confessionChannel instanceof TextChannel)) {
+		if (!(channel instanceof TextChannel)) {
 			await modalSubmit.editReply({
 				embeds: [errorEmbed(`${emojis.rightArrow2} The configured confession channel is unavailable.`)],
 			});
 			return;
 		}
 
-		const embed = new EmbedBuilder().setTitle('Confession').setDescription(confession).setTimestamp();
+		const input = { content: confession, creator: modalSubmit.user, anonymous: settings.confessionAnonymous };
 
-		const message = await confessionChannel.send({ embeds: [embed] });
-
-		let thread: PublicThreadChannel<false>;
-
-		try {
-			const threadName = confession.replace(/\s+/g, ' ').slice(0, 20).toLowerCase() || 'confession';
-			thread = await message.startThread({ name: `${threadName}` });
-		} catch (error) {
-			await message.delete().catch(() => null);
-			throw error;
+		if (settings.confessionApproval) {
+			await submitConfessionForApproval(channel, input);
+		} else {
+			await publishConfession(channel, input);
 		}
 
-		const reportButton = new ButtonBuilder()
-			.setCustomId(`report-confession:${message.id}`)
-			.setLabel('Report')
-			.setStyle(ButtonStyle.Danger);
-		const row = new ActionRowBuilder<ButtonBuilder>().addComponents(reportButton);
-
-		await message.edit({ components: [row] });
-
-		try {
-			await storeConfessionContext({
-				guildId: interaction.guild.id,
-				channelId: confessionChannel.id,
-				messageId: message.id,
-				threadId: thread.id,
-				creatorId: modalSubmit.user.id,
-			});
-		} catch (error) {
-			await thread.delete().catch(() => null);
-			await message.delete().catch(() => null);
-			throw error;
-		}
-
-		await modalSubmit.editReply({ embeds: [successEmbed(`${emojis.rightArrow2} Confession sent.`)] });
+		await modalSubmit.editReply({
+			embeds: [
+				successEmbed(
+					`${emojis.rightArrow2} ${settings.confessionApproval ? 'Confession submitted for approval.' : 'Confession sent.'}`,
+				),
+			],
+		});
 	}
 }
