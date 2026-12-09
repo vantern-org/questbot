@@ -4,7 +4,7 @@
 
 import { Listener } from '@sapphire/framework';
 import { EmbedBuilder, Events, type Message, type PartialMessage } from 'discord.js';
-import { removeConfessionContext } from '#lib/confessions.js';
+import { removeConfession, removePendingConfessions } from '#lib/confessions.js';
 import { deleteGiveawayByMessageId } from '#lib/giveaways.js';
 import { isLoggingChannel, logEmbed, truncate } from '#lib/logging.js';
 import { removeStarboardPostsByMessages } from '#lib/starboard.js';
@@ -37,7 +37,8 @@ export class MessageDeleteListener extends Listener<typeof Events.MessageDelete>
 			.setFooter({ text: `ID: ${message.id}` })
 			.setTimestamp();
 
-		await removeConfessionContext(message.id).catch(() => null);
+		await removeConfession(message.id).catch(() => null);
+		await removePendingConfessions([message.id]).catch(() => null);
 		await deleteGiveawayByMessageId(message.id).catch(() => null);
 		await removeStarboardPostsByMessages(guild, [message.id]).catch(() => null);
 		await logEmbed(guild, embed);

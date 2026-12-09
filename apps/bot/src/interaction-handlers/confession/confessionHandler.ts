@@ -16,7 +16,7 @@ import {
 	TextInputBuilder,
 	TextInputStyle,
 } from 'discord.js';
-import { getConfessionContext, getModeratorIds, removeConfessionContext } from '#lib/confessions.js';
+import { getConfession, getModeratorIds, removeConfession } from '#lib/confessions.js';
 import { logger } from '#lib/logger.js';
 import { emojis } from '#utils/emoji.js';
 
@@ -117,7 +117,7 @@ export class ConfessionButtonHandler extends InteractionHandler {
 			return;
 		}
 
-		const context = await getConfessionContext(parsed.messageId);
+		const context = await getConfession(parsed.messageId);
 
 		if (!context) {
 			await interaction.reply({
@@ -258,7 +258,7 @@ export class ConfessionButtonHandler extends InteractionHandler {
 		let storedContext = null;
 
 		try {
-			storedContext = await getConfessionContext(parsed.messageId);
+			storedContext = await getConfession(parsed.messageId);
 		} catch (error) {
 			logger.error('Failed to fetch confession context', { messageId: parsed.messageId, error });
 		}
@@ -285,7 +285,7 @@ export class ConfessionButtonHandler extends InteractionHandler {
 				context,
 			});
 
-			await removeConfessionContext(context.messageId);
+			await removeConfession(context.messageId);
 
 			await interaction.editReply({
 				content: `${emojis.rightArrow2} The confession channel (<#${context.channelId}>) is no longer available, but the confession has been removed from records.`,
@@ -296,7 +296,7 @@ export class ConfessionButtonHandler extends InteractionHandler {
 		const message = await channel.messages.fetch(context.messageId).catch(() => null);
 
 		if (!message) {
-			await removeConfessionContext(context.messageId);
+			await removeConfession(context.messageId);
 
 			await interaction.editReply({
 				content: `${emojis.rightArrow2} That confession no longer exists, but the record has been cleaned up.`,
@@ -330,7 +330,7 @@ export class ConfessionButtonHandler extends InteractionHandler {
 			logger.error('Failed to rename confession thread', { threadId: context.threadId, error });
 		}
 
-		await removeConfessionContext(context.messageId);
+		await removeConfession(context.messageId);
 
 		await interaction.editReply({
 			content: `${emojis.rightArrow1} Confession marked as deleted.`,
