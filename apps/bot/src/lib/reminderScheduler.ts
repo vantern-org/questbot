@@ -68,7 +68,7 @@ async function handleReminder(client: Client, reminder: ReminderJob): Promise<vo
 	if (!(await claimReminder(reminder.id, new Date(reminder.remindAt)))) return;
 
 	const payload = {
-		content: `${emojis.rightArrow2} <@${reminder.userId}> reminder: ${reminder.message}`,
+		content: `${emojis.rightArrow2} <@${reminder.userId}> reminder:\n${reminder.message}`,
 		allowedMentions: { users: [reminder.userId] },
 		components: [buildSnoozeRow(reminder.id, reminder.userId)],
 	};
