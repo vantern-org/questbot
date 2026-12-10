@@ -7,19 +7,16 @@ import { getChannel } from '#utils/getChannel.js';
 import { getShardInfo, type ShardInfo } from '#utils/sharding.js';
 import { getAnnouncingGuilds, getBirthdaysOn } from './birthdays.js';
 import { logger } from './logger.js';
-import { createShardQueue } from './queue.js';
+import { defineJob } from './queue.js';
 
 const MEMBER_FETCH_LIMIT = 100;
 
-export function initBirthdayScheduler(client: Client): void {
-	const queue = createShardQueue('birthdays', client, async () => {
-		await announceBirthdays(client, getShardInfo(client));
-	});
-
-	queue
-		.upsertJobScheduler('daily-birthdays', { pattern: '0 12 * * *', tz: 'UTC' }, { name: 'announce' }) // 12:00 pm utc daily
-		.catch((err) => logger.error(err));
-}
+export const birthdayJob = defineJob({
+	name: 'birthdays',
+	scope: 'shard',
+	repeat: { pattern: '0 12 * * *', tz: 'UTC' }, // 12pm utc daily
+	run: (_data, client) => announceBirthdays(client, getShardInfo(client)),
+});
 
 export async function announceBirthdays(client: Client, shard: ShardInfo): Promise<void> {
 	const today = new Date();

@@ -15,21 +15,20 @@ import {
 	rerollGiveawayWinners,
 } from './giveaways.js';
 import { logger } from './logger.js';
-import { createShardQueue } from './queue.js';
+import { defineJob } from './queue.js';
 
 interface GiveawayJob {
 	id: string;
 }
 
-let queue: ReturnType<typeof createShardQueue<GiveawayJob>> | undefined;
-
-export function giveawayScheduler(client: Client): void {
-	queue = createShardQueue<GiveawayJob>('giveaways', client, async (job) => {
-		await endGiveaway(client, job.data.id);
-	});
-
-	reconcile(getShardInfo(client)).catch((err) => logger.error(err));
-}
+export const giveawayJob = defineJob<GiveawayJob>({
+	name: 'giveaway',
+	scope: 'shard',
+	async run(data, client) {
+		await endGiveaway(client, data.id);
+	},
+	onStart: (client) => reconcile(getShardInfo(client)),
+});
 
 async function reconcile(shard: ShardInfo): Promise<void> {
 	const pending = await prisma.$queryRaw<Prisma.GiveawayModel[]>`
@@ -44,21 +43,11 @@ async function reconcile(shard: ShardInfo): Promise<void> {
 }
 
 export async function scheduleGiveawayEnd(giveaway: { id: string; endsAt: Date }): Promise<void> {
-	if (!queue) return;
-
-	await unscheduleGiveawayEnd(giveaway.id);
-
-	const delay = Math.max(0, giveaway.endsAt.getTime() - Date.now());
-	await queue.add(
-		'end',
-		{ id: giveaway.id },
-		{ jobId: giveaway.id, delay, removeOnComplete: true, removeOnFail: true },
-	);
+	await giveawayJob.schedule(giveaway.id, { id: giveaway.id }, giveaway.endsAt);
 }
 
 export async function unscheduleGiveawayEnd(giveawayId: string): Promise<void> {
-	const job = await queue?.getJob(giveawayId);
-	await job?.remove().catch(() => {});
+	await giveawayJob.cancel(giveawayId);
 }
 
 async function announceGiveawayOutcome(

@@ -7,17 +7,14 @@ import { getChannel } from '#utils/getChannel.js';
 import { getShardInfo } from '#utils/sharding.js';
 import { claimPendingConfession, getExpiredPendingConfessions } from './confessions.js';
 import { logger } from './logger.js';
-import { createShardQueue } from './queue.js';
+import { defineJob } from './queue.js';
 
-export function initConfessionScheduler(client: Client): void {
-	const queue = createShardQueue('confessions', client, async () => {
-		await expirePendingConfessions(client);
-	});
-
-	queue
-		.upsertJobScheduler('expire-pending-confessions', { pattern: '0 * * * *' }, { name: 'expire' }) // hourly
-		.catch((err) => logger.error(err));
-}
+export const confessionExpiryJob = defineJob({
+	name: 'expire-pending-confessions',
+	scope: 'shard',
+	repeat: { pattern: '0 * * * *' }, // hourly
+	run: (_data, client) => expirePendingConfessions(client),
+});
 
 async function expirePendingConfessions(client: Client): Promise<void> {
 	for (const { messageId, guildId, channelId } of await getExpiredPendingConfessions(getShardInfo(client))) {
