@@ -4,14 +4,15 @@
 
 import { Listener } from '@sapphire/framework';
 import { ActivityType, type Client, Events } from 'discord.js';
-import { initBanScheduler } from '#lib/banScheduler.js';
-import { initBirthdayScheduler } from '#lib/birthdayScheduler.js';
-import { initConfessionScheduler } from '#lib/confessionScheduler.js';
-import { giveawayScheduler } from '#lib/giveawayEvent.js';
+import { unbanJob } from '#lib/banScheduler.js';
+import { birthdayJob } from '#lib/birthdayScheduler.js';
+import { confessionExpiryJob } from '#lib/confessionScheduler.js';
+import { giveawayJob } from '#lib/giveawayEvent.js';
 import { logger } from '#lib/logger.js';
 import { enforceMute, getActiveMutes } from '#lib/mutes.js';
-import { initPurgeScheduler } from '#lib/purgeScheduler.js';
-import { initReminderScheduler } from '#lib/reminderScheduler.js';
+import { purgeJob } from '#lib/purgeScheduler.js';
+import { startScheduler } from '#lib/queue.js';
+import { reminderJob } from '#lib/reminderScheduler.js';
 import { heartbeat } from '#utils/heartbeat.js';
 import { getShardInfo } from '#utils/sharding.js';
 
@@ -49,12 +50,9 @@ export class ReadyListener extends Listener<typeof Events.ClientReady> {
 		}
 
 		heartbeat(client);
-		initReminderScheduler(client);
-		giveawayScheduler(client);
-		initBanScheduler(client);
-		initBirthdayScheduler(client);
-		initConfessionScheduler(client);
-		initPurgeScheduler();
+		startScheduler(client, [reminderJob, giveawayJob, unbanJob, birthdayJob, confessionExpiryJob, purgeJob]).catch(
+			(err) => logger.error(err),
+		);
 
 		const enforceMutes = async () => {
 			const mutes = await getActiveMutes(getShardInfo(client));

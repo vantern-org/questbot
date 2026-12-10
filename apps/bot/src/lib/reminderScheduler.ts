@@ -6,8 +6,7 @@ import { Prisma, prisma } from '@questbot/database';
 import type { Client } from 'discord.js';
 import { emojis } from '#utils/emoji.js';
 import { getShardInfo, type ShardInfo, shardOwns } from '#utils/sharding.js';
-import { logger } from './logger.js';
-import { createShardQueue } from './queue.js';
+import { defineJob } from './queue.js';
 import { buildSnoozeRow, claimReminder } from './reminders.js';
 
 interface ReminderJob {
@@ -18,19 +17,16 @@ interface ReminderJob {
 	remindAt: number;
 }
 
-function jobId(reminder: { id: string; remindAt: Date }) {
+function jobKey(reminder: { id: string; remindAt: Date }) {
 	return `${reminder.id}-${reminder.remindAt.getTime()}`;
 }
 
-let queue: ReturnType<typeof createShardQueue<ReminderJob>> | undefined;
-
-export function initReminderScheduler(client: Client): void {
-	queue = createShardQueue<ReminderJob>('reminders', client, async (job) => {
-		await handleReminder(client, job.data);
-	});
-
-	reconcile(getShardInfo(client)).catch((err) => logger.error(err));
-}
+export const reminderJob = defineJob<ReminderJob>({
+	name: 'reminder',
+	scope: 'shard',
+	run: (data, client) => handleReminder(client, data),
+	onStart: (client) => reconcile(getShardInfo(client)),
+});
 
 async function reconcile(shard: ShardInfo): Promise<void> {
 	const pending = await prisma.$queryRaw<Prisma.ReminderModel[]>`
@@ -51,22 +47,24 @@ export async function scheduleReminder(reminder: {
 	message: string;
 	remindAt: Date;
 }): Promise<void> {
-	if (!queue) return;
-
-	const remindAt = reminder.remindAt.getTime();
-	await queue.add(
-		'remind',
-		{ id: reminder.id, userId: reminder.userId, channelId: reminder.channelId, message: reminder.message, remindAt },
-		{ jobId: jobId(reminder), delay: Math.max(0, remindAt - Date.now()), removeOnComplete: true, removeOnFail: true },
+	await reminderJob.schedule(
+		jobKey(reminder),
+		{
+			id: reminder.id,
+			userId: reminder.userId,
+			channelId: reminder.channelId,
+			message: reminder.message,
+			remindAt: reminder.remindAt.getTime(),
+		},
+		reminder.remindAt,
 	);
 }
 
 export async function unscheduleReminder(reminder: { id: string; remindAt: Date }): Promise<void> {
-	const job = await queue?.getJob(jobId(reminder));
-	await job?.remove().catch(() => {});
+	await reminderJob.cancel(jobKey(reminder));
 }
 
-async function handleReminder(client: Client, reminder: ReminderJob) {
+async function handleReminder(client: Client, reminder: ReminderJob): Promise<void> {
 	if (!(await claimReminder(reminder.id, new Date(reminder.remindAt)))) return;
 
 	const payload = {
