@@ -20,7 +20,6 @@ import { applyBan, createBan, markBotBan } from '#lib/bans.js';
 import { logger } from '#lib/logger.js';
 import { runConfirmedAction } from '#utils/collectors.js';
 import { errorEmbed, infoEmbed, successEmbed } from '#utils/embeds.js';
-import { emojis } from '#utils/emoji.js';
 
 export class BanCommand extends Command {
 	public constructor(context: Command.LoaderContext, options: Command.Options) {
@@ -48,7 +47,7 @@ export class BanCommand extends Command {
 	public override async chatInputRun(interaction: Command.ChatInputCommandInteraction) {
 		if (!interaction.inCachedGuild()) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} This command can only be used in a server.`)],
+				embeds: [errorEmbed(`This command can only be used in a server.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -58,7 +57,7 @@ export class BanCommand extends Command {
 
 		if (!member.permissions.has(PermissionsBitField.Flags.BanMembers)) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} You do not have permission to ban members.`)],
+				embeds: [errorEmbed(`You do not have permission to ban members.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -73,7 +72,7 @@ export class BanCommand extends Command {
 
 		if (!targetMember) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} That user is not in this server.`)],
+				embeds: [errorEmbed(`That user is not in this server.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -81,7 +80,7 @@ export class BanCommand extends Command {
 
 		if (targetMember.id === interaction.user.id) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} You cannot ban yourself.`)],
+				embeds: [errorEmbed(`You cannot ban yourself.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -89,7 +88,7 @@ export class BanCommand extends Command {
 
 		if (targetMember.id === interaction.guild.ownerId) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} You cannot ban the server owner.`)],
+				embeds: [errorEmbed(`You cannot ban the server owner.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -97,7 +96,7 @@ export class BanCommand extends Command {
 
 		if (member.roles.highest.position <= targetMember.roles.highest.position) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} You cannot moderate someone with a higher or equal role.`)],
+				embeds: [errorEmbed(`You cannot moderate someone with a higher or equal role.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -105,7 +104,7 @@ export class BanCommand extends Command {
 
 		if (!targetMember.bannable) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} I cannot ban this user.`)],
+				embeds: [errorEmbed(`I cannot ban this user.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -116,9 +115,7 @@ export class BanCommand extends Command {
 		const row = new ActionRowBuilder<ButtonBuilder>().addComponents(cancel, confirm);
 
 		const response = await interaction.reply({
-			embeds: [
-				infoEmbed(`${emojis.rightArrow1} Are you sure you want to ban <@${targetMember.id}> for reason: ${reason}?`),
-			],
+			embeds: [infoEmbed(`Are you sure you want to ban <@${targetMember.id}> for reason: ${reason}?`)],
 			allowedMentions: { parse: [], users: [targetMember.user.id] },
 			components: [row],
 			withResponse: true,
@@ -133,7 +130,7 @@ export class BanCommand extends Command {
 
 			if (!confirmation) {
 				await interaction.editReply({
-					embeds: [errorEmbed(`${emojis.rightArrow2} No response within a minute or errored.`)],
+					embeds: [errorEmbed(`No response within a minute or errored.`)],
 					components: [],
 				});
 				return;
@@ -163,23 +160,21 @@ export class BanCommand extends Command {
 							.catch(() => {});
 					},
 					{
-						success: successEmbed(
-							`${emojis.rightArrow2} <@${targetMember.user.id}> has been banned with reason: ${reason}`,
-						),
-						error: errorEmbed(`${emojis.rightArrow2} Failed to ban <@${targetMember.user.id}> with reason: ${reason}`),
+						success: successEmbed(`<@${targetMember.user.id}> has been banned with reason: ${reason}`),
+						error: errorEmbed(`Failed to ban <@${targetMember.user.id}> with reason: ${reason}`),
 						allowedMentions: { parse: [], users: [targetMember.user.id] },
 					},
 				);
 			} else if (confirmation.customId === 'cancel') {
 				await confirmation.update({
-					embeds: [infoEmbed(`${emojis.rightArrow2} Cancelled.`)],
+					embeds: [infoEmbed(`Cancelled.`)],
 					components: [],
 				});
 			}
 		} catch (err) {
 			logger.error(err);
 			await interaction.editReply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} No response within a minute or errored.`)],
+				embeds: [errorEmbed(`No response within a minute or errored.`)],
 				components: [],
 			});
 		}

@@ -8,7 +8,6 @@ import { isServerLocked, lockdownServer } from '#lib/lockdown.js';
 import { logger } from '#lib/logger.js';
 import { logEmbed } from '#lib/logging.js';
 import { errorEmbed, infoEmbed, successEmbed } from '#utils/embeds.js';
-import { emojis } from '#utils/emoji.js';
 
 export class LockdownCommand extends Command {
 	public constructor(context: Command.LoaderContext, options: Command.Options) {
@@ -33,7 +32,7 @@ export class LockdownCommand extends Command {
 	public override async chatInputRun(interaction: Command.ChatInputCommandInteraction) {
 		if (!interaction.inCachedGuild()) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} This command can only be used in a server.`)],
+				embeds: [errorEmbed(`This command can only be used in a server.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -41,7 +40,7 @@ export class LockdownCommand extends Command {
 
 		if (!interaction.member.permissions.has(PermissionFlagsBits.Administrator)) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} You do not have permission to lock down the server.`)],
+				embeds: [errorEmbed(`You do not have permission to lock down the server.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -49,7 +48,7 @@ export class LockdownCommand extends Command {
 
 		if (await isServerLocked(interaction.guildId)) {
 			await interaction.reply({
-				embeds: [infoEmbed(`${emojis.rightArrow2} The server is already locked down.`)],
+				embeds: [infoEmbed(`The server is already locked down.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -76,14 +75,14 @@ export class LockdownCommand extends Command {
 			await interaction.editReply({
 				embeds: [
 					successEmbed(
-						`${emojis.rightArrow1} Locked ${affected} channel${affected === 1 ? '' : 's'}.${skipped ? `\nSkipped ${skipped} I could not lock.` : ''}`,
+						`Locked ${affected} channel${affected === 1 ? '' : 's'}.${skipped ? `\nSkipped ${skipped} I could not lock.` : ''}`,
 					),
 				],
 			});
 		} catch (error) {
 			logger.error(error);
 			await interaction.editReply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} Failed to lock down this server.`)],
+				embeds: [errorEmbed(`Failed to lock down this server.`)],
 			});
 		}
 	}

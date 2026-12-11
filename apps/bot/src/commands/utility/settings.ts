@@ -21,7 +21,6 @@ import { getSettingsModule, SettingsModules } from '#lib/settingsModules/index.j
 import type { ModuleContext, SettingsModule } from '#lib/settingsModules/types.js';
 import { createSessionCollector } from '#utils/collectors.js';
 import { Colors, errorEmbed } from '#utils/embeds.js';
-import { emojis } from '#utils/emoji.js';
 import { backRow, card, divider, heading, note } from '#utils/panels.js';
 
 const STALE_INTERACTION_ERROR_CODES = new Set([10_015, 50_027, 10062]);
@@ -108,7 +107,7 @@ export class SettingsCommand extends Command {
 	public override async chatInputRun(interaction: Command.ChatInputCommandInteraction) {
 		if (!interaction.inCachedGuild()) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} This command can only be used in a server.`)],
+				embeds: [errorEmbed(`This command can only be used in a server.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -142,7 +141,7 @@ export class SettingsCommand extends Command {
 
 		const fail = async (reason: string) => {
 			await interaction.followUp({
-				embeds: [errorEmbed(`${emojis.rightArrow2} ${reason}`)],
+				embeds: [errorEmbed(reason)],
 				flags: MessageFlags.Ephemeral,
 			});
 		};

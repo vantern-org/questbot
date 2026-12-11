@@ -19,7 +19,6 @@ import {
 } from 'discord.js';
 import { getSettings, updateSettings } from '#lib/settings.js';
 import { createTicket, removeTicket, setTicketChannelId, TicketLimitError } from '#lib/tickets.js';
-import { emojis } from '#utils/emoji.js';
 
 export class ButtonHandler extends InteractionHandler {
 	public constructor(ctx: InteractionHandler.LoaderContext, options: InteractionHandler.Options) {
@@ -38,7 +37,7 @@ export class ButtonHandler extends InteractionHandler {
 	public async run(interaction: ButtonInteraction) {
 		if (!interaction.inGuild()) {
 			await interaction.reply({
-				content: `${emojis.rightArrow2} This button can only be used in a server.`,
+				content: `This button can only be used in a server.`,
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -46,7 +45,7 @@ export class ButtonHandler extends InteractionHandler {
 
 		if (!interaction.guild) {
 			await interaction.reply({
-				content: `${emojis.rightArrow2} Failed to create ticket.`,
+				content: `Failed to create ticket.`,
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -95,7 +94,7 @@ export class ButtonHandler extends InteractionHandler {
 		} catch (error) {
 			if (error instanceof TicketLimitError) {
 				await modalSubmit.reply({
-					content: `${emojis.rightArrow2} You can only have 3 open tickets at a time.`,
+					content: `You can only have 3 open tickets at a time.`,
 					flags: MessageFlags.Ephemeral,
 				});
 				return;
@@ -156,7 +155,7 @@ export class ButtonHandler extends InteractionHandler {
 		await setTicketChannelId(ticket.id, channel.id);
 
 		await modalSubmit.reply({
-			content: `${emojis.rightArrow2} Created ticket <#${channel.id}>!`,
+			content: `Created ticket <#${channel.id}>!`,
 			flags: MessageFlags.Ephemeral,
 		});
 

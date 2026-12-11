@@ -40,7 +40,6 @@ import { logger } from '#lib/logger.js';
 import { truncate } from '#lib/logging.js';
 import { awaitMessageComponentSafe } from '#utils/collectors.js';
 import { errorEmbed, infoEmbed, successEmbed } from '#utils/embeds.js';
-import { emojis } from '#utils/emoji.js';
 import { getChannel } from '#utils/getChannel.js';
 import { promptForModalInput } from '#utils/modals.js';
 
@@ -234,7 +233,7 @@ export class GiveawayCommand extends Command {
 	public override async chatInputRun(interaction: Command.ChatInputCommandInteraction) {
 		if (!interaction.inCachedGuild()) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} This command can only be used in a server.`)],
+				embeds: [errorEmbed(`This command can only be used in a server.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -244,7 +243,7 @@ export class GiveawayCommand extends Command {
 
 		if (!member.permissions.has(PermissionsBitField.Flags.ManageGuild)) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} You do not have permission to manage giveaways.`)],
+				embeds: [errorEmbed(`You do not have permission to manage giveaways.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -287,7 +286,7 @@ export class GiveawayCommand extends Command {
 		const duration = ms(durationStr);
 		if (typeof duration !== 'number' || Number.isNaN(duration) || duration <= 0) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} Invalid duration format.`)],
+				embeds: [errorEmbed(`Invalid duration format.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -295,7 +294,7 @@ export class GiveawayCommand extends Command {
 
 		if (duration > MAX_DURATION) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} Giveaway duration cannot exceed 30 days.`)],
+				embeds: [errorEmbed(`Giveaway duration cannot exceed 30 days.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -303,7 +302,7 @@ export class GiveawayCommand extends Command {
 
 		if (!interaction.channel?.isSendable()) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} I can't post a giveaway in this channel.`)],
+				embeds: [errorEmbed(`I can't post a giveaway in this channel.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -311,7 +310,7 @@ export class GiveawayCommand extends Command {
 
 		if (await containsBlockedWord(interaction.guildId, prize)) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} That prize contains a word blocked by this server.`)],
+				embeds: [errorEmbed(`That prize contains a word blocked by this server.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -340,7 +339,7 @@ export class GiveawayCommand extends Command {
 			logger.error(err);
 			await deleteGiveaway(giveaway.id).catch((cleanupErr) => logger.error(cleanupErr));
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} Failed to post the giveaway. Please try again.`)],
+				embeds: [errorEmbed(`Failed to post the giveaway. Please try again.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -353,7 +352,7 @@ export class GiveawayCommand extends Command {
 			await deleteGiveaway(giveaway.id).catch((cleanupErr) => logger.error(cleanupErr));
 			await message.delete().catch((cleanupErr) => logger.error(cleanupErr));
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} Failed to post the giveaway. Please try again.`)],
+				embeds: [errorEmbed(`Failed to post the giveaway. Please try again.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -362,14 +361,14 @@ export class GiveawayCommand extends Command {
 		await scheduleGiveawayEnd(giveaway);
 
 		await interaction.reply({
-			embeds: [successEmbed(`${emojis.rightArrow2} Giveaway started for **${prize}**!\nMessage ID: \`${message.id}\``)],
+			embeds: [successEmbed(`Giveaway started for **${prize}**!\nMessage ID: \`${message.id}\``)],
 			flags: MessageFlags.Ephemeral,
 		});
 	}
 
 	private async replyGiveawayNotFound(interaction: Command.ChatInputCommandInteraction<'cached'>) {
 		await interaction.reply({
-			embeds: [errorEmbed(`${emojis.rightArrow2} No giveaway found for that message.`)],
+			embeds: [errorEmbed(`No giveaway found for that message.`)],
 			flags: MessageFlags.Ephemeral,
 		});
 	}
@@ -392,7 +391,7 @@ export class GiveawayCommand extends Command {
 
 		if (result.status === 'already-ended') {
 			await interaction.reply({
-				embeds: [infoEmbed(`${emojis.rightArrow2} That giveaway has already ended.`)],
+				embeds: [infoEmbed(`That giveaway has already ended.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -402,7 +401,7 @@ export class GiveawayCommand extends Command {
 
 		await interaction.reply({
 			embeds: [
-				successEmbed(`${emojis.rightArrow2} Giveaway for **${giveaway.prize}** ended.\nWinner(s): ${winnersLine}`), // todo: technically could make it swap between "winner" and "winners" based on the number of winners, but i'm too lazy to do that right now
+				successEmbed(`Giveaway for **${giveaway.prize}** ended.\nWinner(s): ${winnersLine}`), // todo: technically could make it swap between "winner" and "winners" based on the number of winners, but i'm too lazy to do that right now
 			],
 			allowedMentions: { parse: [] },
 			flags: MessageFlags.Ephemeral,
@@ -428,7 +427,7 @@ export class GiveawayCommand extends Command {
 		}
 
 		await interaction.reply({
-			embeds: [successEmbed(`${emojis.rightArrow2} Giveaway for **${giveaway.prize}** has been deleted.`)],
+			embeds: [successEmbed(`Giveaway for **${giveaway.prize}** has been deleted.`)],
 			flags: MessageFlags.Ephemeral,
 		});
 	}
@@ -530,7 +529,7 @@ export class GiveawayCommand extends Command {
 
 		if (result.status === 'not-ended') {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} That giveaway hasn't ended yet.`)],
+				embeds: [errorEmbed(`That giveaway hasn't ended yet.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -538,7 +537,7 @@ export class GiveawayCommand extends Command {
 
 		if (result.status === 'no-entries') {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} There are no other eligible entries to reroll.`)],
+				embeds: [errorEmbed(`There are no other eligible entries to reroll.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -547,11 +546,7 @@ export class GiveawayCommand extends Command {
 		const winnersLine = formatWinnersLine(result.giveaway.winnerIds);
 
 		await interaction.reply({
-			embeds: [
-				successEmbed(
-					`${emojis.rightArrow2} Giveaway for **${giveaway.prize}** rerolled.\nNew winner(s): ${winnersLine}`,
-				),
-			],
+			embeds: [successEmbed(`Giveaway for **${giveaway.prize}** rerolled.\nNew winner(s): ${winnersLine}`)],
 			allowedMentions: { parse: [] },
 			flags: MessageFlags.Ephemeral,
 		});

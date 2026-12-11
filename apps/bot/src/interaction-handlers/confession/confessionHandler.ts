@@ -18,7 +18,6 @@ import {
 } from 'discord.js';
 import { getConfession, getModeratorIds, removeConfession } from '#lib/confessions.js';
 import { logger } from '#lib/logger.js';
-import { emojis } from '#utils/emoji.js';
 
 interface ParsedConfessionButton {
 	action: string;
@@ -111,7 +110,7 @@ export class ConfessionButtonHandler extends InteractionHandler {
 	private async handleReportConfession(interaction: ButtonInteraction, parsed: ParsedConfessionButton) {
 		if (!interaction.inGuild() || !interaction.guild || !parsed.messageId) {
 			await interaction.reply({
-				content: `${emojis.rightArrow2} This confession cannot be reported right now.`,
+				content: `This confession cannot be reported right now.`,
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -121,7 +120,7 @@ export class ConfessionButtonHandler extends InteractionHandler {
 
 		if (!context) {
 			await interaction.reply({
-				content: `${emojis.rightArrow2} This confession is no longer available.`,
+				content: `This confession is no longer available.`,
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -131,7 +130,7 @@ export class ConfessionButtonHandler extends InteractionHandler {
 
 		if (moderators.length === 0) {
 			await interaction.reply({
-				content: `${emojis.rightArrow2} No bot moderators are configured.`,
+				content: `No bot moderators are configured.`,
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -166,7 +165,7 @@ export class ConfessionButtonHandler extends InteractionHandler {
 		if (!channel) {
 			logger.error('Confession channel fetch failed', { channelId: context.channelId, context });
 			await modalSubmit.editReply({
-				content: `${emojis.rightArrow2} The confession channel (<#${context.channelId}>) is no longer available.`,
+				content: `The confession channel (<#${context.channelId}>) is no longer available.`,
 			});
 			return;
 		}
@@ -175,7 +174,7 @@ export class ConfessionButtonHandler extends InteractionHandler {
 
 		if (!message) {
 			await modalSubmit.editReply({
-				content: `${emojis.rightArrow2} That confession no longer exists.`,
+				content: `That confession no longer exists.`,
 			});
 			return;
 		}
@@ -215,13 +214,13 @@ export class ConfessionButtonHandler extends InteractionHandler {
 
 		if (!delivered) {
 			await modalSubmit.editReply({
-				content: `${emojis.rightArrow2} I could not contact any configured moderators.`,
+				content: `I could not contact any configured moderators.`,
 			});
 			return;
 		}
 
 		await modalSubmit.editReply({
-			content: `${emojis.rightArrow1} Your report was sent to the bot moderators.`,
+			content: `Your report was sent to the bot moderators.`,
 		});
 	}
 
@@ -239,7 +238,7 @@ export class ConfessionButtonHandler extends InteractionHandler {
 	private async handleDeleteConfession(interaction: ButtonInteraction, parsed: ParsedConfessionButton) {
 		if (interaction.inGuild() || !parsed.messageId) {
 			await interaction.reply({
-				content: `${emojis.rightArrow2} This action can only be used from a moderator DM.`,
+				content: `This action can only be used from a moderator DM.`,
 			});
 			return;
 		}
@@ -248,7 +247,7 @@ export class ConfessionButtonHandler extends InteractionHandler {
 
 		if (!moderatorIds.includes(interaction.user.id)) {
 			await interaction.reply({
-				content: `${emojis.rightArrow2} You are not configured as a bot moderator.`,
+				content: `You are not configured as a bot moderator.`,
 			});
 			return;
 		}
@@ -271,7 +270,7 @@ export class ConfessionButtonHandler extends InteractionHandler {
 
 		if (!context) {
 			await interaction.editReply({
-				content: `${emojis.rightArrow2} This confession is no longer available.`,
+				content: `This confession is no longer available.`,
 			});
 			return;
 		}
@@ -288,7 +287,7 @@ export class ConfessionButtonHandler extends InteractionHandler {
 			await removeConfession(context.messageId);
 
 			await interaction.editReply({
-				content: `${emojis.rightArrow2} The confession channel (<#${context.channelId}>) is no longer available, but the confession has been removed from records.`,
+				content: `The confession channel (<#${context.channelId}>) is no longer available, but the confession has been removed from records.`,
 			});
 			return;
 		}
@@ -299,7 +298,7 @@ export class ConfessionButtonHandler extends InteractionHandler {
 			await removeConfession(context.messageId);
 
 			await interaction.editReply({
-				content: `${emojis.rightArrow2} That confession no longer exists, but the record has been cleaned up.`,
+				content: `That confession no longer exists, but the record has been cleaned up.`,
 			});
 			return;
 		}
@@ -314,7 +313,7 @@ export class ConfessionButtonHandler extends InteractionHandler {
 			await message.edit({ embeds: [deletedEmbed], components: [] });
 		} catch {
 			await interaction.editReply({
-				content: `${emojis.rightArrow2} I could not update the confession message.`,
+				content: `I could not update the confession message.`,
 			});
 			return;
 		}
@@ -333,7 +332,7 @@ export class ConfessionButtonHandler extends InteractionHandler {
 		await removeConfession(context.messageId);
 
 		await interaction.editReply({
-			content: `${emojis.rightArrow1} Confession marked as deleted.`,
+			content: `Confession marked as deleted.`,
 		});
 	}
 }

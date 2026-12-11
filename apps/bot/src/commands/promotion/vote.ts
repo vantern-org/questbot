@@ -4,7 +4,6 @@
 
 import { Command } from '@sapphire/framework';
 import { infoEmbed } from '#utils/embeds.js';
-import { emojis } from '#utils/emoji.js';
 
 export class VoteCommand extends Command {
 	public constructor(context: Command.LoaderContext, options: Command.Options) {
@@ -19,9 +18,7 @@ export class VoteCommand extends Command {
 
 	public override async chatInputRun(interaction: Command.ChatInputCommandInteraction) {
 		await interaction.reply({
-			embeds: [
-				infoEmbed(`${emojis.rightArrow1} https://top.gg/bot/1494686224508522579\n\nVoting is much appreciated! ❤️`),
-			],
+			embeds: [infoEmbed(`https://top.gg/bot/1494686224508522579\n\nVoting is much appreciated! ❤️`)],
 		});
 	}
 }

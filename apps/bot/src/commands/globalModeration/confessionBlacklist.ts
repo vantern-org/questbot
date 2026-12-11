@@ -12,7 +12,6 @@ import {
 import { addConfessionBlacklist, isConfessionBlacklisted, removeConfessionBlacklist } from '#lib/confessions.js';
 import { logger } from '#lib/logger.js';
 import { errorEmbed, infoEmbed, successEmbed } from '#utils/embeds.js';
-import { emojis } from '#utils/emoji.js';
 
 export class ConfessionBlacklistCommand extends Command {
 	public constructor(context: Command.LoaderContext, options: Command.Options) {
@@ -65,17 +64,13 @@ export class ConfessionBlacklistCommand extends Command {
 			try {
 				await addConfessionBlacklist(user.id, interaction.user.id, reason);
 				await interaction.reply({
-					embeds: [
-						successEmbed(
-							`${emojis.rightArrow2} Blacklisted ${user} from confessions${reason ? ` (reason: ${reason})` : ''}.`,
-						),
-					],
+					embeds: [successEmbed(`Blacklisted ${user} from confessions${reason ? ` (reason: ${reason})` : ''}.`)],
 					flags: MessageFlags.Ephemeral,
 				});
 			} catch (err) {
 				logger.error(err);
 				await interaction.reply({
-					embeds: [errorEmbed(`${emojis.rightArrow2} Failed to blacklist that user.`)],
+					embeds: [errorEmbed(`Failed to blacklist that user.`)],
 					flags: MessageFlags.Ephemeral,
 				});
 			}
@@ -84,7 +79,7 @@ export class ConfessionBlacklistCommand extends Command {
 		if (subcommand === 'remove') {
 			await removeConfessionBlacklist(user.id);
 			await interaction.reply({
-				embeds: [successEmbed(`${emojis.rightArrow2} Removed ${user} from the confession blacklist.`)],
+				embeds: [successEmbed(`Removed ${user} from the confession blacklist.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 		}
@@ -92,13 +87,7 @@ export class ConfessionBlacklistCommand extends Command {
 		if (subcommand === 'check') {
 			const blacklisted = await isConfessionBlacklisted(user.id);
 			await interaction.reply({
-				embeds: [
-					infoEmbed(
-						blacklisted
-							? `${emojis.rightArrow2} ${user} is blacklisted from confessions.`
-							: `${emojis.rightArrow2} ${user} is not blacklisted.`,
-					),
-				],
+				embeds: [infoEmbed(blacklisted ? `${user} is blacklisted from confessions.` : `${user} is not blacklisted.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 		}

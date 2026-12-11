@@ -4,7 +4,6 @@
 
 import { Command } from '@sapphire/framework';
 import { infoEmbed } from '#utils/embeds.js';
-import { emojis } from '#utils/emoji.js';
 
 export class PingCommand extends Command {
 	public constructor(context: Command.LoaderContext, options: Command.Options) {
@@ -26,7 +25,7 @@ export class PingCommand extends Command {
 		await interaction.editReply({
 			embeds: [
 				infoEmbed(
-					`${emojis.rightArrow1} Client: ${ping}ms\n${emojis.rightArrow1} Websocket: ${interaction.client.ws.ping}ms\n${emojis.rightArrow2} Shard: #${typeof shardId === 'number' ? shardId : 'N/A'}`,
+					`Client: ${ping}ms\nWebsocket: ${interaction.client.ws.ping}ms\nShard: #${typeof shardId === 'number' ? shardId : 'N/A'}`,
 				),
 			],
 		});

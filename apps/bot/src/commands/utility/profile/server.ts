@@ -5,7 +5,6 @@
 import { Command } from '@sapphire/framework';
 import { EmbedBuilder, MessageFlags, type SlashCommandBuilder, type SlashCommandSubcommandBuilder } from 'discord.js';
 import { Colors, errorEmbed } from '#utils/embeds.js';
-import { emojis } from '#utils/emoji.js';
 import { ASSET_SIZE, replyWithAsset, toUnix } from '#utils/profile.js';
 
 export class ServerCommand extends Command {
@@ -33,7 +32,7 @@ export class ServerCommand extends Command {
 	public override async chatInputRun(interaction: Command.ChatInputCommandInteraction) {
 		if (!interaction.inCachedGuild()) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} This command can only be used in a server.`)],
+				embeds: [errorEmbed(`This command can only be used in a server.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -69,10 +68,10 @@ export class ServerCommand extends Command {
 		if (subcommand === 'info') {
 			const created = toUnix(guild.createdTimestamp);
 			const lines = [
-				`${emojis.rightArrow1} **Owner:** <@${guild.ownerId}>`,
-				`${emojis.rightArrow1} **Created:** <t:${created}:D> (<t:${created}:R>)`,
-				`${emojis.rightArrow1} **Members:** ${guild.memberCount}`,
-				`${emojis.rightArrow1} **Boosts:** ${guild.premiumSubscriptionCount ?? 0} (Level ${guild.premiumTier})`,
+				`**Owner:** <@${guild.ownerId}>`,
+				`**Created:** <t:${created}:D> (<t:${created}:R>)`,
+				`**Members:** ${guild.memberCount}`,
+				`**Boosts:** ${guild.premiumSubscriptionCount ?? 0} (Level ${guild.premiumTier})`,
 			];
 
 			const embed = new EmbedBuilder()

@@ -7,7 +7,6 @@ import { MessageFlags, type SlashCommandBuilder, type SlashCommandStringOption }
 import { setAfk } from '#lib/afk.js';
 import { containsBlockedWord } from '#lib/automod.js';
 import { errorEmbed, successEmbed } from '#utils/embeds.js';
-import { emojis } from '#utils/emoji.js';
 
 export class AfkCommand extends Command {
 	public constructor(context: Command.LoaderContext, options: Command.Options) {
@@ -35,7 +34,7 @@ export class AfkCommand extends Command {
 
 		if (message && (await containsBlockedWord(interaction.guild.id, message))) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} Your message contains a word that isn't allowed here.`)],
+				embeds: [errorEmbed(`Your message contains a word that isn't allowed here.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -44,7 +43,7 @@ export class AfkCommand extends Command {
 		await setAfk(interaction.guild.id, interaction.guild.name, interaction.user.id, message);
 
 		await interaction.reply({
-			embeds: [successEmbed(`${emojis.rightArrow2} You are now AFK${message ? `: ${message}` : '.'}`)],
+			embeds: [successEmbed(`You are now AFK${message ? `: ${message}` : '.'}`)],
 		});
 	}
 }

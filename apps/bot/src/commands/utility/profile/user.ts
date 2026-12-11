@@ -13,7 +13,6 @@ import {
 	type User,
 } from 'discord.js';
 import { Colors, errorEmbed } from '#utils/embeds.js';
-import { emojis } from '#utils/emoji.js';
 import { ASSET_SIZE, assetMessage, replyWithAsset, toUnix } from '#utils/profile.js';
 
 function addUserOption(subcommand: SlashCommandSubcommandBuilder, description: string): SlashCommandSubcommandBuilder {
@@ -109,7 +108,7 @@ export class UserCommand extends Command {
 
 		if (!fetched) {
 			await interaction.editReply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} Couldn't fetch that user, please try again.`)],
+				embeds: [errorEmbed(`Couldn't fetch that user, please try again.`)],
 			});
 			return;
 		}
@@ -132,21 +131,21 @@ export class UserCommand extends Command {
 
 		const created = toUnix(user.createdTimestamp);
 		const lines = [
-			`${emojis.rightArrow1} **Username:** ${user.username}${user.bot ? ' (bot)' : ''}`,
-			`${emojis.rightArrow1} **Created:** <t:${created}:D> (<t:${created}:R>)`,
+			`**Username:** ${user.username}${user.bot ? ' (bot)' : ''}`,
+			`**Created:** <t:${created}:D> (<t:${created}:R>)`,
 		];
 
 		if (member?.nickname) {
-			lines.push(`${emojis.rightArrow1} **Nickname:** ${member.nickname}`);
+			lines.push(`**Nickname:** ${member.nickname}`);
 		}
 
 		if (member?.joinedTimestamp) {
 			const joined = toUnix(member.joinedTimestamp);
-			lines.push(`${emojis.rightArrow1} **Joined:** <t:${joined}:D> (<t:${joined}:R>)`);
+			lines.push(`**Joined:** <t:${joined}:D> (<t:${joined}:R>)`);
 		}
 
 		if (member) {
-			lines.push(`${emojis.rightArrow1} **Roles:**\n${formatRoles(member)}`);
+			lines.push(`**Roles:**\n${formatRoles(member)}`);
 		}
 
 		const embed = new EmbedBuilder()

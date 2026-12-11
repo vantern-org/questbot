@@ -16,7 +16,6 @@ import { containsBlockedWord } from '#lib/automod.js';
 import { isConfessionBlacklisted, publishConfession, submitConfessionForApproval } from '#lib/confessions.js';
 import { getSettings } from '#lib/settings.js';
 import { errorEmbed, successEmbed } from '#utils/embeds.js';
-import { emojis } from '#utils/emoji.js';
 
 export class ConfessCommand extends Command {
 	public constructor(context: Command.LoaderContext, options: Command.Options) {
@@ -32,7 +31,7 @@ export class ConfessCommand extends Command {
 	public override async chatInputRun(interaction: Command.ChatInputCommandInteraction) {
 		if (!interaction.inGuild() || !interaction.guild) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} This command can only be used in a server.`)],
+				embeds: [errorEmbed(`This command can only be used in a server.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -42,7 +41,7 @@ export class ConfessCommand extends Command {
 
 		if (settings.confessionEnabled === false) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} Confessions are disabled in this server.`)],
+				embeds: [errorEmbed(`Confessions are disabled in this server.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -50,7 +49,7 @@ export class ConfessCommand extends Command {
 
 		if (!settings.confessionChannelId || (settings.confessionApproval && !settings.confessionApprovalChannelId)) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} Confessions are not configured in this server.`)],
+				embeds: [errorEmbed(`Confessions are not configured in this server.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -61,7 +60,7 @@ export class ConfessCommand extends Command {
 			await interaction.reply({
 				embeds: [
 					errorEmbed(
-						`${emojis.rightArrow2} You are blacklisted from confessions${blacklistEntry.reason ? ` reason: ${blacklistEntry.reason}` : ''}.`,
+						`You are blacklisted from confessions${blacklistEntry.reason ? ` reason: ${blacklistEntry.reason}` : ''}.`,
 					),
 				],
 				flags: MessageFlags.Ephemeral,
@@ -101,7 +100,7 @@ export class ConfessCommand extends Command {
 
 		if (await containsBlockedWord(interaction.guild.id, confession)) {
 			await modalSubmit.editReply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} Your confession contains a word blocked by this server.`)],
+				embeds: [errorEmbed(`Your confession contains a word blocked by this server.`)],
 			});
 			return;
 		}
@@ -111,7 +110,7 @@ export class ConfessCommand extends Command {
 
 		if (!(channel instanceof TextChannel)) {
 			await modalSubmit.editReply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} The configured confession channel is unavailable.`)],
+				embeds: [errorEmbed(`The configured confession channel is unavailable.`)],
 			});
 			return;
 		}
@@ -126,9 +125,7 @@ export class ConfessCommand extends Command {
 
 		await modalSubmit.editReply({
 			embeds: [
-				successEmbed(
-					`${emojis.rightArrow2} ${settings.confessionApproval ? 'Confession submitted for approval.' : 'Confession sent.'}`,
-				),
+				successEmbed(`${settings.confessionApproval ? 'Confession submitted for approval.' : 'Confession sent.'}`),
 			],
 		});
 	}

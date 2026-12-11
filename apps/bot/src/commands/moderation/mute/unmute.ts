@@ -17,7 +17,6 @@ import {
 import { removeMute } from '#lib/mutes.js';
 import { runConfirmedAction } from '#utils/collectors.js';
 import { errorEmbed, infoEmbed, successEmbed } from '#utils/embeds.js';
-import { emojis } from '#utils/emoji.js';
 
 export class UnmuteCommand extends Command {
 	public constructor(context: Command.LoaderContext, options: Command.Options) {
@@ -42,7 +41,7 @@ export class UnmuteCommand extends Command {
 	public override async chatInputRun(interaction: Command.ChatInputCommandInteraction) {
 		if (!interaction.inCachedGuild()) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} This command can only be used in a server.`)],
+				embeds: [errorEmbed(`This command can only be used in a server.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -52,7 +51,7 @@ export class UnmuteCommand extends Command {
 
 		if (!member.permissions.has(PermissionsBitField.Flags.ModerateMembers)) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} You do not have permission to unmute members.`)],
+				embeds: [errorEmbed(`You do not have permission to unmute members.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -63,7 +62,7 @@ export class UnmuteCommand extends Command {
 
 		if (!targetMember) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} That user is not in this server.`)],
+				embeds: [errorEmbed(`That user is not in this server.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -71,7 +70,7 @@ export class UnmuteCommand extends Command {
 
 		if (member.roles.highest.position <= targetMember.roles.highest.position) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} You cannot moderate someone with a higher or equal role.`)],
+				embeds: [errorEmbed(`You cannot moderate someone with a higher or equal role.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -79,7 +78,7 @@ export class UnmuteCommand extends Command {
 
 		if (!targetMember.moderatable) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} I cannot unmute this user.`)],
+				embeds: [errorEmbed(`I cannot unmute this user.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -90,11 +89,7 @@ export class UnmuteCommand extends Command {
 		const row = new ActionRowBuilder<ButtonBuilder>().addComponents(cancel, confirm);
 
 		const response = await interaction.reply({
-			embeds: [
-				infoEmbed(
-					`${emojis.rightArrow1} Are you sure you want to unmute <@${targetMember.user.id}> with reason: ${reason}?`,
-				),
-			],
+			embeds: [infoEmbed(`Are you sure you want to unmute <@${targetMember.user.id}> with reason: ${reason}?`)],
 			allowedMentions: { parse: [], users: [targetMember.user.id] },
 			components: [row],
 			withResponse: true,
@@ -109,7 +104,7 @@ export class UnmuteCommand extends Command {
 
 			if (!confirmation) {
 				await interaction.editReply({
-					embeds: [errorEmbed(`${emojis.rightArrow2} No response within a minute or errored.`)],
+					embeds: [errorEmbed(`No response within a minute or errored.`)],
 					components: [],
 				});
 				return;
@@ -126,20 +121,20 @@ export class UnmuteCommand extends Command {
 							.catch(() => {});
 					},
 					{
-						success: successEmbed(`${emojis.rightArrow2} <@${targetMember.id}> has been unmuted. Reason: ${reason}`),
-						error: errorEmbed(`${emojis.rightArrow2} Failed to unmute <@${targetMember.id}> with reason: ${reason}`),
+						success: successEmbed(`<@${targetMember.id}> has been unmuted. Reason: ${reason}`),
+						error: errorEmbed(`Failed to unmute <@${targetMember.id}> with reason: ${reason}`),
 						allowedMentions: { parse: [], users: [targetMember.user.id] },
 					},
 				);
 			} else if (confirmation.customId === 'cancel') {
 				await confirmation.update({
-					embeds: [infoEmbed(`${emojis.rightArrow2} Cancelled.`)],
+					embeds: [infoEmbed(`Cancelled.`)],
 					components: [],
 				});
 			}
 		} catch {
 			await interaction.editReply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} No response within a minute or errored.`)],
+				embeds: [errorEmbed(`No response within a minute or errored.`)],
 				components: [],
 			});
 		}

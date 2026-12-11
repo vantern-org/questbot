@@ -20,7 +20,6 @@ import { logSettingsChange } from '#lib/logging.js';
 import { getSettings, type ServerSettings, updateSettings } from '#lib/settings.js';
 import { awaitMessageComponentSafe } from '#utils/collectors.js';
 import { errorEmbed, infoEmbed, successEmbed } from '#utils/embeds.js';
-import { emojis } from '#utils/emoji.js';
 
 const STALE_INTERACTION_ERROR_CODES = new Set([10_015, 50_027, 10062]);
 
@@ -94,7 +93,7 @@ export class SetupCommand extends Command {
 	public override async chatInputRun(interaction: Command.ChatInputCommandInteraction) {
 		if (!interaction.inCachedGuild()) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} This command can only be used in a server.`)],
+				embeds: [errorEmbed(`This command can only be used in a server.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -118,8 +117,8 @@ export class SetupCommand extends Command {
 				infoEmbed(
 					[
 						`**Server Setup**`,
-						`${emojis.rightArrow1} This wizard will walk you through configuring the bot's features.`,
-						`${emojis.rightArrow1} You can adjust anything later with \`/settings\`.`,
+						`This wizard will walk you through configuring the bot's features.`,
+						`You can adjust anything later with \`/settings\`.`,
 						`**Please put the newly created Quest role at the top of the role list!**`,
 					].join('\n'),
 				),
@@ -142,7 +141,7 @@ export class SetupCommand extends Command {
 		});
 
 		if (!startChoice || startChoice.customId === 'setup_cancel') {
-			await safeEditReply({ embeds: [infoEmbed(`${emojis.rightArrow2} Setup cancelled.`)], components: [] });
+			await safeEditReply({ embeds: [infoEmbed(`Setup cancelled.`)], components: [] });
 			return;
 		}
 
@@ -161,10 +160,9 @@ export class SetupCommand extends Command {
 		await startChoice.update({
 			embeds: [
 				infoEmbed(
-					[
-						`**Setup (1/4) Welcome Messages**`,
-						`${emojis.rightArrow1} Would you like to send a welcome message when someone joins?`,
-					].join('\n'),
+					[`**Setup (1/4) Welcome Messages**`, `Would you like to send a welcome message when someone joins?`].join(
+						'\n',
+					),
 				),
 			],
 			components: [yesNoRow()],
@@ -176,7 +174,7 @@ export class SetupCommand extends Command {
 		});
 
 		if (!welcomeFeatureChoice) {
-			await safeEditReply({ embeds: [errorEmbed(`${emojis.rightArrow2} Setup timed out.`)], components: [] });
+			await safeEditReply({ embeds: [errorEmbed(`Setup timed out.`)], components: [] });
 			return;
 		}
 
@@ -188,8 +186,8 @@ export class SetupCommand extends Command {
 					infoEmbed(
 						[
 							`**Setup (1/4) Welcome Messages**`,
-							`${emojis.rightArrow1} Select the channel for welcome messages.`,
-							status ? `${emojis.rightArrow2} ${status}` : `${emojis.rightArrow1} Click **Next** when ready.`,
+							`Select the channel for welcome messages.`,
+							status ? `${status}` : `Click **Next** when ready.`,
 						].join('\n'),
 					),
 				],
@@ -227,7 +225,7 @@ export class SetupCommand extends Command {
 			});
 
 			if (!completed) {
-				await safeEditReply({ embeds: [errorEmbed(`${emojis.rightArrow2} Setup timed out.`)], components: [] });
+				await safeEditReply({ embeds: [errorEmbed(`Setup timed out.`)], components: [] });
 				return;
 			}
 
@@ -236,20 +234,18 @@ export class SetupCommand extends Command {
 					welcomePeople: true,
 					welcomeChannelId,
 				});
-				summary.push(`${emojis.rightArrow2} **Welcome Messages** enabled in <#${welcomeChannelId}>`);
+				summary.push(`**Welcome Messages** enabled in <#${welcomeChannelId}>`);
 			} else {
-				summary.push(`${emojis.rightArrow2} **Welcome Messages** skipped`);
+				summary.push(`**Welcome Messages** skipped`);
 			}
 		} else {
 			await welcomeFeatureChoice.deferUpdate();
-			summary.push(`${emojis.rightArrow2} **Welcome Messages** skipped`);
+			summary.push(`**Welcome Messages** skipped`);
 		}
 
 		// 2: tickets
 		await safeEditReply({
-			embeds: [
-				infoEmbed([`**Setup (2/4) Tickets**`, `${emojis.rightArrow1} Would you like to enable tickets?`].join('\n')),
-			],
+			embeds: [infoEmbed([`**Setup (2/4) Tickets**`, `Would you like to enable tickets?`].join('\n'))],
 			components: [yesNoRow()],
 		});
 
@@ -259,7 +255,7 @@ export class SetupCommand extends Command {
 		});
 
 		if (!ticketsFeatureChoice) {
-			await safeEditReply({ embeds: [errorEmbed(`${emojis.rightArrow2} Setup timed out.`)], components: [] });
+			await safeEditReply({ embeds: [errorEmbed(`Setup timed out.`)], components: [] });
 			return;
 		}
 
@@ -273,8 +269,8 @@ export class SetupCommand extends Command {
 					infoEmbed(
 						[
 							`**Setup (2/4) Tickets**`,
-							`${emojis.rightArrow1} Configure the ticket system below. Staff role and transcript channel are optional.`,
-							status ? `${emojis.rightArrow2} ${status}` : `${emojis.rightArrow1} Click **Next** when ready.`,
+							`Configure the ticket system below. Staff role and transcript channel are optional.`,
+							status ? `${status}` : `Click **Next** when ready.`,
 						].join('\n'),
 					),
 				],
@@ -337,7 +333,7 @@ export class SetupCommand extends Command {
 			});
 
 			if (!completed) {
-				await safeEditReply({ embeds: [errorEmbed(`${emojis.rightArrow2} Setup timed out.`)], components: [] });
+				await safeEditReply({ embeds: [errorEmbed(`Setup timed out.`)], components: [] });
 				return;
 			}
 
@@ -347,7 +343,7 @@ export class SetupCommand extends Command {
 					staffRole: staffRoleId,
 					ticketTranscriptChannelId: transcriptChannelId,
 				});
-				summary.push(`${emojis.rightArrow2} **Tickets** enabled`);
+				summary.push(`**Tickets** enabled`);
 
 				// sub-panel: post ticket panel
 				await safeEditReply({
@@ -355,8 +351,8 @@ export class SetupCommand extends Command {
 						infoEmbed(
 							[
 								`**Setup (2/4) Ticket Panel**`,
-								`${emojis.rightArrow1} Would you like to post the ticket creation panel in a channel?`,
-								`${emojis.rightArrow1} Members click a button in that channel to open a ticket.`,
+								`Would you like to post the ticket creation panel in a channel?`,
+								`Members click a button in that channel to open a ticket.`,
 							].join('\n'),
 						),
 					],
@@ -374,7 +370,7 @@ export class SetupCommand extends Command {
 				});
 
 				if (!panelChoice) {
-					await safeEditReply({ embeds: [errorEmbed(`${emojis.rightArrow2} Setup timed out.`)], components: [] });
+					await safeEditReply({ embeds: [errorEmbed(`Setup timed out.`)], components: [] });
 					return;
 				}
 
@@ -386,8 +382,8 @@ export class SetupCommand extends Command {
 							infoEmbed(
 								[
 									`**Setup (2/4) Ticket Panel**`,
-									`${emojis.rightArrow1} Select the channel to post the ticket creation panel in.`,
-									status ? `${emojis.rightArrow2} ${status}` : `${emojis.rightArrow1} Click **Send Panel** when ready.`,
+									`Select the channel to post the ticket creation panel in.`,
+									status ? `${status}` : `Click **Send Panel** when ready.`,
 								].join('\n'),
 							),
 						],
@@ -445,11 +441,11 @@ export class SetupCommand extends Command {
 					await panelChoice.deferUpdate();
 				}
 			} else {
-				summary.push(`${emojis.rightArrow2} **Tickets** skipped`);
+				summary.push(`**Tickets** skipped`);
 			}
 		} else {
 			await ticketsFeatureChoice.deferUpdate();
-			summary.push(`${emojis.rightArrow2} **Tickets** skipped`);
+			summary.push(`**Tickets** skipped`);
 		}
 
 		// 3: logging
@@ -458,7 +454,7 @@ export class SetupCommand extends Command {
 				infoEmbed(
 					[
 						`**Setup (3/4) Logging**`,
-						`${emojis.rightArrow1} Would you like to log server events (bans, kicks, message deletions, etc.) in a channel?`,
+						`Would you like to log server events (bans, kicks, message deletions, etc.) in a channel?`,
 					].join('\n'),
 				),
 			],
@@ -471,7 +467,7 @@ export class SetupCommand extends Command {
 		});
 
 		if (!loggingFeatureChoice) {
-			await safeEditReply({ embeds: [errorEmbed(`${emojis.rightArrow2} Setup timed out.`)], components: [] });
+			await safeEditReply({ embeds: [errorEmbed(`Setup timed out.`)], components: [] });
 			return;
 		}
 
@@ -483,8 +479,8 @@ export class SetupCommand extends Command {
 					infoEmbed(
 						[
 							`**Setup (3/4) Logging**`,
-							`${emojis.rightArrow1} Select the channel where server events will be logged.`,
-							status ? `${emojis.rightArrow2} ${status}` : `${emojis.rightArrow1} Click **Next** when ready.`,
+							`Select the channel where server events will be logged.`,
+							status ? `${status}` : `Click **Next** when ready.`,
 						].join('\n'),
 					),
 				],
@@ -522,7 +518,7 @@ export class SetupCommand extends Command {
 			});
 
 			if (!completed) {
-				await safeEditReply({ embeds: [errorEmbed(`${emojis.rightArrow2} Setup timed out.`)], components: [] });
+				await safeEditReply({ embeds: [errorEmbed(`Setup timed out.`)], components: [] });
 				return;
 			}
 
@@ -531,22 +527,18 @@ export class SetupCommand extends Command {
 					loggingEnabled: true,
 					loggingChannelId,
 				});
-				summary.push(`${emojis.rightArrow2} **Logging** enabled, channel: <#${loggingChannelId}>`);
+				summary.push(`**Logging** enabled, channel: <#${loggingChannelId}>`);
 			} else {
-				summary.push(`${emojis.rightArrow1} **Logging** skipped`);
+				summary.push(`**Logging** skipped`);
 			}
 		} else {
 			await loggingFeatureChoice.deferUpdate();
-			summary.push(`${emojis.rightArrow1} **Logging** skipped`);
+			summary.push(`**Logging** skipped`);
 		}
 
 		// 4: confessions
 		await safeEditReply({
-			embeds: [
-				infoEmbed(
-					[`**Setup (4/4) Confessions**`, `${emojis.rightArrow1} Would you like to enable confessions?`].join('\n'),
-				),
-			],
+			embeds: [infoEmbed([`**Setup (4/4) Confessions**`, `Would you like to enable confessions?`].join('\n'))],
 			components: [yesNoRow()],
 		});
 
@@ -556,7 +548,7 @@ export class SetupCommand extends Command {
 		});
 
 		if (!confessionsFeatureChoice) {
-			await safeEditReply({ embeds: [errorEmbed(`${emojis.rightArrow2} Setup timed out.`)], components: [] });
+			await safeEditReply({ embeds: [errorEmbed(`Setup timed out.`)], components: [] });
 			return;
 		}
 
@@ -568,8 +560,8 @@ export class SetupCommand extends Command {
 					infoEmbed(
 						[
 							`**Setup (4/4) Confessions**`,
-							`${emojis.rightArrow1} Select the channel where anonymous confessions will be posted.`,
-							status ? `${emojis.rightArrow2} ${status}` : `${emojis.rightArrow1} Click **Next** when ready.`,
+							`Select the channel where anonymous confessions will be posted.`,
+							status ? `${status}` : `Click **Next** when ready.`,
 						].join('\n'),
 					),
 				],
@@ -609,7 +601,7 @@ export class SetupCommand extends Command {
 			});
 
 			if (!completed) {
-				await safeEditReply({ embeds: [errorEmbed(`${emojis.rightArrow2} Setup timed out.`)], components: [] });
+				await safeEditReply({ embeds: [errorEmbed(`Setup timed out.`)], components: [] });
 				return;
 			}
 
@@ -618,13 +610,13 @@ export class SetupCommand extends Command {
 					confessionEnabled: true,
 					confessionChannelId,
 				});
-				summary.push(`${emojis.rightArrow2} **Confessions** enabled in <#${confessionChannelId}>`);
+				summary.push(`**Confessions** enabled in <#${confessionChannelId}>`);
 			} else {
-				summary.push(`${emojis.rightArrow2} **Confessions** skipped`);
+				summary.push(`**Confessions** skipped`);
 			}
 		} else {
 			await confessionsFeatureChoice.deferUpdate();
-			summary.push(`${emojis.rightArrow2} **Confessions** skipped`);
+			summary.push(`**Confessions** skipped`);
 		}
 
 		await safeEditReply({
@@ -635,9 +627,9 @@ export class SetupCommand extends Command {
 						...summary,
 						'',
 						`**What's next?**`,
-						`${emojis.rightArrow1} Use \`/automod add\` to block words in your server.`,
-						`${emojis.rightArrow1} Use \`/autorole add\` to assign roles to new members automatically.`,
-						`${emojis.rightArrow1} Use \`/settings\` to adjust any of these at any time.`,
+						`Use \`/automod add\` to block words in your server.`,
+						`Use \`/autorole add\` to assign roles to new members automatically.`,
+						`Use \`/settings\` to adjust any of these at any time.`,
 					].join('\n'),
 				),
 			],

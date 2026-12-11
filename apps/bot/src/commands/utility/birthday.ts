@@ -12,7 +12,6 @@ import {
 import { isValidDate, removeBirthday, setBirthday } from '#lib/birthdays.js';
 import { getSettings } from '#lib/settings.js';
 import { errorEmbed, infoEmbed, successEmbed } from '#utils/embeds.js';
-import { emojis } from '#utils/emoji.js';
 
 const MONTH_FORMAT = new Intl.DateTimeFormat('en-GB', { month: 'long', timeZone: 'UTC' });
 
@@ -55,7 +54,7 @@ export class BirthdayCommand extends Command {
 	public override async chatInputRun(interaction: Command.ChatInputCommandInteraction) {
 		if (!interaction.inCachedGuild()) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} This command can only be used in a server.`)],
+				embeds: [errorEmbed(`This command can only be used in a server.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -65,7 +64,7 @@ export class BirthdayCommand extends Command {
 			await removeBirthday(interaction.user.id);
 
 			await interaction.reply({
-				embeds: [successEmbed(`${emojis.rightArrow2} Your birthday has been removed.`)],
+				embeds: [successEmbed(`Your birthday has been removed.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -76,7 +75,7 @@ export class BirthdayCommand extends Command {
 
 		if (!isValidDate(day, month)) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} ${monthName(month)} doesn't have a day ${day}.`)],
+				embeds: [errorEmbed(`${monthName(month)} doesn't have a day ${day}.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -91,7 +90,7 @@ export class BirthdayCommand extends Command {
 				: `Birthday announcements are off in this server, so nothing will be posted here.\n...but don't worry! I will still wish you a happy birthday in your DMs.`;
 
 		await interaction.reply({
-			embeds: [infoEmbed(`${emojis.rightArrow2} Your birthday is set to **${day} ${monthName(month)}**.\n${note}`)],
+			embeds: [infoEmbed(`Your birthday is set to **${day} ${monthName(month)}**.\n${note}`)],
 			flags: MessageFlags.Ephemeral,
 		});
 	}

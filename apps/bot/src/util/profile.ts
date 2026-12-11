@@ -10,7 +10,6 @@ import {
 	EmbedBuilder,
 } from 'discord.js';
 import { Colors, errorEmbed } from '#utils/embeds.js';
-import { emojis } from '#utils/emoji.js';
 
 export const ASSET_SIZE = 4096; //* global size for fetching an asset from a user or server
 
@@ -45,7 +44,7 @@ export async function replyWithAsset(
 	missingText: string,
 ): Promise<void> {
 	if (!url) {
-		await interaction.editReply({ embeds: [errorEmbed(`${emojis.rightArrow2} ${missingText}`)] });
+		await interaction.editReply({ embeds: [errorEmbed(missingText)] });
 		return;
 	}
 

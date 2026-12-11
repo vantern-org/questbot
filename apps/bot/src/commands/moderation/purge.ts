@@ -7,7 +7,6 @@ import { EmbedBuilder, MessageFlags, PermissionsBitField } from 'discord.js';
 import { logger } from '#lib/logger.js';
 import { logEmbed } from '#lib/logging.js';
 import { errorEmbed, infoEmbed, successEmbed } from '#utils/embeds.js';
-import { emojis } from '#utils/emoji.js';
 
 export class PurgeCommand extends Command {
 	public constructor(context: Command.LoaderContext, options: Command.Options) {
@@ -48,7 +47,7 @@ export class PurgeCommand extends Command {
 	public override async chatInputRun(interaction: Command.ChatInputCommandInteraction) {
 		if (!interaction.inCachedGuild()) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} This command can only be used in a server.`)],
+				embeds: [errorEmbed(`This command can only be used in a server.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -59,7 +58,7 @@ export class PurgeCommand extends Command {
 
 		if (!channel || !('messages' in channel)) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} Unable to access channel messages.`)],
+				embeds: [errorEmbed(`Unable to access channel messages.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -71,7 +70,7 @@ export class PurgeCommand extends Command {
 			!channel.permissionsFor(member)?.has(PermissionsBitField.Flags.ManageMessages)
 		) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} You do not have permission to manage messages.`)],
+				embeds: [errorEmbed(`You do not have permission to manage messages.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -86,14 +85,14 @@ export class PurgeCommand extends Command {
 
 		if (bots && users) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} The bots and users filters be enabled simultaneously.`)],
+				embeds: [errorEmbed(`The bots and users filters be enabled simultaneously.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
 		}
 
 		await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-		await interaction.editReply({ embeds: [infoEmbed(`${emojis.rightArrow2} Purging ${amount} messages...`)] });
+		await interaction.editReply({ embeds: [infoEmbed(`Purging ${amount} messages...`)] });
 
 		try {
 			let deletedCount = 0;
@@ -124,7 +123,7 @@ export class PurgeCommand extends Command {
 					deletedCount += deleted.size;
 
 					await interaction.editReply({
-						embeds: [infoEmbed(`${emojis.rightArrow2} Purged ${deletedCount}/${amount} messages...`)],
+						embeds: [infoEmbed(`Purged ${deletedCount}/${amount} messages...`)],
 					});
 
 					if (deleted.size < matches.length) break;
@@ -146,12 +145,12 @@ export class PurgeCommand extends Command {
 			await logEmbed(interaction.guild, logEntry);
 
 			await interaction.editReply({
-				embeds: [successEmbed(`${emojis.rightArrow1} Successfully purged ${deletedCount} messages.`)],
+				embeds: [successEmbed(`Successfully purged ${deletedCount} messages.`)],
 			});
 		} catch (err) {
 			logger.error(err);
 			await interaction.editReply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} An error occurred while trying to purge messages.`)],
+				embeds: [errorEmbed(`An error occurred while trying to purge messages.`)],
 			});
 		}
 	}

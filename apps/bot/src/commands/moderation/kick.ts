@@ -17,7 +17,6 @@ import {
 import { logger } from '#lib/logger.js';
 import { runConfirmedAction } from '#utils/collectors.js';
 import { errorEmbed, infoEmbed, successEmbed } from '#utils/embeds.js';
-import { emojis } from '#utils/emoji.js';
 
 export class KickCommand extends Command {
 	public constructor(context: Command.LoaderContext, options: Command.Options) {
@@ -42,7 +41,7 @@ export class KickCommand extends Command {
 	public override async chatInputRun(interaction: Command.ChatInputCommandInteraction) {
 		if (!interaction.inCachedGuild()) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} This command can only be used in a server.`)],
+				embeds: [errorEmbed(`This command can only be used in a server.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -52,7 +51,7 @@ export class KickCommand extends Command {
 
 		if (!member.permissions.has(PermissionsBitField.Flags.KickMembers)) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} You do not have permission to kick members.`)],
+				embeds: [errorEmbed(`You do not have permission to kick members.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -63,7 +62,7 @@ export class KickCommand extends Command {
 
 		if (!targetMember) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} That user is not in this server.`)],
+				embeds: [errorEmbed(`That user is not in this server.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -71,7 +70,7 @@ export class KickCommand extends Command {
 
 		if (targetMember.id === interaction.user.id) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} You cannot kick yourself.`)],
+				embeds: [errorEmbed(`You cannot kick yourself.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -79,7 +78,7 @@ export class KickCommand extends Command {
 
 		if (targetMember.id === interaction.guild.ownerId) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} You cannot kick the server owner.`)],
+				embeds: [errorEmbed(`You cannot kick the server owner.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -87,7 +86,7 @@ export class KickCommand extends Command {
 
 		if (member.roles.highest.position <= targetMember.roles.highest.position) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} You cannot moderate someone with a higher or equal role.`)],
+				embeds: [errorEmbed(`You cannot moderate someone with a higher or equal role.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -95,7 +94,7 @@ export class KickCommand extends Command {
 
 		if (!targetMember.kickable) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} I cannot kick this user.`)],
+				embeds: [errorEmbed(`I cannot kick this user.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -106,11 +105,7 @@ export class KickCommand extends Command {
 		const row = new ActionRowBuilder<ButtonBuilder>().addComponents(cancel, confirm);
 
 		const response = await interaction.reply({
-			embeds: [
-				infoEmbed(
-					`${emojis.rightArrow1} Are you sure you want to kick <@${targetMember.user.id}> with reason: ${reason}?`,
-				),
-			],
+			embeds: [infoEmbed(`Are you sure you want to kick <@${targetMember.user.id}> with reason: ${reason}?`)],
 			allowedMentions: { parse: [], users: [targetMember.user.id] },
 			components: [row],
 			withResponse: true,
@@ -125,7 +120,7 @@ export class KickCommand extends Command {
 
 			if (!confirmation) {
 				await interaction.editReply({
-					embeds: [errorEmbed(`${emojis.rightArrow2} No response within a minute or errored.`)],
+					embeds: [errorEmbed(`No response within a minute or errored.`)],
 					components: [],
 				});
 				return;
@@ -143,24 +138,24 @@ export class KickCommand extends Command {
 					},
 					{
 						success: successEmbed(
-							`${emojis.rightArrow2} <@${targetMember.user.id}> has been kicked with reason: ${reason}\nYou must have had a real ick towards that person.`,
+							`<@${targetMember.user.id}> has been kicked with reason: ${reason}\nYou must have had a real ick towards that person.`,
 						),
 						error: errorEmbed(
-							`${emojis.rightArrow2} Failed to kick <@${targetMember.user.id}> with reason: ${reason}\nYou must have had a real ick towards that person.`,
+							`Failed to kick <@${targetMember.user.id}> with reason: ${reason}\nYou must have had a real ick towards that person.`,
 						),
 						allowedMentions: { parse: [], users: [targetMember.user.id] },
 					},
 				);
 			} else if (confirmation.customId === 'cancel') {
 				await confirmation.update({
-					embeds: [infoEmbed(`${emojis.rightArrow2} Cancelled.`)],
+					embeds: [infoEmbed(`Cancelled.`)],
 					components: [],
 				});
 			}
 		} catch (err) {
 			logger.error(err);
 			await interaction.editReply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} No response within a minute or errored.`)],
+				embeds: [errorEmbed(`No response within a minute or errored.`)],
 				components: [],
 			});
 		}

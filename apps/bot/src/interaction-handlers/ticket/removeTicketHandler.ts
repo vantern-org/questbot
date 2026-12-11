@@ -19,7 +19,6 @@ import {
 import { logger } from '#lib/logger.js';
 import { getSettings } from '#lib/settings.js';
 import { getTicketId, removeTicket } from '#lib/tickets.js';
-import { emojis } from '#utils/emoji.js';
 
 async function generateTranscript(
 	channel: TextChannel,
@@ -87,7 +86,7 @@ export class ButtonHandler extends InteractionHandler {
 	public async run(interaction: ButtonInteraction) {
 		if (!interaction.inGuild()) {
 			await interaction.reply({
-				content: `${emojis.rightArrow2} This button can only be used in a server.`,
+				content: `This button can only be used in a server.`,
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -95,7 +94,7 @@ export class ButtonHandler extends InteractionHandler {
 
 		if (!interaction.guild) {
 			await interaction.reply({
-				content: `${emojis.rightArrow2} Failed to remove ticket.`,
+				content: `Failed to remove ticket.`,
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -103,7 +102,7 @@ export class ButtonHandler extends InteractionHandler {
 
 		if (interaction.customId === 'cancel-remove-ticket') {
 			await interaction.update({
-				content: `${emojis.rightArrow2} Ticket closure cancelled.`,
+				content: `Ticket closure cancelled.`,
 				components: [],
 			});
 			return;
@@ -113,7 +112,7 @@ export class ButtonHandler extends InteractionHandler {
 
 		if (!channel || !('deletable' in channel) || !channel.deletable) {
 			await interaction.reply({
-				content: `${emojis.rightArrow2} I cannot delete this channel.`,
+				content: `I cannot delete this channel.`,
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -133,7 +132,7 @@ export class ButtonHandler extends InteractionHandler {
 			const row = new ActionRowBuilder<ButtonBuilder>().addComponents(confirmButton, cancelButton);
 
 			await interaction.reply({
-				content: `${emojis.rightArrow2} Are you sure you want to close this ticket?`,
+				content: `Are you sure you want to close this ticket?`,
 				components: [row],
 				flags: MessageFlags.Ephemeral,
 			});
@@ -166,7 +165,7 @@ export class ButtonHandler extends InteractionHandler {
 		if (!modalSubmit) return;
 
 		await modalSubmit.reply({
-			content: `${emojis.rightArrow2} Closing ticket...`,
+			content: `Closing ticket...`,
 			flags: MessageFlags.Ephemeral,
 		});
 

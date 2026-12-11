@@ -8,7 +8,6 @@ import { isChannelLocked, isChannelLockedDown, unlockChannel } from '#lib/lockdo
 import { logger } from '#lib/logger.js';
 import { logEmbed } from '#lib/logging.js';
 import { errorEmbed, infoEmbed, successEmbed } from '#utils/embeds.js';
-import { emojis } from '#utils/emoji.js';
 
 export class UnlockCommand extends Command {
 	public constructor(context: Command.LoaderContext, options: Command.Options) {
@@ -27,7 +26,7 @@ export class UnlockCommand extends Command {
 	public override async chatInputRun(interaction: Command.ChatInputCommandInteraction) {
 		if (!interaction.inCachedGuild()) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} This command can only be used in a server.`)],
+				embeds: [errorEmbed(`This command can only be used in a server.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -37,7 +36,7 @@ export class UnlockCommand extends Command {
 
 		if (!channel || channel.isThread() || !('permissionOverwrites' in channel)) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} This channel cannot be unlocked.`)],
+				embeds: [errorEmbed(`This channel cannot be unlocked.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -45,7 +44,7 @@ export class UnlockCommand extends Command {
 
 		if (!interaction.member.permissions.has(PermissionFlagsBits.ManageChannels)) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} You do not have permission to unlock this channel.`)],
+				embeds: [errorEmbed(`You do not have permission to unlock this channel.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -53,11 +52,7 @@ export class UnlockCommand extends Command {
 
 		if (await isChannelLockedDown(channel.id)) {
 			await interaction.reply({
-				embeds: [
-					infoEmbed(
-						`${emojis.rightArrow2} This channel is locked by the server wide lockdown. Use \`/unlockdown\` instead.`,
-					),
-				],
+				embeds: [infoEmbed(`This channel is locked by the server wide lockdown. Use \`/unlockdown\` instead.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -65,7 +60,7 @@ export class UnlockCommand extends Command {
 
 		if (!(await isChannelLocked(channel.id))) {
 			await interaction.reply({
-				embeds: [infoEmbed(`${emojis.rightArrow2} This channel is not locked.`)],
+				embeds: [infoEmbed(`This channel is not locked.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -78,7 +73,7 @@ export class UnlockCommand extends Command {
 
 			if (!unlocked) {
 				await interaction.editReply({
-					embeds: [errorEmbed(`${emojis.rightArrow2} Failed to unlock this channel.`)],
+					embeds: [errorEmbed(`Failed to unlock this channel.`)],
 				});
 				return;
 			}
@@ -94,11 +89,11 @@ export class UnlockCommand extends Command {
 
 			await logEmbed(interaction.guild, logEntry);
 
-			await interaction.editReply({ embeds: [successEmbed(`${emojis.rightArrow1} Channel unlocked.`)] });
+			await interaction.editReply({ embeds: [successEmbed(`Channel unlocked.`)] });
 		} catch (error) {
 			logger.error(error);
 			await interaction.editReply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} Failed to unlock this channel.`)],
+				embeds: [errorEmbed(`Failed to unlock this channel.`)],
 			});
 		}
 	}

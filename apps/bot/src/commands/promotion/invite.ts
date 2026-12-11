@@ -4,7 +4,6 @@
 
 import { Command } from '@sapphire/framework';
 import { infoEmbed } from '#utils/embeds.js';
-import { emojis } from '#utils/emoji.js';
 
 export class InviteCommand extends Command {
 	public constructor(context: Command.LoaderContext, options: Command.Options) {
@@ -18,6 +17,6 @@ export class InviteCommand extends Command {
 	}
 
 	public override async chatInputRun(interaction: Command.ChatInputCommandInteraction) {
-		await interaction.reply({ embeds: [infoEmbed(`${emojis.rightArrow1} https://vantern.org/bot/invite`)] });
+		await interaction.reply({ embeds: [infoEmbed(`https://vantern.org/bot/invite`)] });
 	}
 }

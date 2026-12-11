@@ -8,7 +8,6 @@ import { isServerLocked, unLockdown } from '#lib/lockdown.js';
 import { logger } from '#lib/logger.js';
 import { logEmbed } from '#lib/logging.js';
 import { errorEmbed, infoEmbed, successEmbed } from '#utils/embeds.js';
-import { emojis } from '#utils/emoji.js';
 
 export class UnlockdownCommand extends Command {
 	public constructor(context: Command.LoaderContext, options: Command.Options) {
@@ -33,7 +32,7 @@ export class UnlockdownCommand extends Command {
 	public override async chatInputRun(interaction: Command.ChatInputCommandInteraction) {
 		if (!interaction.inCachedGuild()) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} This command can only be used in a server.`)],
+				embeds: [errorEmbed(`This command can only be used in a server.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -41,7 +40,7 @@ export class UnlockdownCommand extends Command {
 
 		if (!interaction.member.permissions.has(PermissionFlagsBits.Administrator)) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} You do not have permission to unlock the server.`)],
+				embeds: [errorEmbed(`You do not have permission to unlock the server.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -49,7 +48,7 @@ export class UnlockdownCommand extends Command {
 
 		if (!(await isServerLocked(interaction.guildId))) {
 			await interaction.reply({
-				embeds: [infoEmbed(`${emojis.rightArrow2} The server is not locked down.`)],
+				embeds: [infoEmbed(`The server is not locked down.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -75,14 +74,14 @@ export class UnlockdownCommand extends Command {
 			await interaction.editReply({
 				embeds: [
 					successEmbed(
-						`${emojis.rightArrow1} Unlocked ${affected} channel${affected === 1 ? '' : 's'}.${skipped ? `\nSkipped ${skipped} I could not unlock.` : ''}`,
+						`Unlocked ${affected} channel${affected === 1 ? '' : 's'}.${skipped ? `\nSkipped ${skipped} I could not unlock.` : ''}`,
 					),
 				],
 			});
 		} catch (error) {
 			logger.error(error);
 			await interaction.editReply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} Failed to unlock the server.`)],
+				embeds: [errorEmbed(`Failed to unlock the server.`)],
 			});
 		}
 	}

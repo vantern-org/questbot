@@ -19,7 +19,6 @@ import { logEmbed, truncate } from '#lib/logging.js';
 import { createWarn } from '#lib/warns.js';
 import { runConfirmedAction } from '#utils/collectors.js';
 import { errorEmbed, infoEmbed, successEmbed } from '#utils/embeds.js';
-import { emojis } from '#utils/emoji.js';
 
 export class WarnCommand extends Command {
 	public constructor(context: Command.LoaderContext, options: Command.Options) {
@@ -45,7 +44,7 @@ export class WarnCommand extends Command {
 	public override async chatInputRun(interaction: Command.ChatInputCommandInteraction) {
 		if (!interaction.inCachedGuild()) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} This command can only be used in a server.`)],
+				embeds: [errorEmbed(`This command can only be used in a server.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -55,7 +54,7 @@ export class WarnCommand extends Command {
 
 		if (!member.permissions.has(PermissionsBitField.Flags.ModerateMembers)) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} You do not have permission to warn members.`)],
+				embeds: [errorEmbed(`You do not have permission to warn members.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -69,7 +68,7 @@ export class WarnCommand extends Command {
 
 		if (durationStr && (typeof duration !== 'number' || Number.isNaN(duration))) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} Invalid duration format.`)],
+				embeds: [errorEmbed(`Invalid duration format.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -77,7 +76,7 @@ export class WarnCommand extends Command {
 
 		if (!targetMember) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} That user is not in this server.`)],
+				embeds: [errorEmbed(`That user is not in this server.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -85,7 +84,7 @@ export class WarnCommand extends Command {
 
 		if (targetMember.id === interaction.user.id) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} You cannot warn yourself.`)],
+				embeds: [errorEmbed(`You cannot warn yourself.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -93,7 +92,7 @@ export class WarnCommand extends Command {
 
 		if (targetMember.id === interaction.guild.ownerId) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} You cannot warn the server owner.`)],
+				embeds: [errorEmbed(`You cannot warn the server owner.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -101,7 +100,7 @@ export class WarnCommand extends Command {
 
 		if (member.roles.highest.position <= targetMember.roles.highest.position) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} You cannot moderate someone with a higher or equal role.`)],
+				embeds: [errorEmbed(`You cannot moderate someone with a higher or equal role.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -109,7 +108,7 @@ export class WarnCommand extends Command {
 
 		if (!targetMember.moderatable) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} I cannot warn this user.`)],
+				embeds: [errorEmbed(`I cannot warn this user.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -120,11 +119,7 @@ export class WarnCommand extends Command {
 		const row = new ActionRowBuilder<ButtonBuilder>().addComponents(cancel, confirm);
 
 		const response = await interaction.reply({
-			embeds: [
-				infoEmbed(
-					`${emojis.rightArrow1} Are you sure you want to warn <@${targetMember.user.id}> with reason: ${reason}?`,
-				),
-			],
+			embeds: [infoEmbed(`Are you sure you want to warn <@${targetMember.user.id}> with reason: ${reason}?`)],
 			allowedMentions: { parse: [], users: [targetMember.user.id] },
 			components: [row],
 			withResponse: true,
@@ -139,7 +134,7 @@ export class WarnCommand extends Command {
 
 			if (!confirmation) {
 				await interaction.editReply({
-					embeds: [errorEmbed(`${emojis.rightArrow2} No response within a minute or errored.`)],
+					embeds: [errorEmbed(`No response within a minute or errored.`)],
 					components: [],
 				});
 				return;
@@ -185,18 +180,18 @@ export class WarnCommand extends Command {
 						await logEmbed(interaction.guild, logEntry);
 					},
 					{
-						success: successEmbed(`${emojis.rightArrow2} <@${targetMember.id}> has been warned with reason: ${reason}`),
-						error: errorEmbed(`${emojis.rightArrow2} Failed to warn <@${targetMember.id}>`),
+						success: successEmbed(`<@${targetMember.id}> has been warned with reason: ${reason}`),
+						error: errorEmbed(`Failed to warn <@${targetMember.id}>`),
 						allowedMentions: { parse: [], users: [targetMember.user.id] },
 					},
 				);
 			} else if (confirmation.customId === 'cancel') {
-				await confirmation.update({ embeds: [infoEmbed(`${emojis.rightArrow2} Cancelled.`)], components: [] });
+				await confirmation.update({ embeds: [infoEmbed(`Cancelled.`)], components: [] });
 			}
 		} catch (err) {
 			logger.error(err);
 			await interaction.editReply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} No response within a minute or errored.`)],
+				embeds: [errorEmbed(`No response within a minute or errored.`)],
 				components: [],
 			});
 		}

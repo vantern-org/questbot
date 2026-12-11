@@ -6,7 +6,6 @@ import { Command } from '@sapphire/framework';
 import { getCountryForTimezone, type TimezoneName } from 'countries-and-timezones';
 import { MessageFlags, type SlashCommandStringOption } from 'discord.js';
 import { errorEmbed, infoEmbed } from '#utils/embeds.js';
-import { emojis } from '#utils/emoji.js';
 
 const CHOICES = Intl.supportedValuesOf('timeZone').map((zone) => {
 	const country = getCountryForTimezone(zone as TimezoneName);
@@ -54,11 +53,7 @@ export class TimeCommand extends Command {
 		// autocomplete suggests... but does not restrict.
 		if (!VALID_ZONES.has(location)) {
 			await interaction.reply({
-				embeds: [
-					errorEmbed(
-						`${emojis.rightArrow2} \`${location}\` is not a timezone... or I don't know about it; Try something else.`,
-					),
-				],
+				embeds: [errorEmbed(`\`${location}\` is not a timezone... or I don't know about it; Try something else.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -81,7 +76,7 @@ export class TimeCommand extends Command {
 		await interaction.reply({
 			embeds: [
 				infoEmbed(
-					`${emojis.rightArrow1} ${location}${country ? ` - ${country.name}` : ''}\n${emojis.rightArrow1} \`${formatted}\`\n${emojis.rightArrow2} \`${offset ?? 'Unknown offset'}\``,
+					`${location}${country ? ` - ${country.name}` : ''}\n\`${formatted}\`\n\`${offset ?? 'Unknown offset'}\``,
 				),
 			],
 		});
