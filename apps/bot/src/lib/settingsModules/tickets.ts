@@ -14,7 +14,6 @@ import {
 	PermissionFlagsBits,
 } from 'discord.js';
 import { Colors, successEmbed } from '#utils/embeds.js';
-import { emojis } from '#utils/emoji.js';
 import { card, channelPicker, divider, heading, rolePicker, text } from '#utils/panels.js';
 import { actionId, type ModuleContext, type SettingsModule } from './types.js';
 
@@ -128,7 +127,7 @@ export const TicketsModule: SettingsModule = {
 			});
 
 			await submitted.followUp({
-				embeds: [successEmbed(`${emojis.rightArrow2} Ticket panel sent in ${channel}.`)],
+				embeds: [successEmbed(`Ticket panel sent in ${channel}.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 

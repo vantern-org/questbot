@@ -19,7 +19,6 @@ import { LimitError } from '#lib/limits.js';
 import { logger } from '#lib/logger.js';
 import { awaitMessageComponentSafe } from '#utils/collectors.js';
 import { errorEmbed, infoEmbed, successEmbed } from '#utils/embeds.js';
-import { emojis } from '#utils/emoji.js';
 
 export class AutoRoleCommand extends Command {
 	public constructor(context: Command.LoaderContext, options: Command.Options) {
@@ -97,7 +96,7 @@ export class AutoRoleCommand extends Command {
 	public override async chatInputRun(interaction: Command.ChatInputCommandInteraction) {
 		if (!interaction.inCachedGuild()) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} This command can only be used in a server.`)],
+				embeds: [errorEmbed(`This command can only be used in a server.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -111,7 +110,7 @@ export class AutoRoleCommand extends Command {
 
 			if (!interaction.member.permissions.has(PermissionFlagsBits.ManageRoles)) {
 				await interaction.reply({
-					embeds: [errorEmbed(`${emojis.rightArrow2} You do not have permission to configure auto roles.`)],
+					embeds: [errorEmbed(`You do not have permission to configure auto roles.`)],
 					flags: MessageFlags.Ephemeral,
 				});
 				return;
@@ -119,9 +118,7 @@ export class AutoRoleCommand extends Command {
 
 			if (interaction.member.roles.highest.position <= role.position) {
 				await interaction.reply({
-					embeds: [
-						errorEmbed(`${emojis.rightArrow2} You can only configure auto roles for roles below your highest role.`),
-					],
+					embeds: [errorEmbed(`You can only configure auto roles for roles below your highest role.`)],
 					flags: MessageFlags.Ephemeral,
 				});
 				return;
@@ -130,13 +127,13 @@ export class AutoRoleCommand extends Command {
 			try {
 				await createAutoRole(interaction.guildId, interaction.guild.name, role.id, botRole);
 				await interaction.reply({
-					embeds: [successEmbed(`${emojis.rightArrow2} Added auto role ${role} (Bot Role: ${botRole}).`)],
+					embeds: [successEmbed(`Added auto role ${role} (Bot Role: ${botRole}).`)],
 					flags: MessageFlags.Ephemeral,
 				});
 			} catch (err) {
 				if (err instanceof LimitError) {
 					await interaction.reply({
-						embeds: [errorEmbed(`${emojis.rightArrow2} ${err.message}`)],
+						embeds: [errorEmbed(err.message)],
 						flags: MessageFlags.Ephemeral,
 					});
 					return;
@@ -145,7 +142,7 @@ export class AutoRoleCommand extends Command {
 				logger.error(err);
 
 				await interaction.reply({
-					embeds: [errorEmbed(`${emojis.rightArrow2} That role is already an auto role in this server.`)],
+					embeds: [errorEmbed(`That role is already an auto role in this server.`)],
 					flags: MessageFlags.Ephemeral,
 				});
 			}
@@ -157,7 +154,7 @@ export class AutoRoleCommand extends Command {
 
 			if (!autoRole || autoRole.guildId !== interaction.guildId) {
 				await interaction.reply({
-					embeds: [errorEmbed(`${emojis.rightArrow2} That auto role no longer exists.`)],
+					embeds: [errorEmbed(`That auto role no longer exists.`)],
 					flags: MessageFlags.Ephemeral,
 				});
 				return;
@@ -165,7 +162,7 @@ export class AutoRoleCommand extends Command {
 
 			await removeAutoRole(autoRole.id);
 			await interaction.reply({
-				embeds: [successEmbed(`${emojis.rightArrow2} Removed auto role for <@&${autoRole.roleId}>.`)],
+				embeds: [successEmbed(`Removed auto role for <@&${autoRole.roleId}>.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 		}
@@ -174,7 +171,7 @@ export class AutoRoleCommand extends Command {
 			const autoRoles = await getAutoRoles(interaction.guildId);
 			if (autoRoles.length === 0) {
 				await interaction.reply({
-					embeds: [infoEmbed(`${emojis.rightArrow2} There are no auto roles set up in this server.`)],
+					embeds: [infoEmbed(`There are no auto roles set up in this server.`)],
 					flags: MessageFlags.Ephemeral,
 				});
 				return;
@@ -190,7 +187,7 @@ export class AutoRoleCommand extends Command {
 						const role = interaction.guild?.roles.cache.get(autoRole.roleId);
 						const roleName = role ? `<@&${role.id}>` : `Unknown Role (${autoRole.roleId})`;
 						const botRoleText = autoRole.botRole ? ' (Bot Role)' : '';
-						return `${emojis.rightArrow1} ${roleName}${botRoleText}`;
+						return `${roleName}${botRoleText}`;
 					})
 					.join('\n');
 				return infoEmbed(`**Auto Roles** (Page ${page + 1}/${totalPages}):\n${roleList}`);

@@ -15,7 +15,6 @@ import {
 import ms, { type StringValue } from 'ms';
 import { scheduleReminder } from '#lib/reminderScheduler.js';
 import { snoozeReminder } from '#lib/reminders.js';
-import { emojis } from '#utils/emoji.js';
 
 const SNOOZE_PRESETS = [
 	{ label: '5 minutes', value: '5m' },
@@ -48,7 +47,7 @@ export class ReminderSnoozeHandler extends InteractionHandler {
 	public async run(interaction: ButtonInteraction, { reminderId, userId }: SnoozeTarget) {
 		if (interaction.user.id !== userId) {
 			await interaction.reply({
-				content: `${emojis.rightArrow2} You can't snooze others' reminders.`,
+				content: `You can't snooze others' reminders.`,
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -91,7 +90,7 @@ export class ReminderSnoozeHandler extends InteractionHandler {
 		// 7d max duration
 		if (!duration || duration < 0 || duration > 604_800_000) {
 			await submitted.reply({
-				content: `${emojis.rightArrow2} Pick a preset or enter a duration up to 7d.`,
+				content: `Pick a preset or enter a duration up to 7d.`,
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -102,7 +101,7 @@ export class ReminderSnoozeHandler extends InteractionHandler {
 		if (!reminder) {
 			await submitted.update({ components: [] });
 			await submitted.followUp({
-				content: `${emojis.rightArrow2} This reminder can no longer be snoozed.`,
+				content: `This reminder can no longer be snoozed.`,
 				flags: MessageFlags.Ephemeral,
 			});
 			return;

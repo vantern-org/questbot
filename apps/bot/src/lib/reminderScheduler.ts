@@ -4,7 +4,6 @@
 
 import { Prisma, prisma } from '@questbot/database';
 import type { Client } from 'discord.js';
-import { emojis } from '#utils/emoji.js';
 import { getShardInfo, type ShardInfo, shardOwns } from '#utils/sharding.js';
 import { defineJob } from './queue.js';
 import { buildSnoozeRow, claimReminder } from './reminders.js';
@@ -68,7 +67,7 @@ async function handleReminder(client: Client, reminder: ReminderJob): Promise<vo
 	if (!(await claimReminder(reminder.id, new Date(reminder.remindAt)))) return;
 
 	const payload = {
-		content: `${emojis.rightArrow2} <@${reminder.userId}> reminder:\n${reminder.message}`,
+		content: `<@${reminder.userId}> reminder:\n${reminder.message}`,
 		allowedMentions: { users: [reminder.userId] },
 		components: [buildSnoozeRow(reminder.id, reminder.userId)],
 	};

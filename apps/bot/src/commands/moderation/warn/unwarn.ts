@@ -17,7 +17,6 @@ import { logger } from '#lib/logger.js';
 import { getWarn, removeWarn } from '#lib/warns.js';
 import { runConfirmedAction } from '#utils/collectors.js';
 import { errorEmbed, infoEmbed, successEmbed } from '#utils/embeds.js';
-import { emojis } from '#utils/emoji.js';
 
 export class UnwarnCommand extends Command {
 	public constructor(context: Command.LoaderContext, options: Command.Options) {
@@ -42,7 +41,7 @@ export class UnwarnCommand extends Command {
 	public override async chatInputRun(interaction: Command.ChatInputCommandInteraction) {
 		if (!interaction.inCachedGuild()) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} This command can only be used in a server.`)],
+				embeds: [errorEmbed(`This command can only be used in a server.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -52,7 +51,7 @@ export class UnwarnCommand extends Command {
 
 		if (!member.permissions.has(PermissionsBitField.Flags.ModerateMembers)) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} You do not have permission to remove warns.`)],
+				embeds: [errorEmbed(`You do not have permission to remove warns.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -65,7 +64,7 @@ export class UnwarnCommand extends Command {
 
 		if (!warn) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} No warn found with that ID in this server.`)],
+				embeds: [errorEmbed(`No warn found with that ID in this server.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -73,7 +72,7 @@ export class UnwarnCommand extends Command {
 
 		if (warn.userId === interaction.user.id) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} You cannot remove your own warns.`)],
+				embeds: [errorEmbed(`You cannot remove your own warns.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -86,7 +85,7 @@ export class UnwarnCommand extends Command {
 		if (targetMember) {
 			if (targetMember.id === interaction.guild.ownerId) {
 				await interaction.reply({
-					embeds: [errorEmbed(`${emojis.rightArrow2} You cannot remove the server owner's warns.`)],
+					embeds: [errorEmbed(`You cannot remove the server owner's warns.`)],
 					flags: MessageFlags.Ephemeral,
 				});
 				return;
@@ -94,7 +93,7 @@ export class UnwarnCommand extends Command {
 
 			if (member.roles.highest.position <= targetMember.roles.highest.position) {
 				await interaction.reply({
-					embeds: [errorEmbed(`${emojis.rightArrow2} You cannot moderate someone with a higher or equal role.`)],
+					embeds: [errorEmbed(`You cannot moderate someone with a higher or equal role.`)],
 					flags: MessageFlags.Ephemeral,
 				});
 				return;
@@ -108,7 +107,7 @@ export class UnwarnCommand extends Command {
 		const response = await interaction.reply({
 			embeds: [
 				infoEmbed(
-					`${emojis.rightArrow1} Are you sure you want to unwarn <@${warn.userId}> with reason: ${reason}?\n${emojis.rightArrow2} They were warned for: ${warn.reason} <t:${Math.floor(warn.createdAt.getTime() / 1000)}:R>`,
+					`Are you sure you want to unwarn <@${warn.userId}> with reason: ${reason}?\nThey were warned for: ${warn.reason} <t:${Math.floor(warn.createdAt.getTime() / 1000)}:R>`,
 				),
 			],
 			allowedMentions: { parse: [], users: [warn.userId] },
@@ -125,7 +124,7 @@ export class UnwarnCommand extends Command {
 
 			if (!confirmation) {
 				await interaction.editReply({
-					embeds: [errorEmbed(`${emojis.rightArrow2} No response within a minute or errored.`)],
+					embeds: [errorEmbed(`No response within a minute or errored.`)],
 					components: [],
 				});
 				return;
@@ -145,23 +144,21 @@ export class UnwarnCommand extends Command {
 							.catch(() => {});
 					},
 					{
-						success: successEmbed(
-							`${emojis.rightArrow2} \`${warn.id}\` has been removed from <@${warn.userId}>. Reason: ${reason}`,
-						),
-						error: errorEmbed(`${emojis.rightArrow2} Failed to remove warn \`${warn.id}\` from <@${warn.userId}>.`),
+						success: successEmbed(`\`${warn.id}\` has been removed from <@${warn.userId}>. Reason: ${reason}`),
+						error: errorEmbed(`Failed to remove warn \`${warn.id}\` from <@${warn.userId}>.`),
 						allowedMentions: { parse: [], users: [warn.userId] },
 					},
 					(err) => logger.error(`Failed to remove warn ${warn.id}:`, err),
 				);
 			} else if (confirmation.customId === 'cancel') {
 				await confirmation.update({
-					embeds: [infoEmbed(`${emojis.rightArrow2} Cancelled.`)],
+					embeds: [infoEmbed(`Cancelled.`)],
 					components: [],
 				});
 			}
 		} catch {
 			await interaction.editReply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} No response within a minute or errored.`)],
+				embeds: [errorEmbed(`No response within a minute or errored.`)],
 				components: [],
 			});
 		}

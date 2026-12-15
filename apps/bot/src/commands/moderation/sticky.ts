@@ -17,7 +17,6 @@ import { logger } from '#lib/logger.js';
 import { logEmbed, truncate } from '#lib/logging.js';
 import { getSticky, removeSticky, repostSticky, setSticky } from '#lib/sticky.js';
 import { errorEmbed, infoEmbed, successEmbed } from '#utils/embeds.js';
-import { emojis } from '#utils/emoji.js';
 
 export class StickyCommand extends Command {
 	public constructor(context: Command.LoaderContext, options: Command.Options) {
@@ -51,7 +50,7 @@ export class StickyCommand extends Command {
 	public override async chatInputRun(interaction: Command.ChatInputCommandInteraction) {
 		if (!interaction.inCachedGuild()) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} This command can only be used in a server.`)],
+				embeds: [errorEmbed(`This command can only be used in a server.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -61,7 +60,7 @@ export class StickyCommand extends Command {
 
 		if (!channel?.isTextBased()) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} This channel cannot have a sticky message.`)],
+				embeds: [errorEmbed(`This channel cannot have a sticky message.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -69,7 +68,7 @@ export class StickyCommand extends Command {
 
 		if (!channel.permissionsFor(interaction.member)?.has(PermissionsBitField.Flags.ManageChannels)) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} You do not have permission to manage this channel.`)],
+				embeds: [errorEmbed(`You do not have permission to manage this channel.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -88,7 +87,7 @@ export class StickyCommand extends Command {
 
 		if (!me || !channel.permissionsFor(me).has(PermissionsBitField.Flags.SendMessages)) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} I cannot send messages here.`)],
+				embeds: [errorEmbed(`I cannot send messages here.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -98,7 +97,7 @@ export class StickyCommand extends Command {
 
 		if (!content) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} The sticky message cannot be empty.`)],
+				embeds: [errorEmbed(`The sticky message cannot be empty.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -106,7 +105,7 @@ export class StickyCommand extends Command {
 
 		if (await containsBlockedWord(interaction.guildId, content)) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} That message contains a word blocked by this server.`)],
+				embeds: [errorEmbed(`That message contains a word blocked by this server.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -129,13 +128,13 @@ export class StickyCommand extends Command {
 			await logEmbed(interaction.guild, logEntry);
 
 			await interaction.reply({
-				embeds: [successEmbed(`${emojis.rightArrow1} Sticky message set for this channel.`)],
+				embeds: [successEmbed(`Sticky message set for this channel.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 		} catch (error) {
 			logger.error(error);
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} Failed to set the sticky message for this channel.`)],
+				embeds: [errorEmbed(`Failed to set the sticky message for this channel.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 		}
@@ -148,7 +147,7 @@ export class StickyCommand extends Command {
 
 			if (!removed) {
 				await interaction.reply({
-					embeds: [infoEmbed(`${emojis.rightArrow2} There is no sticky message in this channel.`)],
+					embeds: [infoEmbed(`There is no sticky message in this channel.`)],
 					flags: MessageFlags.Ephemeral,
 				});
 				return;
@@ -171,13 +170,13 @@ export class StickyCommand extends Command {
 			await logEmbed(interaction.guild, logEntry);
 
 			await interaction.reply({
-				embeds: [successEmbed(`${emojis.rightArrow1} Sticky message removed from this channel.`)],
+				embeds: [successEmbed(`Sticky message removed from this channel.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 		} catch (error) {
 			logger.error(error);
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} Failed to remove the sticky message from this channel.`)],
+				embeds: [errorEmbed(`Failed to remove the sticky message from this channel.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 		}

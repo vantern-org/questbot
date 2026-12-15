@@ -14,7 +14,6 @@ import {
 	NotEnteredError,
 	refreshGiveawayMessage,
 } from '#lib/giveaways.js';
-import { emojis } from '#utils/emoji.js';
 
 const ENTER_PREFIX = 'giveaway-enter-';
 const LEAVE_PREFIX = 'giveaway-leave-';
@@ -59,7 +58,7 @@ export class GiveawayEnterHandler extends InteractionHandler {
 
 			if (!giveaway) {
 				await interaction.reply({
-					content: `${emojis.rightArrow2} This giveaway has ended.`,
+					content: `This giveaway has ended.`,
 					flags: MessageFlags.Ephemeral,
 				});
 				return;
@@ -71,7 +70,7 @@ export class GiveawayEnterHandler extends InteractionHandler {
 			});
 
 			await interaction.followUp({
-				content: `${emojis.rightArrow2} You've entered the giveaway for **${giveaway.prize}**!`,
+				content: `You've entered the giveaway for **${giveaway.prize}**!`,
 				flags: MessageFlags.Ephemeral,
 			});
 		} catch (err) {
@@ -82,7 +81,7 @@ export class GiveawayEnterHandler extends InteractionHandler {
 					.setStyle(ButtonStyle.Danger);
 
 				await interaction.reply({
-					content: `${emojis.rightArrow2} ${err.message}`,
+					content: `${err.message}`,
 					components: [new ActionRowBuilder<ButtonBuilder>().addComponents(leaveButton)],
 					flags: MessageFlags.Ephemeral,
 				});
@@ -91,7 +90,7 @@ export class GiveawayEnterHandler extends InteractionHandler {
 
 			if (err instanceof GiveawayFullError) {
 				await interaction.reply({
-					content: `${emojis.rightArrow2} ${err.message}`,
+					content: `${err.message}`,
 					flags: MessageFlags.Ephemeral,
 				});
 				return;
@@ -107,14 +106,14 @@ export class GiveawayEnterHandler extends InteractionHandler {
 
 			if (!giveaway) {
 				await interaction.update({
-					content: `${emojis.rightArrow2} This giveaway has ended.`,
+					content: `This giveaway has ended.`,
 					components: [],
 				});
 				return;
 			}
 
 			await interaction.update({
-				content: `${emojis.rightArrow2} You have left the giveaway for **${giveaway.prize}**.`,
+				content: `You have left the giveaway for **${giveaway.prize}**.`,
 				components: [],
 			});
 
@@ -122,7 +121,7 @@ export class GiveawayEnterHandler extends InteractionHandler {
 		} catch (err) {
 			if (err instanceof NotEnteredError) {
 				await interaction.update({
-					content: `${emojis.rightArrow2} ${err.message}`,
+					content: `${err.message}`,
 					components: [],
 				});
 				return;

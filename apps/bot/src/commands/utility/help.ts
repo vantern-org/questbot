@@ -13,7 +13,6 @@ import {
 } from 'discord.js';
 import { logger } from '#lib/logger.js';
 import { createSessionCollector } from '#utils/collectors.js';
-import { emojis } from '#utils/emoji.js';
 
 const CMDS_PAGE = 5; // amount of cmds displayed per page
 
@@ -71,7 +70,7 @@ export class HelpCommand extends Command {
 				// biome-ignore lint/complexity/useLiteralKeys: x
 				const commandName = cmd.applicationCommandRegistry['apiCalls'][0]?.builtData.name ?? cmd.name;
 
-				return `${emojis.rightArrow1} \`/${commandName}\` - ${description}`;
+				return `\`/${commandName}\` - ${description}`;
 			});
 
 		const response = await interaction.reply({

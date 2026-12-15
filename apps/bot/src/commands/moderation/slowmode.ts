@@ -7,7 +7,6 @@ import { MessageFlags, PermissionFlagsBits, PermissionsBitField, type SlashComma
 import ms, { type StringValue } from 'ms';
 import { logger } from '#lib/logger.js';
 import { errorEmbed, successEmbed } from '#utils/embeds.js';
-import { emojis } from '#utils/emoji.js';
 
 const MAX_SLOWMODE_SECONDS = 21_600;
 
@@ -34,7 +33,7 @@ export class SlowmodeCommand extends Command {
 	public override async chatInputRun(interaction: Command.ChatInputCommandInteraction) {
 		if (!interaction.inCachedGuild()) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} This command can only be used in a server.`)],
+				embeds: [errorEmbed(`This command can only be used in a server.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -45,7 +44,7 @@ export class SlowmodeCommand extends Command {
 
 		if (!channel || !('setRateLimitPerUser' in channel)) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} This channel does not support slowmode.`)],
+				embeds: [errorEmbed(`This channel does not support slowmode.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -57,7 +56,7 @@ export class SlowmodeCommand extends Command {
 			!channel.permissionsFor(member)?.has(PermissionsBitField.Flags.ManageChannels)
 		) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} You do not have permission to manage channels.`)],
+				embeds: [errorEmbed(`You do not have permission to manage channels.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -68,7 +67,7 @@ export class SlowmodeCommand extends Command {
 
 		if (durationStr && (typeof durationMs !== 'number' || Number.isNaN(durationMs))) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} Invalid duration format.`)],
+				embeds: [errorEmbed(`Invalid duration format.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -78,7 +77,7 @@ export class SlowmodeCommand extends Command {
 
 		if (slowmodeSeconds < 0 || slowmodeSeconds > MAX_SLOWMODE_SECONDS) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} Slowmode must be between 0 seconds and 6 hours.`)],
+				embeds: [errorEmbed(`Slowmode must be between 0 seconds and 6 hours.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -91,8 +90,8 @@ export class SlowmodeCommand extends Command {
 				embeds: [
 					successEmbed(
 						slowmodeSeconds === 0
-							? `${emojis.rightArrow1} Slowmode cleared in <#${channel.id}>.`
-							: `${emojis.rightArrow1} Slowmode set to ${slowmodeSeconds} second${slowmodeSeconds === 1 ? '' : 's'} in <#${channel.id}>.`,
+							? `Slowmode cleared in <#${channel.id}>.`
+							: `Slowmode set to ${slowmodeSeconds} second${slowmodeSeconds === 1 ? '' : 's'} in <#${channel.id}>.`,
 					),
 				],
 				flags: MessageFlags.Ephemeral,
@@ -100,7 +99,7 @@ export class SlowmodeCommand extends Command {
 		} catch (error) {
 			logger.error(error);
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} Failed to update the slowmode for this channel.`)],
+				embeds: [errorEmbed(`Failed to update the slowmode for this channel.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 		}

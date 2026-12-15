@@ -39,15 +39,14 @@ import { logger } from '#lib/logger.js';
 import { getSettings, updateSettings } from '#lib/settings.js';
 import { awaitMessageComponentSafe } from '#utils/collectors.js';
 import { errorEmbed, infoEmbed, successEmbed } from '#utils/embeds.js';
-import { emojis } from '#utils/emoji.js';
 import { promptForModalInput } from '#utils/modals.js';
 
 function timedOutEmbed() {
-	return errorEmbed(`${emojis.rightArrow2} Timed out waiting for a response.\n-#Run the command again.`);
+	return errorEmbed(`Timed out waiting for a response.\n-#Run the command again.`);
 }
 
 function cancelledEmbed() {
-	return infoEmbed(`${emojis.rightArrow2} Cancelled.`);
+	return infoEmbed(`Cancelled.`);
 }
 
 async function promptForChoice(interaction: RepliableInteraction, menu: StringSelectMenuBuilder, promptText: string) {
@@ -100,7 +99,7 @@ async function promptForAction(interaction: RepliableInteraction) {
 	const choice = await promptForChoice(
 		interaction,
 		actionMenu,
-		`${emojis.rightArrow1} Choose an action to take when this rule is triggered:`,
+		`Choose an action to take when this rule is triggered:`,
 	);
 
 	if (!choice) return null;
@@ -192,7 +191,7 @@ export class AutoModCommand extends Command {
 	public override async chatInputRun(interaction: Command.ChatInputCommandInteraction) {
 		if (!interaction.inCachedGuild()) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} This command can only be used in a server.`)],
+				embeds: [errorEmbed(`This command can only be used in a server.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -200,7 +199,7 @@ export class AutoModCommand extends Command {
 
 		if (!interaction.member.permissions.has(PermissionsBitField.Flags.ManageGuild)) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} You do not have permission to manage automod.`)],
+				embeds: [errorEmbed(`You do not have permission to manage automod.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -273,7 +272,7 @@ export class AutoModCommand extends Command {
 		const methodChoice = await promptForChoice(
 			interaction,
 			methodMenu,
-			`${emojis.rightArrow1} Choose a filtering method for this word rule:`,
+			`Choose a filtering method for this word rule:`,
 		);
 
 		if (!methodChoice) return;
@@ -302,7 +301,7 @@ export class AutoModCommand extends Command {
 
 		if (!pattern) {
 			await submitted.editReply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} That can't be empty, try again.`)],
+				embeds: [errorEmbed(`That can't be empty, try again.`)],
 				components: [],
 			});
 			return;
@@ -341,11 +340,7 @@ export class AutoModCommand extends Command {
 					.setValue('PER_CHANNEL'),
 			);
 
-		const rangeChoice = await promptForChoice(
-			interaction,
-			rangeMenu,
-			`${emojis.rightArrow1} Choose a range for this spam rule:`,
-		);
+		const rangeChoice = await promptForChoice(interaction, rangeMenu, `Choose a range for this spam rule:`);
 
 		if (!rangeChoice) return;
 
@@ -373,7 +368,7 @@ export class AutoModCommand extends Command {
 
 		if (!Number.isInteger(threshold) || threshold < 3 || threshold > 10) {
 			await submitted.editReply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} That needs to be a whole number between 3 and 10, try again.`)],
+				embeds: [errorEmbed(`That needs to be a whole number between 3 and 10, try again.`)],
 				components: [],
 			});
 			return;
@@ -410,18 +405,18 @@ export class AutoModCommand extends Command {
 		const description = autoModDescription(rule);
 		await this.sendResult(
 			interaction,
-			successEmbed(`${emojis.rightArrow2} Automod will now **${description[0].toLowerCase()}${description.slice(1)}**`), // we store the rule descriptions with a capital char so we just remove it here, looks better
+			successEmbed(`Automod will now **${description[0].toLowerCase()}${description.slice(1)}**`), // we store the rule descriptions with a capital char so we just remove it here, looks better
 		);
 	}
 
 	private async ruleError(interaction: RepliableInteraction, err: unknown) {
 		if (err instanceof LimitError || err instanceof DuplicateAutoModRuleError || err instanceof InvalidRegexError) {
-			await this.sendResult(interaction, errorEmbed(`${emojis.rightArrow2} ${err.message}`));
+			await this.sendResult(interaction, errorEmbed(err.message));
 			return;
 		}
 
 		logger.error(err);
-		await this.sendResult(interaction, errorEmbed(`${emojis.rightArrow2} Failed to add that automod rule.`));
+		await this.sendResult(interaction, errorEmbed(`Failed to add that automod rule.`));
 	}
 
 	private async handleList(interaction: Command.ChatInputCommandInteraction<'cached'>) {
@@ -431,14 +426,12 @@ export class AutoModCommand extends Command {
 		]);
 
 		const exclusionLine = settings.automodExemptRoleId
-			? `${emojis.rightArrow1} **Exclusion role:** <@&${settings.automodExemptRoleId}>\n\n`
+			? `**Exclusion role:** <@&${settings.automodExemptRoleId}>\n\n`
 			: '';
 
 		if (rules.length === 0) {
 			await interaction.reply({
-				embeds: [
-					infoEmbed(`${exclusionLine}${emojis.rightArrow2} No automod rules yet, add one with \`/automod add\`!`),
-				],
+				embeds: [infoEmbed(`${exclusionLine}No automod rules yet, add one with \`/automod add\`!`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -449,7 +442,7 @@ export class AutoModCommand extends Command {
 
 		const buildEmbed = (page: number) => {
 			const slice = rules.slice(page * 5, (page + 1) * 5);
-			const ruleList = slice.map((rule) => `${emojis.rightArrow1} ${autoModDescription(rule)}`).join('\n');
+			const ruleList = slice.map((rule) => `${autoModDescription(rule)}`).join('\n');
 			const embed = infoEmbed(`${exclusionLine}${ruleList}`).setTitle('Automod Rules');
 			return totalPages > 1 ? embed.setFooter({ text: `Page ${page + 1} of ${totalPages}` }) : embed;
 		};
@@ -507,7 +500,7 @@ export class AutoModCommand extends Command {
 
 		if (!rule || rule.guildId !== interaction.guildId) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${emojis.rightArrow2} That automod rule doesn't exist.`)],
+				embeds: [errorEmbed(`That automod rule doesn't exist.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -518,7 +511,7 @@ export class AutoModCommand extends Command {
 		await interaction.reply({
 			embeds: [
 				successEmbed(
-					`${emojis.rightArrow2} Automod will no longer **${description[0].toLowerCase()}${description.slice(1)}**`, // we store the rule descriptions with a capital char so we just remove it here, looks better
+					`Automod will no longer **${description[0].toLowerCase()}${description.slice(1)}**`, // we store the rule descriptions with a capital char so we just remove it here, looks better
 				),
 			],
 			flags: MessageFlags.Ephemeral,
@@ -533,7 +526,7 @@ export class AutoModCommand extends Command {
 		if (!role) {
 			if (!settings.automodExemptRoleId) {
 				await interaction.reply({
-					embeds: [infoEmbed(`${emojis.rightArrow2} There is no automod exclusion role set.`)],
+					embeds: [infoEmbed(`There is no automod exclusion role set.`)],
 					flags: MessageFlags.Ephemeral,
 				});
 				return;
@@ -541,7 +534,7 @@ export class AutoModCommand extends Command {
 
 			await updateSettings(interaction.guildId, interaction.guild.name, { automodExemptRoleId: null });
 			await interaction.reply({
-				embeds: [successEmbed(`${emojis.rightArrow2} Automod exclusion role cleared.`)],
+				embeds: [successEmbed(`Automod exclusion role cleared.`)],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -555,7 +548,7 @@ export class AutoModCommand extends Command {
 		await interaction.reply({
 			embeds: [
 				successEmbed(
-					`${emojis.rightArrow2} <@&${role.id}> is ${clearing ? 'no longer excluded from automod' : 'now excluded from all automod rules'}.`,
+					`<@&${role.id}> is ${clearing ? 'no longer excluded from automod' : 'now excluded from all automod rules'}.`,
 				),
 			],
 			flags: MessageFlags.Ephemeral,

@@ -13,7 +13,6 @@ import {
 import { logger } from '#lib/logger.js';
 import { getSettings } from '#lib/settings.js';
 import { Colors } from '#utils/embeds.js';
-import { emojis } from '#utils/emoji.js';
 
 export class ConfessionReviewHandler extends InteractionHandler {
 	public constructor(ctx: InteractionHandler.LoaderContext, options: InteractionHandler.Options) {
@@ -36,7 +35,7 @@ export class ConfessionReviewHandler extends InteractionHandler {
 
 		if (!interaction.memberPermissions.has(PermissionFlagsBits.ManageMessages)) {
 			await interaction.reply({
-				content: `${emojis.rightArrow2} You need the **Manage Messages** permission to review confessions.`,
+				content: `You need the **Manage Messages** permission to review confessions.`,
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -48,7 +47,7 @@ export class ConfessionReviewHandler extends InteractionHandler {
 
 		if (!pending) {
 			await interaction.editReply({
-				content: `${emojis.rightArrow2} This confession has already been reviewed or has expired.`,
+				content: `This confession has already been reviewed or has expired.`,
 			});
 			return;
 		}
@@ -62,7 +61,7 @@ export class ConfessionReviewHandler extends InteractionHandler {
 				await restorePendingConfession(pending).catch((error) =>
 					logger.error('Failed to restore pending confession', { messageId: pending.messageId, error }),
 				);
-				await interaction.editReply({ content: `${emojis.rightArrow2} ${error}` });
+				await interaction.editReply({ content: `${error}` });
 				return;
 			}
 		}
@@ -77,7 +76,7 @@ export class ConfessionReviewHandler extends InteractionHandler {
 			.catch((error) => logger.error('Failed to update confession review message', { error }));
 
 		await interaction.editReply({
-			content: approved ? `${emojis.rightArrow1} Confession approved.` : `${emojis.rightArrow1} Confession denied.`,
+			content: approved ? `Confession approved.` : `Confession denied.`,
 		});
 	}
 
