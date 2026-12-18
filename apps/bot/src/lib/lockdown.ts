@@ -2,12 +2,17 @@
 // Copyright(C) 2026 Vantern
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { prisma } from '@questbot/database';
+import { Prisma, prisma } from '@questbot/database';
 import {
+	ChannelType,
 	EmbedBuilder,
+	type ForumChannel,
 	type Guild,
+	type GuildBasedChannel,
 	type GuildTextBasedChannel,
+	type MediaChannel,
 	PermissionFlagsBits,
+	type Role,
 	type ThreadChannel,
 } from 'discord.js';
 import { logger } from '#lib/logger.js';
@@ -16,6 +21,62 @@ import { getSettings } from '#lib/settings.js';
 export type LockdownResult = { affected: number; skipped: number };
 
 type LockableChannel = Exclude<GuildTextBasedChannel, ThreadChannel>;
+type LockdownChannel = LockableChannel | ForumChannel | MediaChannel;
+
+// all permissions that will be locked for @everyone
+const LOCK_PERMISSIONS = [
+	'SendMessages',
+	'SendMessagesInThreads',
+	'CreatePublicThreads',
+	'CreatePrivateThreads',
+] as const;
+
+type LockPermission = (typeof LOCK_PERMISSIONS)[number];
+type OverwriteValues = Record<LockPermission, boolean | null>;
+
+const LOCKED_VALUES: OverwriteValues = {
+	SendMessages: false,
+	SendMessagesInThreads: false,
+	CreatePublicThreads: false,
+	CreatePrivateThreads: false,
+};
+
+function isLockdownChannel(channel: GuildBasedChannel | null): channel is LockdownChannel {
+	if (!channel || channel.isThread()) return false;
+
+	return channel.isTextBased() || channel.type === ChannelType.GuildForum || channel.type === ChannelType.GuildMedia;
+}
+
+// current @everyone values so unlocking can put back whatever was there before
+function snapshotOverwrites(channel: LockdownChannel, everyone: Role): OverwriteValues {
+	const overwrite = channel.permissionOverwrites.cache.get(everyone.id);
+	const values = {} as OverwriteValues;
+
+	for (const permission of LOCK_PERMISSIONS) {
+		if (overwrite?.allow.has(permission)) values[permission] = true;
+		else if (overwrite?.deny.has(permission)) values[permission] = false;
+		else values[permission] = null;
+	}
+
+	return values;
+}
+
+//NOTE: we deliberately overwrite the permissions even if they are changed during lockdown
+function restoreValues(snapshot: Prisma.JsonValue | null): Partial<OverwriteValues> {
+    // rows locked before snapshots existed only touched send perms so leave thread perms alone
+	if (!snapshot || typeof snapshot !== 'object' || Array.isArray(snapshot)) {
+		return { SendMessages: null, SendMessagesInThreads: null };
+	}
+
+	const values = {} as OverwriteValues;
+
+	for (const permission of LOCK_PERMISSIONS) {
+		const value = snapshot[permission];
+		values[permission] = typeof value === 'boolean' ? value : null;
+	}
+
+	return values;
+}
 
 export async function isServerLocked(guildId: string): Promise<boolean> {
 	const server = await prisma.server.findUnique({ where: { id: guildId }, select: { locked: true } });
@@ -47,12 +108,10 @@ export async function lockChannel(channel: LockableChannel, reason: string): Pro
 	if (!everyonePerms.has(PermissionFlagsBits.SendMessages)) return false;
 	if (!everyonePerms.has(PermissionFlagsBits.SendMessagesInThreads)) return false;
 
+	const previous = snapshotOverwrites(channel, guild.roles.everyone);
+
 	try {
-		await channel.permissionOverwrites.edit(
-			guild.roles.everyone,
-			{ SendMessages: false, SendMessagesInThreads: false },
-			{ reason },
-		);
+		await channel.permissionOverwrites.edit(guild.roles.everyone, LOCKED_VALUES, { reason });
 	} catch (error) {
 		logger.error(error);
 		return false;
@@ -76,8 +135,14 @@ export async function lockChannel(channel: LockableChannel, reason: string): Pro
 
 	await prisma.channel.upsert({
 		where: { id: channel.id },
-		create: { id: channel.id, guildId: guild.id, locked: true, lockdownMessageId: message?.id ?? null },
-		update: { locked: true, lockdownMessageId: message?.id ?? null },
+		create: {
+			id: channel.id,
+			guildId: guild.id,
+			locked: true,
+			lockdownMessageId: message?.id ?? null,
+			lockOverwrites: previous,
+		},
+		update: { locked: true, lockdownMessageId: message?.id ?? null, lockOverwrites: previous },
 	});
 
 	return true;
@@ -88,11 +153,9 @@ export async function unlockChannel(channel: LockableChannel, reason: string): P
 	if (!row?.locked) return false;
 
 	try {
-		await channel.permissionOverwrites.edit(
-			channel.guild.roles.everyone,
-			{ SendMessages: null, SendMessagesInThreads: null },
-			{ reason },
-		);
+		await channel.permissionOverwrites.edit(channel.guild.roles.everyone, restoreValues(row.lockOverwrites), {
+			reason,
+		});
 	} catch (error) {
 		logger.error(error);
 		return false;
@@ -102,7 +165,7 @@ export async function unlockChannel(channel: LockableChannel, reason: string): P
 
 	await prisma.channel.update({
 		where: { id: channel.id },
-		data: { locked: false, lockdownMessageId: null },
+		data: { locked: false, lockdownMessageId: null, lockOverwrites: Prisma.DbNull },
 	});
 
 	return true;
@@ -133,7 +196,7 @@ export async function lockdownServer(guild: Guild, reason: string): Promise<Lock
 	let skipped = 0;
 
 	for (const channel of channels.values()) {
-		if (!channel?.isTextBased() || channel.isThread()) continue;
+		if (!isLockdownChannel(channel)) continue;
 		if (channel.id === settings.honeypotChannelId) continue;
 
 		const everyonePerms = channel.permissionsFor(everyone);
@@ -141,27 +204,27 @@ export async function lockdownServer(guild: Guild, reason: string): Promise<Lock
 		if (!everyonePerms.has(PermissionFlagsBits.SendMessages)) continue;
 		if (!everyonePerms.has(PermissionFlagsBits.SendMessagesInThreads)) continue;
 
-		if (!channel.isSendable() || !channel.permissionsFor(me).has(PermissionFlagsBits.ManageRoles)) {
+		if (!channel.permissionsFor(me).has(PermissionFlagsBits.ManageRoles)) {
 			skipped++;
 			continue;
 		}
 
+		const previous = snapshotOverwrites(channel, everyone);
+
 		try {
-			await channel.permissionOverwrites.edit(
-				everyone,
-				{ SendMessages: false, SendMessagesInThreads: false },
-				{ reason },
-			);
+			await channel.permissionOverwrites.edit(everyone, LOCKED_VALUES, { reason });
 		} catch (error) {
 			logger.error(error);
 			skipped++;
 			continue;
 		}
 
-		const message = await channel.send({ embeds: [notice] }).catch((err) => {
-			logger.error(err);
-			return null;
-		});
+		const message = channel.isSendable()
+			? await channel.send({ embeds: [notice] }).catch((err) => {
+					logger.error(err);
+					return null;
+				})
+			: null;
 
 		await prisma.channel.upsert({
 			where: { id: channel.id },
@@ -170,8 +233,9 @@ export async function lockdownServer(guild: Guild, reason: string): Promise<Lock
 				guildId: guild.id,
 				lockedDown: true,
 				lockdownMessageId: message?.id ?? null,
+				lockOverwrites: previous,
 			},
-			update: { lockedDown: true, lockdownMessageId: message?.id ?? null },
+			update: { lockedDown: true, lockdownMessageId: message?.id ?? null, lockOverwrites: previous },
 		});
 
 		affected++;
@@ -190,16 +254,13 @@ export async function unLockdown(guild: Guild, reason: string): Promise<Lockdown
 	for (const row of locked) {
 		const channel = guild.channels.cache.get(row.id) ?? (await guild.channels.fetch(row.id).catch(() => null));
 
-		if (channel?.isTextBased() && !channel.isThread()) {
+		if (isLockdownChannel(channel)) {
 			try {
-				// null clears the overwrite
-				await channel.permissionOverwrites.edit(
-					everyone,
-					{ SendMessages: null, SendMessagesInThreads: null },
-					{ reason },
-				);
+				await channel.permissionOverwrites.edit(everyone, restoreValues(row.lockOverwrites), { reason });
 
-				if (row.lockdownMessageId) await channel.messages.delete(row.lockdownMessageId).catch(() => {});
+				if (row.lockdownMessageId && channel.isTextBased()) {
+					await channel.messages.delete(row.lockdownMessageId).catch(() => {});
+				}
 
 				affected++;
 			} catch (error) {
@@ -210,7 +271,7 @@ export async function unLockdown(guild: Guild, reason: string): Promise<Lockdown
 
 		await prisma.channel.update({
 			where: { id: row.id },
-			data: { lockedDown: false, lockdownMessageId: null },
+			data: { lockedDown: false, lockdownMessageId: null, lockOverwrites: Prisma.DbNull },
 		});
 	}
 

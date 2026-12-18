@@ -309,6 +309,7 @@ model Channel {
   locked            Boolean  @default(false)
   lockedDown        Boolean  @default(false)
   lockdownMessageId String?
+  lockOverwrites    Json?
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 
