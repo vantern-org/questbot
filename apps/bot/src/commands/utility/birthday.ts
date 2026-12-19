@@ -10,13 +10,16 @@ import {
 	type SlashCommandSubcommandBuilder,
 } from 'discord.js';
 import { isValidDate, removeBirthday, setBirthday } from '#lib/birthdays.js';
+import { formatDate, t } from '#lib/i18n.js';
 import { getSettings } from '#lib/settings.js';
 import { errorEmbed, infoEmbed, successEmbed } from '#utils/embeds.js';
 
-const MONTH_FORMAT = new Intl.DateTimeFormat('en-GB', { month: 'long', timeZone: 'UTC' });
-
 function monthName(month: number): string {
-	return MONTH_FORMAT.format(Date.UTC(2024, month - 1, 1));
+	return formatDate(Date.UTC(2024, month - 1, 1), { month: 'long', timeZone: 'UTC' });
+}
+
+function birthdayDate(day: number, month: number): string {
+	return formatDate(Date.UTC(2024, month - 1, day), { day: 'numeric', month: 'long', timeZone: 'UTC' });
 }
 
 export class BirthdayCommand extends Command {
@@ -54,7 +57,7 @@ export class BirthdayCommand extends Command {
 	public override async chatInputRun(interaction: Command.ChatInputCommandInteraction) {
 		if (!interaction.inCachedGuild()) {
 			await interaction.reply({
-				embeds: [errorEmbed(`This command can only be used in a server.`)],
+				embeds: [errorEmbed(t('common:serverOnly'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -64,7 +67,7 @@ export class BirthdayCommand extends Command {
 			await removeBirthday(interaction.user.id);
 
 			await interaction.reply({
-				embeds: [successEmbed(`Your birthday has been removed.`)],
+				embeds: [successEmbed(t('commands/birthday:removed'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -75,7 +78,7 @@ export class BirthdayCommand extends Command {
 
 		if (!isValidDate(day, month)) {
 			await interaction.reply({
-				embeds: [errorEmbed(`${monthName(month)} doesn't have a day ${day}.`)],
+				embeds: [errorEmbed(t('commands/birthday:invalidDay', { month: monthName(month), day }))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -86,11 +89,11 @@ export class BirthdayCommand extends Command {
 		const settings = await getSettings(interaction.guild.id);
 		const note =
 			settings.birthdayEnabled && settings.birthdayChannelId
-				? `I'll wish you a happy birthday in <#${settings.birthdayChannelId}> and in your DMs.`
-				: `Birthday announcements are off in this server, so nothing will be posted here.\n...but don't worry! I will still wish you a happy birthday in your DMs.`;
+				? t('commands/birthday:noteEnabled', { channelId: settings.birthdayChannelId })
+				: t('commands/birthday:noteDisabled');
 
 		await interaction.reply({
-			embeds: [infoEmbed(`Your birthday is set to **${day} ${monthName(month)}**.\n${note}`)],
+			embeds: [infoEmbed(t('commands/birthday:set', { date: birthdayDate(day, month), note }))],
 			flags: MessageFlags.Ephemeral,
 		});
 	}

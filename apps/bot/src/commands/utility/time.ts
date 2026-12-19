@@ -5,6 +5,7 @@
 import { Command } from '@sapphire/framework';
 import { getCountryForTimezone, type TimezoneName } from 'countries-and-timezones';
 import { MessageFlags, type SlashCommandStringOption } from 'discord.js';
+import { dateFormatter, t } from '#lib/i18n.js';
 import { errorEmbed, infoEmbed } from '#utils/embeds.js';
 
 const CHOICES = Intl.supportedValuesOf('timeZone').map((zone) => {
@@ -53,7 +54,7 @@ export class TimeCommand extends Command {
 		// autocomplete suggests... but does not restrict.
 		if (!VALID_ZONES.has(location)) {
 			await interaction.reply({
-				embeds: [errorEmbed(`\`${location}\` is not a timezone... or I don't know about it; Try something else.`)],
+				embeds: [errorEmbed(t('commands/time:invalid', { location }))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -63,20 +64,20 @@ export class TimeCommand extends Command {
 		const country = getCountryForTimezone(location as TimezoneName);
 
 		//* formatted here rather than with <t:unix:t>, which would render in the user's timezone
-		const formatted = new Intl.DateTimeFormat('en-GB', {
+		const formatted = dateFormatter({
 			timeZone: location,
 			dateStyle: 'full',
 			timeStyle: 'short',
 		}).format(now);
 
-		const offset = new Intl.DateTimeFormat('en-GB', { timeZone: location, timeZoneName: 'longOffset' })
+		const offset = dateFormatter({ timeZone: location, timeZoneName: 'longOffset' })
 			.formatToParts(now)
 			.find((part) => part.type === 'timeZoneName')?.value;
 
 		await interaction.reply({
 			embeds: [
 				infoEmbed(
-					`${location}${country ? ` - ${country.name}` : ''}\n\`${formatted}\`\n\`${offset ?? 'Unknown offset'}\``,
+					`${location}${country ? ` - ${country.name}` : ''}\n\`${formatted}\`\n\`${offset ?? t('commands/time:unknownOffset')}\``,
 				),
 			],
 		});
