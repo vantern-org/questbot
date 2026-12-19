@@ -4,6 +4,7 @@
 
 import { type Prisma, prisma } from '@questbot/database';
 import type { GuildTextBasedChannel } from 'discord.js';
+import { t } from '#lib/i18n.js';
 import { logger } from '#lib/logger.js';
 
 export type Sticky = Prisma.ChannelModel;
@@ -102,7 +103,7 @@ export async function repostSticky(channel: GuildTextBasedChannel, sticky: Stick
 		}
 
 		const posted = await channel.send({
-			content: `${sticky.stickyContent}\n-# This is a sticky message set by the moderators of this server.`,
+			content: t('lib/sticky:message', { content: sticky.stickyContent }),
 			allowedMentions: { parse: [] },
 		});
 		await prisma.channel.update({ where: { id: channel.id }, data: { stickyMessageId: posted.id } });

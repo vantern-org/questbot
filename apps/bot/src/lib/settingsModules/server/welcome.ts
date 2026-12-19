@@ -6,11 +6,11 @@ import { toggleModule } from '../shared.js';
 
 export const WelcomeModule = toggleModule({
 	id: 'welcome',
-	label: 'Welcome',
-	description: 'Send a message when someone joins the server.',
+	label: 'settingsModules:welcome.label',
+	description: 'settingsModules:welcome.description',
 	enabledKey: 'welcomePeople',
 	channel: {
 		key: 'welcomeChannelId',
-		placeholder: 'Select a channel for welcome messages',
+		placeholder: 'settingsModules:welcome.placeholder',
 	},
 });

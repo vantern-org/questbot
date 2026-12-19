@@ -4,6 +4,7 @@
 
 import { prisma } from '@questbot/database';
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
+import { t } from '#lib/i18n.js';
 import { LIMITS_ENABLED, LimitError } from './limits.js';
 
 export async function createReminder(
@@ -18,7 +19,7 @@ export async function createReminder(
 		const reminderCount = await prisma.reminder.count({ where: { userId, firedAt: null } });
 
 		if (reminderCount >= 5) {
-			throw new LimitError('You can only have up to 5 reminders.');
+			throw new LimitError(t('lib/reminders:limit'));
 		}
 	}
 
@@ -80,7 +81,7 @@ export function buildSnoozeRow(reminderId: string, userId: string) {
 	return new ActionRowBuilder<ButtonBuilder>().addComponents(
 		new ButtonBuilder()
 			.setCustomId(`reminder-snooze:${reminderId}:${userId}`)
-			.setLabel('Snooze')
+			.setLabel(t('common:buttons.snooze'))
 			.setStyle(ButtonStyle.Secondary),
 	);
 }

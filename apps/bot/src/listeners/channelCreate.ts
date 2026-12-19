@@ -4,6 +4,7 @@
 
 import { Listener } from '@sapphire/framework';
 import { AuditLogEvent, type Channel, EmbedBuilder, Events } from 'discord.js';
+import { t } from '#lib/i18n.js';
 import { getRecentAuditLogEntry, isLoggingChannel, logEmbed } from '#lib/logging.js';
 
 export class ChannelCreateListener extends Listener<typeof Events.ChannelCreate> {
@@ -23,18 +24,18 @@ export class ChannelCreateListener extends Listener<typeof Events.ChannelCreate>
 		const typeLabel = String(channel.type);
 
 		const embed = new EmbedBuilder()
-			.setTitle('Channel Created')
+			.setTitle(t('logs:titles.channelCreated'))
 			.setColor(0x77dd76)
 			.addFields(
-				{ name: 'Channel', value: `<#${channelId}>`, inline: true },
-				{ name: 'Type', value: typeLabel, inline: true },
+				{ name: t('logs:fields.channel'), value: `<#${channelId}>`, inline: true },
+				{ name: t('logs:fields.type'), value: typeLabel, inline: true },
 			)
 			.setTimestamp();
 
 		const auditEntry = await getRecentAuditLogEntry(channel.guild, AuditLogEvent.ChannelCreate, channel.id);
 
 		if (auditEntry?.executor) {
-			embed.addFields({ name: 'Moderator', value: `<@${auditEntry.executor.id}>`, inline: true });
+			embed.addFields({ name: t('logs:fields.moderator'), value: `<@${auditEntry.executor.id}>`, inline: true });
 		}
 
 		await logEmbed(channel.guild, embed);

@@ -5,6 +5,7 @@
 import { AllFlowsPrecondition } from '@sapphire/framework';
 import type { ChatInputCommandInteraction, ContextMenuCommandInteraction, Message } from 'discord.js';
 import { getModeratorIds } from '#lib/confessions.js';
+import { t } from '#lib/i18n.js';
 
 export class globalModeratorPrecondition extends AllFlowsPrecondition {
 	public override chatInputRun(interaction: ChatInputCommandInteraction) {
@@ -20,9 +21,7 @@ export class globalModeratorPrecondition extends AllFlowsPrecondition {
 	}
 
 	private check(userId: string) {
-		return getModeratorIds().includes(userId)
-			? this.ok()
-			: this.error({ message: 'This command is restricted to bot moderators.' });
+		return getModeratorIds().includes(userId) ? this.ok() : this.error({ message: t('preconditions:globalModerator') });
 	}
 }
 

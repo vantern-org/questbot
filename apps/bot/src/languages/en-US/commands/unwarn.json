@@ -1,0 +1,11 @@
+{
+	"noPermission": "You do not have permission to remove warns.",
+	"notFound": "No warn found with that ID in this server.",
+	"own": "You cannot remove your own warns.",
+	"owner": "You cannot remove the server owner's warns.",
+	"confirmButton": "Confirm Unwarn",
+	"confirm": "Are you sure you want to unwarn <@{{userId}}> with reason: {{reason}}?\nThey were warned for: {{warnReason}} <t:{{unix}}:R>",
+	"dm": "Your warn for {{warnReason}} in **{{guild}}** has been removed.\nReason: {{reason}}",
+	"success": "`{{warnId}}` has been removed from <@{{userId}}>. Reason: {{reason}}",
+	"failed": "Failed to remove warn `{{warnId}}` from <@{{userId}}>."
+}

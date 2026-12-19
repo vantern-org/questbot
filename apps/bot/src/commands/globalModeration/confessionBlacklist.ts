@@ -10,6 +10,7 @@ import {
 	type SlashCommandUserOption,
 } from 'discord.js';
 import { addConfessionBlacklist, isConfessionBlacklisted, removeConfessionBlacklist } from '#lib/confessions.js';
+import { t } from '#lib/i18n.js';
 import { logger } from '#lib/logger.js';
 import { errorEmbed, infoEmbed, successEmbed } from '#utils/embeds.js';
 
@@ -64,13 +65,19 @@ export class ConfessionBlacklistCommand extends Command {
 			try {
 				await addConfessionBlacklist(user.id, interaction.user.id, reason);
 				await interaction.reply({
-					embeds: [successEmbed(`Blacklisted ${user} from confessions${reason ? ` (reason: ${reason})` : ''}.`)],
+					embeds: [
+						successEmbed(
+							reason
+								? t('commands/confessionBlacklist:addedWithReason', { user: user.toString(), reason })
+								: t('commands/confessionBlacklist:added', { user: user.toString() }),
+						),
+					],
 					flags: MessageFlags.Ephemeral,
 				});
 			} catch (err) {
 				logger.error(err);
 				await interaction.reply({
-					embeds: [errorEmbed(`Failed to blacklist that user.`)],
+					embeds: [errorEmbed(t('commands/confessionBlacklist:addFailed'))],
 					flags: MessageFlags.Ephemeral,
 				});
 			}
@@ -79,7 +86,7 @@ export class ConfessionBlacklistCommand extends Command {
 		if (subcommand === 'remove') {
 			await removeConfessionBlacklist(user.id);
 			await interaction.reply({
-				embeds: [successEmbed(`Removed ${user} from the confession blacklist.`)],
+				embeds: [successEmbed(t('commands/confessionBlacklist:removed', { user: user.toString() }))],
 				flags: MessageFlags.Ephemeral,
 			});
 		}
@@ -87,7 +94,13 @@ export class ConfessionBlacklistCommand extends Command {
 		if (subcommand === 'check') {
 			const blacklisted = await isConfessionBlacklisted(user.id);
 			await interaction.reply({
-				embeds: [infoEmbed(blacklisted ? `${user} is blacklisted from confessions.` : `${user} is not blacklisted.`)],
+				embeds: [
+					infoEmbed(
+						blacklisted
+							? t('commands/confessionBlacklist:isBlacklisted', { user: user.toString() })
+							: t('commands/confessionBlacklist:notBlacklisted', { user: user.toString() }),
+					),
+				],
 				flags: MessageFlags.Ephemeral,
 			});
 		}

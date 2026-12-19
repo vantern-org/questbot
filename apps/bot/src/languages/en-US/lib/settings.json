@@ -1,0 +1,27 @@
+{
+	"categories": {
+		"welcome": "Welcome",
+		"tickets": "Tickets",
+		"confessions": "Confessions",
+		"logging": "Logging",
+		"haiku": "Haiku",
+		"autoPublisher": "Auto Publisher",
+		"starboard": "Starboard",
+		"honeypot": "Honey Pot",
+		"automod": "Automod",
+		"birthdays": "Birthdays"
+	},
+	"names": {
+		"status": "Status",
+		"channel": "Channel",
+		"category": "Category",
+		"transcriptChannel": "Transcript Channel",
+		"staffRole": "Staff Role",
+		"anonymous": "Anonymous",
+		"requireApproval": "Require Approval",
+		"approvalChannel": "Approval Channel",
+		"reactionsRequired": "Reactions Required",
+		"emoji": "Emoji",
+		"exclusionRole": "Exclusion Role"
+	}
+}

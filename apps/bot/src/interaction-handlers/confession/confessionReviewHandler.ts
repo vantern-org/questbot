@@ -10,6 +10,7 @@ import {
 	publishConfession,
 	restorePendingConfession,
 } from '#lib/confessions.js';
+import { t } from '#lib/i18n.js';
 import { logger } from '#lib/logger.js';
 import { getSettings } from '#lib/settings.js';
 import { Colors } from '#utils/embeds.js';
@@ -35,7 +36,7 @@ export class ConfessionReviewHandler extends InteractionHandler {
 
 		if (!interaction.memberPermissions.has(PermissionFlagsBits.ManageMessages)) {
 			await interaction.reply({
-				content: `You need the **Manage Messages** permission to review confessions.`,
+				content: t('handlers/confessionReview:missingPermission'),
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -47,7 +48,7 @@ export class ConfessionReviewHandler extends InteractionHandler {
 
 		if (!pending) {
 			await interaction.editReply({
-				content: `This confession has already been reviewed or has expired.`,
+				content: t('handlers/confessionReview:alreadyReviewed'),
 			});
 			return;
 		}
@@ -67,16 +68,16 @@ export class ConfessionReviewHandler extends InteractionHandler {
 		}
 
 		const reviewedEmbed = EmbedBuilder.from(interaction.message.embeds[0])
-			.setTitle(approved ? 'Confession Approved' : 'Confession Denied')
+			.setTitle(approved ? t('handlers/confessionReview:approvedTitle') : t('handlers/confessionReview:deniedTitle'))
 			.setColor(approved ? Colors.success : Colors.error)
-			.addFields({ name: 'Reviewed by', value: `<@${interaction.user.id}>` });
+			.addFields({ name: t('handlers/confessionReview:reviewedBy'), value: `<@${interaction.user.id}>` });
 
 		await interaction.message
 			.edit({ embeds: [reviewedEmbed], components: [] })
 			.catch((error) => logger.error('Failed to update confession review message', { error }));
 
 		await interaction.editReply({
-			content: approved ? `Confession approved.` : `Confession denied.`,
+			content: approved ? t('handlers/confessionReview:approved') : t('handlers/confessionReview:denied'),
 		});
 	}
 
@@ -85,19 +86,19 @@ export class ConfessionReviewHandler extends InteractionHandler {
 		const settings = await getSettings(interaction.guildId);
 
 		if (!settings.confessionEnabled || !settings.confessionChannelId) {
-			return 'Confessions are disabled or have no channel configured in this server.';
+			return t('handlers/confessionReview:errors.disabled');
 		}
 
 		const channel = await interaction.guild.channels.fetch(settings.confessionChannelId).catch(() => null);
 
 		if (!(channel instanceof TextChannel)) {
-			return 'The configured confession channel is unavailable.';
+			return t('lib/confessions:channelUnavailable');
 		}
 
 		const creator = await interaction.client.users.fetch(pending.creatorId).catch(() => null);
 
 		if (!creator) {
-			return 'Failed to find the author of this confession.';
+			return t('handlers/confessionReview:errors.authorMissing');
 		}
 
 		try {
@@ -106,7 +107,7 @@ export class ConfessionReviewHandler extends InteractionHandler {
 			return null;
 		} catch (error) {
 			logger.error('Failed to publish confession', { messageId: pending.messageId, error });
-			return `I can't post the confession. Check my permissions in the confession channel.`;
+			return t('handlers/confessionReview:errors.cannotPost');
 		}
 	}
 }

@@ -15,6 +15,7 @@ import {
 	type SlashCommandSubcommandBuilder,
 } from 'discord.js';
 import { createAutoRole, getAutoRole, getAutoRoles, removeAutoRole } from '#lib/autorole.js';
+import { t } from '#lib/i18n.js';
 import { LimitError } from '#lib/limits.js';
 import { logger } from '#lib/logger.js';
 import { awaitMessageComponentSafe } from '#utils/collectors.js';
@@ -96,7 +97,7 @@ export class AutoRoleCommand extends Command {
 	public override async chatInputRun(interaction: Command.ChatInputCommandInteraction) {
 		if (!interaction.inCachedGuild()) {
 			await interaction.reply({
-				embeds: [errorEmbed(`This command can only be used in a server.`)],
+				embeds: [errorEmbed(t('common:serverOnly'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -110,7 +111,7 @@ export class AutoRoleCommand extends Command {
 
 			if (!interaction.member.permissions.has(PermissionFlagsBits.ManageRoles)) {
 				await interaction.reply({
-					embeds: [errorEmbed(`You do not have permission to configure auto roles.`)],
+					embeds: [errorEmbed(t('commands/autorole:noPermission'))],
 					flags: MessageFlags.Ephemeral,
 				});
 				return;
@@ -118,7 +119,7 @@ export class AutoRoleCommand extends Command {
 
 			if (interaction.member.roles.highest.position <= role.position) {
 				await interaction.reply({
-					embeds: [errorEmbed(`You can only configure auto roles for roles below your highest role.`)],
+					embeds: [errorEmbed(t('commands/autorole:roleTooHigh'))],
 					flags: MessageFlags.Ephemeral,
 				});
 				return;
@@ -127,7 +128,7 @@ export class AutoRoleCommand extends Command {
 			try {
 				await createAutoRole(interaction.guildId, interaction.guild.name, role.id, botRole);
 				await interaction.reply({
-					embeds: [successEmbed(`Added auto role ${role} (Bot Role: ${botRole}).`)],
+					embeds: [successEmbed(t('commands/autorole:added', { role: role.toString(), botRole: String(botRole) }))],
 					flags: MessageFlags.Ephemeral,
 				});
 			} catch (err) {
@@ -142,7 +143,7 @@ export class AutoRoleCommand extends Command {
 				logger.error(err);
 
 				await interaction.reply({
-					embeds: [errorEmbed(`That role is already an auto role in this server.`)],
+					embeds: [errorEmbed(t('commands/autorole:duplicate'))],
 					flags: MessageFlags.Ephemeral,
 				});
 			}
@@ -154,7 +155,7 @@ export class AutoRoleCommand extends Command {
 
 			if (!autoRole || autoRole.guildId !== interaction.guildId) {
 				await interaction.reply({
-					embeds: [errorEmbed(`That auto role no longer exists.`)],
+					embeds: [errorEmbed(t('commands/autorole:notFound'))],
 					flags: MessageFlags.Ephemeral,
 				});
 				return;
@@ -162,7 +163,7 @@ export class AutoRoleCommand extends Command {
 
 			await removeAutoRole(autoRole.id);
 			await interaction.reply({
-				embeds: [successEmbed(`Removed auto role for <@&${autoRole.roleId}>.`)],
+				embeds: [successEmbed(t('commands/autorole:removed', { roleId: autoRole.roleId }))],
 				flags: MessageFlags.Ephemeral,
 			});
 		}
@@ -171,7 +172,7 @@ export class AutoRoleCommand extends Command {
 			const autoRoles = await getAutoRoles(interaction.guildId);
 			if (autoRoles.length === 0) {
 				await interaction.reply({
-					embeds: [infoEmbed(`There are no auto roles set up in this server.`)],
+					embeds: [infoEmbed(t('commands/autorole:none'))],
 					flags: MessageFlags.Ephemeral,
 				});
 				return;
@@ -185,12 +186,12 @@ export class AutoRoleCommand extends Command {
 				const roleList = slice
 					.map((autoRole) => {
 						const role = interaction.guild?.roles.cache.get(autoRole.roleId);
-						const roleName = role ? `<@&${role.id}>` : `Unknown Role (${autoRole.roleId})`;
-						const botRoleText = autoRole.botRole ? ' (Bot Role)' : '';
+						const roleName = role ? `<@&${role.id}>` : t('commands/autorole:unknownRole', { roleId: autoRole.roleId });
+						const botRoleText = autoRole.botRole ? t('commands/autorole:botRoleSuffix') : '';
 						return `${roleName}${botRoleText}`;
 					})
 					.join('\n');
-				return infoEmbed(`**Auto Roles** (Page ${page + 1}/${totalPages}):\n${roleList}`);
+				return infoEmbed(t('commands/autorole:listHeader', { page: page + 1, total: totalPages, list: roleList }));
 			};
 
 			const buildRow = (page: number) =>

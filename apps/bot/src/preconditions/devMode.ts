@@ -4,6 +4,7 @@
 
 import { Precondition } from '@sapphire/framework';
 import type { CommandInteraction, ContextMenuCommandInteraction, Message } from 'discord.js';
+import { t } from '#lib/i18n.js';
 
 const DEV_IDS = new Set(
 	(process.env.DEVIDS ?? '')
@@ -30,7 +31,7 @@ export class devModePrecondition extends Precondition {
 		if (!DEV_MODE) return this.ok();
 		if (DEV_IDS.has(userId)) return this.ok();
 		return this.error({
-			message: 'Please use the Official Quest Bot.\n\nThis bot is currently undergoing testing by a developer.',
+			message: t('preconditions:devMode'),
 		});
 	}
 }

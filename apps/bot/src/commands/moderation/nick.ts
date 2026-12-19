@@ -12,6 +12,7 @@ import {
 	type SlashCommandUserOption,
 } from 'discord.js';
 import { containsBlockedWord } from '#lib/automod.js';
+import { t } from '#lib/i18n.js';
 import { errorEmbed, successEmbed } from '#utils/embeds.js';
 
 export class NickCommand extends Command {
@@ -37,7 +38,7 @@ export class NickCommand extends Command {
 	public override async chatInputRun(interaction: Command.ChatInputCommandInteraction) {
 		if (!interaction.inCachedGuild()) {
 			await interaction.reply({
-				embeds: [errorEmbed(`This command can only be used in a server.`)],
+				embeds: [errorEmbed(t('common:serverOnly'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -47,7 +48,7 @@ export class NickCommand extends Command {
 
 		if (!member.permissions.has(PermissionsBitField.Flags.ManageNicknames)) {
 			await interaction.reply({
-				embeds: [errorEmbed(`You do not have permission to manage nicknames.`)],
+				embeds: [errorEmbed(t('commands/nick:noPermission'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -58,7 +59,7 @@ export class NickCommand extends Command {
 
 		if (!targetMember) {
 			await interaction.reply({
-				embeds: [errorEmbed(`That user is not in this server.`)],
+				embeds: [errorEmbed(t('common:notInServer'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -66,7 +67,7 @@ export class NickCommand extends Command {
 
 		if (targetMember.id === interaction.guild.ownerId) {
 			await interaction.reply({
-				embeds: [errorEmbed(`You cannot change the server owner's nickname.`)],
+				embeds: [errorEmbed(t('commands/nick:owner'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -74,7 +75,7 @@ export class NickCommand extends Command {
 
 		if (member.roles.highest.position <= targetMember.roles.highest.position) {
 			await interaction.reply({
-				embeds: [errorEmbed(`You cannot moderate someone with a higher or equal role.`)],
+				embeds: [errorEmbed(t('common:higherRole'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -82,7 +83,7 @@ export class NickCommand extends Command {
 
 		if (!targetMember.manageable) {
 			await interaction.reply({
-				embeds: [errorEmbed(`I cannot manage this member's nickname.`)],
+				embeds: [errorEmbed(t('commands/nick:notManageable'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -90,7 +91,7 @@ export class NickCommand extends Command {
 
 		if (nickname && (await containsBlockedWord(interaction.guild.id, nickname))) {
 			await interaction.reply({
-				embeds: [errorEmbed(`That nickname contains a word blocked by this server.`)],
+				embeds: [errorEmbed(t('commands/nick:blocked'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -102,15 +103,15 @@ export class NickCommand extends Command {
 				embeds: [
 					successEmbed(
 						nickname
-							? `Set <@${targetMember.user.id}>'s nickname to **${nickname}**.`
-							: `Reseted <@${targetMember.user.id}>'s nickname.`,
+							? t('commands/nick:set', { userId: targetMember.user.id, nickname })
+							: t('commands/nick:reset', { userId: targetMember.user.id }),
 					),
 				],
 				flags: MessageFlags.Ephemeral,
 			});
 		} catch {
 			await interaction.reply({
-				embeds: [errorEmbed(`Failed to update <@${targetMember.user.id}>'s nickname.`)],
+				embeds: [errorEmbed(t('commands/nick:failed', { userId: targetMember.user.id }))],
 				flags: MessageFlags.Ephemeral,
 			});
 		}

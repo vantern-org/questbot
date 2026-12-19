@@ -4,6 +4,7 @@
 
 import { Command } from '@sapphire/framework';
 import { EmbedBuilder, MessageFlags, PermissionFlagsBits } from 'discord.js';
+import { t } from '#lib/i18n.js';
 import { isChannelLocked, isChannelLockedDown, unlockChannel } from '#lib/lockdown.js';
 import { logger } from '#lib/logger.js';
 import { logEmbed } from '#lib/logging.js';
@@ -26,7 +27,7 @@ export class UnlockCommand extends Command {
 	public override async chatInputRun(interaction: Command.ChatInputCommandInteraction) {
 		if (!interaction.inCachedGuild()) {
 			await interaction.reply({
-				embeds: [errorEmbed(`This command can only be used in a server.`)],
+				embeds: [errorEmbed(t('common:serverOnly'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -36,7 +37,7 @@ export class UnlockCommand extends Command {
 
 		if (!channel || channel.isThread() || !('permissionOverwrites' in channel)) {
 			await interaction.reply({
-				embeds: [errorEmbed(`This channel cannot be unlocked.`)],
+				embeds: [errorEmbed(t('commands/unlock:cannotUnlock'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -44,7 +45,7 @@ export class UnlockCommand extends Command {
 
 		if (!interaction.member.permissions.has(PermissionFlagsBits.ManageChannels)) {
 			await interaction.reply({
-				embeds: [errorEmbed(`You do not have permission to unlock this channel.`)],
+				embeds: [errorEmbed(t('commands/unlock:noPermission'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -52,7 +53,7 @@ export class UnlockCommand extends Command {
 
 		if (await isChannelLockedDown(channel.id)) {
 			await interaction.reply({
-				embeds: [infoEmbed(`This channel is locked by the server wide lockdown. Use \`/unlockdown\` instead.`)],
+				embeds: [infoEmbed(t('commands/unlock:lockedByLockdown'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -60,7 +61,7 @@ export class UnlockCommand extends Command {
 
 		if (!(await isChannelLocked(channel.id))) {
 			await interaction.reply({
-				embeds: [infoEmbed(`This channel is not locked.`)],
+				embeds: [infoEmbed(t('commands/unlock:notLocked'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -69,31 +70,31 @@ export class UnlockCommand extends Command {
 		await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
 		try {
-			const unlocked = await unlockChannel(channel, `Unlocked by ${interaction.user.tag}`);
+			const unlocked = await unlockChannel(channel, t('commands/unlock:auditReason', { tag: interaction.user.tag }));
 
 			if (!unlocked) {
 				await interaction.editReply({
-					embeds: [errorEmbed(`Failed to unlock this channel.`)],
+					embeds: [errorEmbed(t('commands/unlock:failed'))],
 				});
 				return;
 			}
 
 			const logEntry = new EmbedBuilder()
-				.setTitle('Channel Unlocked')
+				.setTitle(t('logs:titles.channelUnlocked'))
 				.setColor(0x77dd76)
 				.addFields(
-					{ name: 'Moderator', value: `<@${interaction.user.id}>`, inline: true },
-					{ name: 'Channel', value: `<#${channel.id}>`, inline: true },
+					{ name: t('logs:fields.moderator'), value: `<@${interaction.user.id}>`, inline: true },
+					{ name: t('logs:fields.channel'), value: `<#${channel.id}>`, inline: true },
 				)
 				.setTimestamp();
 
 			await logEmbed(interaction.guild, logEntry);
 
-			await interaction.editReply({ embeds: [successEmbed(`Channel unlocked.`)] });
+			await interaction.editReply({ embeds: [successEmbed(t('commands/unlock:success'))] });
 		} catch (error) {
 			logger.error(error);
 			await interaction.editReply({
-				embeds: [errorEmbed(`Failed to unlock this channel.`)],
+				embeds: [errorEmbed(t('commands/unlock:failed'))],
 			});
 		}
 	}

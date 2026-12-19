@@ -36,6 +36,7 @@ import {
 	searchGuildGiveaways,
 	setGiveawayMessageId,
 } from '#lib/giveaways.js';
+import { t } from '#lib/i18n.js';
 import { logger } from '#lib/logger.js';
 import { truncate } from '#lib/logging.js';
 import { awaitMessageComponentSafe } from '#utils/collectors.js';
@@ -85,31 +86,39 @@ function buildViewEmbed(
 		giveaway.maxEntries !== null ? `${giveaway.entries.length}/${giveaway.maxEntries}` : `${giveaway.entries.length}`;
 
 	const info = [
-		`**Prize:** ${giveaway.prize}`,
-		`**Status:** ${giveaway.ended ? `Ended <t:${unix}:R>` : `Active, ends <t:${unix}:R>`}`,
-		`**Hosted by:** <@${giveaway.hostId}>`,
-		`**Channel:** <#${giveaway.channelId}>`,
-		giveaway.ended ? `**Winner(s):** ${formatWinnersLine(giveaway.winnerIds)}` : `**Winners:** ${giveaway.winnerCount}`,
-		`**Entries:** ${entriesCount}`,
+		t('lib/giveaways:embed.prize', { prize: giveaway.prize }),
+		giveaway.ended
+			? t('commands/giveaway:view.statusEnded', { unix })
+			: t('commands/giveaway:view.statusActive', { unix }),
+		t('lib/giveaways:embed.host', { hostId: giveaway.hostId }),
+		t('commands/giveaway:view.channel', { channelId: giveaway.channelId }),
+		giveaway.ended
+			? t('lib/giveaways:embed.winnersList', { winners: formatWinnersLine(giveaway.winnerIds) })
+			: t('lib/giveaways:embed.winnerCount', { count: giveaway.winnerCount }),
+		t('lib/giveaways:embed.entries', { entries: entriesCount }),
 	];
 
 	if (giveaway.messageId) {
-		info.push(`[Jump to giveaway](${messageLink(giveaway.channelId, giveaway.messageId, giveaway.guildId)})`);
+		info.push(
+			t('commands/giveaway:view.jump', { link: messageLink(giveaway.channelId, giveaway.messageId, giveaway.guildId) }),
+		);
 	}
 
 	const heading = query
-		? `**Search:** \`${query.replaceAll('`', '')}\` (${shown.length} ${shown.length === 1 ? 'match' : 'matches'})`
-		: '**Members**';
+		? t('commands/giveaway:view.search', { query: query.replaceAll('`', ''), count: shown.length })
+		: t('commands/giveaway:view.members');
 
 	const slice = shown.slice(page * 20, (page + 1) * 20);
 	const list = slice.length
-		? slice.map((entry) => `${entry.position}\\. <@${entry.userId}> \`${entry.userId}\``).join('\n')
+		? slice
+				.map((entry) => t('commands/giveaway:view.entry', { position: entry.position, userId: entry.userId }))
+				.join('\n')
 		: query
-			? 'No entries match that search.'
-			: 'No entries yet.';
+			? t('commands/giveaway:view.noMatches')
+			: t('commands/giveaway:view.noEntries');
 
-	const embed = infoEmbed([...info, '', heading, list].join('\n')).setTitle('Giveaway Details');
-	return totalPages > 1 ? embed.setFooter({ text: `Page ${page + 1} of ${totalPages}` }) : embed;
+	const embed = infoEmbed([...info, '', heading, list].join('\n')).setTitle(t('commands/giveaway:view.title'));
+	return totalPages > 1 ? embed.setFooter({ text: t('common:page', { page: page + 1, total: totalPages }) }) : embed;
 }
 
 function buildViewComponents(page: number, totalPages: number, hasQuery: boolean, hasEntries: boolean) {
@@ -128,14 +137,17 @@ function buildViewComponents(page: number, totalPages: number, hasQuery: boolean
 			.setDisabled(page >= totalPages - 1),
 		new ButtonBuilder()
 			.setCustomId('giveawayViewSearch')
-			.setLabel('Search')
+			.setLabel(t('common:buttons.search'))
 			.setEmoji('🔍')
 			.setStyle(ButtonStyle.Primary),
 	);
 
 	if (hasQuery) {
 		row.addComponents(
-			new ButtonBuilder().setCustomId('giveawayViewClear').setLabel('Clear').setStyle(ButtonStyle.Secondary),
+			new ButtonBuilder()
+				.setCustomId('giveawayViewClear')
+				.setLabel(t('common:buttons.clear'))
+				.setStyle(ButtonStyle.Secondary),
 		);
 	}
 
@@ -233,7 +245,7 @@ export class GiveawayCommand extends Command {
 	public override async chatInputRun(interaction: Command.ChatInputCommandInteraction) {
 		if (!interaction.inCachedGuild()) {
 			await interaction.reply({
-				embeds: [errorEmbed(`This command can only be used in a server.`)],
+				embeds: [errorEmbed(t('common:serverOnly'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -243,7 +255,7 @@ export class GiveawayCommand extends Command {
 
 		if (!member.permissions.has(PermissionsBitField.Flags.ManageGuild)) {
 			await interaction.reply({
-				embeds: [errorEmbed(`You do not have permission to manage giveaways.`)],
+				embeds: [errorEmbed(t('commands/giveaway:noPermission'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -286,7 +298,7 @@ export class GiveawayCommand extends Command {
 		const duration = ms(durationStr);
 		if (typeof duration !== 'number' || Number.isNaN(duration) || duration <= 0) {
 			await interaction.reply({
-				embeds: [errorEmbed(`Invalid duration format.`)],
+				embeds: [errorEmbed(t('common:invalidDuration'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -294,7 +306,7 @@ export class GiveawayCommand extends Command {
 
 		if (duration > MAX_DURATION) {
 			await interaction.reply({
-				embeds: [errorEmbed(`Giveaway duration cannot exceed 30 days.`)],
+				embeds: [errorEmbed(t('commands/giveaway:tooLong'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -302,7 +314,7 @@ export class GiveawayCommand extends Command {
 
 		if (!interaction.channel?.isSendable()) {
 			await interaction.reply({
-				embeds: [errorEmbed(`I can't post a giveaway in this channel.`)],
+				embeds: [errorEmbed(t('commands/giveaway:cannotPost'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -310,7 +322,7 @@ export class GiveawayCommand extends Command {
 
 		if (await containsBlockedWord(interaction.guildId, prize)) {
 			await interaction.reply({
-				embeds: [errorEmbed(`That prize contains a word blocked by this server.`)],
+				embeds: [errorEmbed(t('commands/giveaway:blocked'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -339,7 +351,7 @@ export class GiveawayCommand extends Command {
 			logger.error(err);
 			await deleteGiveaway(giveaway.id).catch((cleanupErr) => logger.error(cleanupErr));
 			await interaction.reply({
-				embeds: [errorEmbed(`Failed to post the giveaway. Please try again.`)],
+				embeds: [errorEmbed(t('commands/giveaway:postFailed'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -352,7 +364,7 @@ export class GiveawayCommand extends Command {
 			await deleteGiveaway(giveaway.id).catch((cleanupErr) => logger.error(cleanupErr));
 			await message.delete().catch((cleanupErr) => logger.error(cleanupErr));
 			await interaction.reply({
-				embeds: [errorEmbed(`Failed to post the giveaway. Please try again.`)],
+				embeds: [errorEmbed(t('commands/giveaway:postFailed'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -361,14 +373,14 @@ export class GiveawayCommand extends Command {
 		await scheduleGiveawayEnd(giveaway);
 
 		await interaction.reply({
-			embeds: [successEmbed(`Giveaway started for **${prize}**!\nMessage ID: \`${message.id}\``)],
+			embeds: [successEmbed(t('commands/giveaway:started', { prize, messageId: message.id }))],
 			flags: MessageFlags.Ephemeral,
 		});
 	}
 
 	private async replyGiveawayNotFound(interaction: Command.ChatInputCommandInteraction<'cached'>) {
 		await interaction.reply({
-			embeds: [errorEmbed(`No giveaway found for that message.`)],
+			embeds: [errorEmbed(t('commands/giveaway:notFound'))],
 			flags: MessageFlags.Ephemeral,
 		});
 	}
@@ -391,7 +403,7 @@ export class GiveawayCommand extends Command {
 
 		if (result.status === 'already-ended') {
 			await interaction.reply({
-				embeds: [infoEmbed(`That giveaway has already ended.`)],
+				embeds: [infoEmbed(t('commands/giveaway:alreadyEnded'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -401,7 +413,7 @@ export class GiveawayCommand extends Command {
 
 		await interaction.reply({
 			embeds: [
-				successEmbed(`Giveaway for **${giveaway.prize}** ended.\nWinner(s): ${winnersLine}`), // todo: technically could make it swap between "winner" and "winners" based on the number of winners, but i'm too lazy to do that right now
+				successEmbed(t('commands/giveaway:ended', { prize: giveaway.prize, winners: winnersLine })), // todo: technically could make it swap between "winner" and "winners" based on the number of winners, but i'm too lazy to do that right now
 			],
 			allowedMentions: { parse: [] },
 			flags: MessageFlags.Ephemeral,
@@ -427,7 +439,7 @@ export class GiveawayCommand extends Command {
 		}
 
 		await interaction.reply({
-			embeds: [successEmbed(`Giveaway for **${giveaway.prize}** has been deleted.`)],
+			embeds: [successEmbed(t('commands/giveaway:deleted', { prize: giveaway.prize }))],
 			flags: MessageFlags.Ephemeral,
 		});
 	}
@@ -485,14 +497,14 @@ export class GiveawayCommand extends Command {
 					.setStyle(TextInputStyle.Short)
 					.setRequired(true)
 					.setMaxLength(32)
-					.setPlaceholder('username or id');
+					.setPlaceholder(t('commands/giveaway:searchModal.placeholder'));
 				if (query) input.setValue(query);
 
 				const submitted = await promptForModalInput(
 					btn,
 					`giveawayViewSearch-${interaction.id}`,
-					'Search Entries',
-					'Username, nickname or user ID',
+					t('commands/giveaway:searchModal.title'),
+					t('commands/giveaway:searchModal.label'),
 					input,
 				);
 
@@ -529,7 +541,7 @@ export class GiveawayCommand extends Command {
 
 		if (result.status === 'not-ended') {
 			await interaction.reply({
-				embeds: [errorEmbed(`That giveaway hasn't ended yet.`)],
+				embeds: [errorEmbed(t('commands/giveaway:notEnded'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -537,7 +549,7 @@ export class GiveawayCommand extends Command {
 
 		if (result.status === 'no-entries') {
 			await interaction.reply({
-				embeds: [errorEmbed(`There are no other eligible entries to reroll.`)],
+				embeds: [errorEmbed(t('commands/giveaway:noEligible'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -546,7 +558,7 @@ export class GiveawayCommand extends Command {
 		const winnersLine = formatWinnersLine(result.giveaway.winnerIds);
 
 		await interaction.reply({
-			embeds: [successEmbed(`Giveaway for **${giveaway.prize}** rerolled.\nNew winner(s): ${winnersLine}`)],
+			embeds: [successEmbed(t('commands/giveaway:rerolled', { prize: giveaway.prize, winners: winnersLine }))],
 			allowedMentions: { parse: [] },
 			flags: MessageFlags.Ephemeral,
 		});

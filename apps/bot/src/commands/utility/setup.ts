@@ -16,6 +16,7 @@ import {
 	PermissionFlagsBits,
 	RoleSelectMenuBuilder,
 } from 'discord.js';
+import { t } from '#lib/i18n.js';
 import { logSettingsChange } from '#lib/logging.js';
 import { getSettings, type ServerSettings, updateSettings } from '#lib/settings.js';
 import { awaitMessageComponentSafe } from '#utils/collectors.js';
@@ -37,15 +38,27 @@ const STEP_TIMEOUT = 180_000;
 
 function yesNoRow() {
 	return new ActionRowBuilder<ButtonBuilder>().addComponents(
-		new ButtonBuilder().setCustomId('setup_yes').setLabel('Yes, enable it').setStyle(ButtonStyle.Success),
-		new ButtonBuilder().setCustomId('setup_skip').setLabel('Skip').setStyle(ButtonStyle.Secondary),
+		new ButtonBuilder()
+			.setCustomId('setup_yes')
+			.setLabel(t('commands/setup:buttons.yes'))
+			.setStyle(ButtonStyle.Success),
+		new ButtonBuilder()
+			.setCustomId('setup_skip')
+			.setLabel(t('commands/setup:buttons.skip'))
+			.setStyle(ButtonStyle.Secondary),
 	);
 }
 
 function nextSkipRow() {
 	return new ActionRowBuilder<ButtonBuilder>().addComponents(
-		new ButtonBuilder().setCustomId('setup_next').setLabel('Next').setStyle(ButtonStyle.Primary),
-		new ButtonBuilder().setCustomId('setup_skip').setLabel('Skip this feature').setStyle(ButtonStyle.Secondary),
+		new ButtonBuilder()
+			.setCustomId('setup_next')
+			.setLabel(t('commands/setup:buttons.next'))
+			.setStyle(ButtonStyle.Primary),
+		new ButtonBuilder()
+			.setCustomId('setup_skip')
+			.setLabel(t('commands/setup:buttons.skipFeature'))
+			.setStyle(ButtonStyle.Secondary),
 	);
 }
 
@@ -93,7 +106,7 @@ export class SetupCommand extends Command {
 	public override async chatInputRun(interaction: Command.ChatInputCommandInteraction) {
 		if (!interaction.inCachedGuild()) {
 			await interaction.reply({
-				embeds: [errorEmbed(`This command can only be used in a server.`)],
+				embeds: [errorEmbed(t('common:serverOnly'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -113,20 +126,17 @@ export class SetupCommand extends Command {
 		};
 
 		const response = await interaction.reply({
-			embeds: [
-				infoEmbed(
-					[
-						`**Server Setup**`,
-						`This wizard will walk you through configuring the bot's features.`,
-						`You can adjust anything later with \`/settings\`.`,
-						`**Please put the newly created Quest role at the top of the role list!**`,
-					].join('\n'),
-				),
-			],
+			embeds: [infoEmbed(t('commands/setup:intro'))],
 			components: [
 				new ActionRowBuilder<ButtonBuilder>().addComponents(
-					new ButtonBuilder().setCustomId('setup_start').setLabel('Get Started').setStyle(ButtonStyle.Success),
-					new ButtonBuilder().setCustomId('setup_cancel').setLabel('Cancel').setStyle(ButtonStyle.Secondary),
+					new ButtonBuilder()
+						.setCustomId('setup_start')
+						.setLabel(t('commands/setup:buttons.start'))
+						.setStyle(ButtonStyle.Success),
+					new ButtonBuilder()
+						.setCustomId('setup_cancel')
+						.setLabel(t('common:buttons.cancel'))
+						.setStyle(ButtonStyle.Secondary),
 				),
 			],
 			flags: MessageFlags.Ephemeral,
@@ -141,7 +151,7 @@ export class SetupCommand extends Command {
 		});
 
 		if (!startChoice || startChoice.customId === 'setup_cancel') {
-			await safeEditReply({ embeds: [infoEmbed(`Setup cancelled.`)], components: [] });
+			await safeEditReply({ embeds: [infoEmbed(t('commands/setup:cancelled'))], components: [] });
 			return;
 		}
 
@@ -158,13 +168,7 @@ export class SetupCommand extends Command {
 
 		// 1. welcome messages
 		await startChoice.update({
-			embeds: [
-				infoEmbed(
-					[`**Setup (1/4) Welcome Messages**`, `Would you like to send a welcome message when someone joins?`].join(
-						'\n',
-					),
-				),
-			],
+			embeds: [infoEmbed([t('commands/setup:welcome.title'), t('commands/setup:welcome.prompt')].join('\n'))],
 			components: [yesNoRow()],
 		});
 
@@ -174,7 +178,7 @@ export class SetupCommand extends Command {
 		});
 
 		if (!welcomeFeatureChoice) {
-			await safeEditReply({ embeds: [errorEmbed(`Setup timed out.`)], components: [] });
+			await safeEditReply({ embeds: [errorEmbed(t('commands/setup:timedOut'))], components: [] });
 			return;
 		}
 
@@ -185,9 +189,9 @@ export class SetupCommand extends Command {
 				embeds: [
 					infoEmbed(
 						[
-							`**Setup (1/4) Welcome Messages**`,
-							`Select the channel for welcome messages.`,
-							status ? `${status}` : `Click **Next** when ready.`,
+							t('commands/setup:welcome.title'),
+							t('commands/setup:welcome.select'),
+							status ? `${status}` : t('commands/setup:clickNext'),
 						].join('\n'),
 					),
 				],
@@ -197,8 +201,8 @@ export class SetupCommand extends Command {
 							.setCustomId('setup_welcome_channel')
 							.setPlaceholder(
 								welcomeChannelId
-									? `${guild.channels.cache.get(welcomeChannelId)?.name ?? 'selected'}`
-									: 'Select a channel',
+									? `${guild.channels.cache.get(welcomeChannelId)?.name ?? t('commands/setup:selected')}`
+									: t('commands/setup:selectChannel'),
 							)
 							.setChannelTypes(ChannelType.GuildText),
 					),
@@ -211,9 +215,7 @@ export class SetupCommand extends Command {
 			const completed = await runCollector(message, collectorFilter, STEP_TIMEOUT, async (i, stop) => {
 				if (i.customId === 'setup_welcome_channel' && i.isChannelSelectMenu()) {
 					welcomeChannelId = i.values[0];
-					await i.update(
-						buildWelcomeConfigPanel(`Welcome channel set to <#${welcomeChannelId}>. Click **Next** to continue.`),
-					);
+					await i.update(buildWelcomeConfigPanel(t('commands/setup:welcome.set', { channelId: welcomeChannelId })));
 				} else if (i.customId === 'setup_next' && i.isButton()) {
 					await i.deferUpdate();
 					stop();
@@ -225,7 +227,7 @@ export class SetupCommand extends Command {
 			});
 
 			if (!completed) {
-				await safeEditReply({ embeds: [errorEmbed(`Setup timed out.`)], components: [] });
+				await safeEditReply({ embeds: [errorEmbed(t('commands/setup:timedOut'))], components: [] });
 				return;
 			}
 
@@ -234,18 +236,18 @@ export class SetupCommand extends Command {
 					welcomePeople: true,
 					welcomeChannelId,
 				});
-				summary.push(`**Welcome Messages** enabled in <#${welcomeChannelId}>`);
+				summary.push(t('commands/setup:welcome.enabled', { channelId: welcomeChannelId }));
 			} else {
-				summary.push(`**Welcome Messages** skipped`);
+				summary.push(t('commands/setup:welcome.skipped'));
 			}
 		} else {
 			await welcomeFeatureChoice.deferUpdate();
-			summary.push(`**Welcome Messages** skipped`);
+			summary.push(t('commands/setup:welcome.skipped'));
 		}
 
 		// 2: tickets
 		await safeEditReply({
-			embeds: [infoEmbed([`**Setup (2/4) Tickets**`, `Would you like to enable tickets?`].join('\n'))],
+			embeds: [infoEmbed([t('commands/setup:tickets.title'), t('commands/setup:tickets.prompt')].join('\n'))],
 			components: [yesNoRow()],
 		});
 
@@ -255,7 +257,7 @@ export class SetupCommand extends Command {
 		});
 
 		if (!ticketsFeatureChoice) {
-			await safeEditReply({ embeds: [errorEmbed(`Setup timed out.`)], components: [] });
+			await safeEditReply({ embeds: [errorEmbed(t('commands/setup:timedOut'))], components: [] });
 			return;
 		}
 
@@ -268,9 +270,9 @@ export class SetupCommand extends Command {
 				embeds: [
 					infoEmbed(
 						[
-							`**Setup (2/4) Tickets**`,
-							`Configure the ticket system below. Staff role and transcript channel are optional.`,
-							status ? `${status}` : `Click **Next** when ready.`,
+							t('commands/setup:tickets.title'),
+							t('commands/setup:tickets.configure'),
+							status ? `${status}` : t('commands/setup:clickNext'),
 						].join('\n'),
 					),
 				],
@@ -280,8 +282,8 @@ export class SetupCommand extends Command {
 							.setCustomId('setup_ticket_category')
 							.setPlaceholder(
 								ticketCategoryId
-									? `#${guild.channels.cache.get(ticketCategoryId)?.name ?? 'selected'}`
-									: 'Select a ticket category (required)',
+									? `#${guild.channels.cache.get(ticketCategoryId)?.name ?? t('commands/setup:selected')}`
+									: t('commands/setup:tickets.categoryPlaceholder'),
 							)
 							.setChannelTypes(ChannelType.GuildCategory),
 					),
@@ -290,8 +292,8 @@ export class SetupCommand extends Command {
 							.setCustomId('setup_ticket_staff_role')
 							.setPlaceholder(
 								staffRoleId
-									? (guild.roles.cache.get(staffRoleId)?.name ?? 'selected')
-									: 'Select a staff role (optional)',
+									? (guild.roles.cache.get(staffRoleId)?.name ?? t('commands/setup:selected'))
+									: t('commands/setup:tickets.staffPlaceholder'),
 							),
 					),
 					new ActionRowBuilder<ChannelSelectMenuBuilder>().addComponents(
@@ -299,8 +301,8 @@ export class SetupCommand extends Command {
 							.setCustomId('setup_ticket_transcript')
 							.setPlaceholder(
 								transcriptChannelId
-									? `#${guild.channels.cache.get(transcriptChannelId)?.name ?? 'selected'}`
-									: 'Select a transcript channel (optional)',
+									? `#${guild.channels.cache.get(transcriptChannelId)?.name ?? t('commands/setup:selected')}`
+									: t('commands/setup:tickets.transcriptPlaceholder'),
 							)
 							.setChannelTypes(ChannelType.GuildText),
 					),
@@ -313,13 +315,17 @@ export class SetupCommand extends Command {
 			const completed = await runCollector(message, collectorFilter, STEP_TIMEOUT, async (i, stop) => {
 				if (i.customId === 'setup_ticket_category' && i.isChannelSelectMenu()) {
 					ticketCategoryId = i.values[0];
-					await i.update(buildTicketConfigPanel(`Ticket category set to <#${ticketCategoryId}>.`));
+					await i.update(
+						buildTicketConfigPanel(t('commands/setup:tickets.categorySet', { channelId: ticketCategoryId })),
+					);
 				} else if (i.customId === 'setup_ticket_staff_role' && i.isRoleSelectMenu()) {
 					staffRoleId = i.values[0];
-					await i.update(buildTicketConfigPanel(`Staff role set to <@&${staffRoleId}>.`));
+					await i.update(buildTicketConfigPanel(t('commands/setup:tickets.staffSet', { roleId: staffRoleId })));
 				} else if (i.customId === 'setup_ticket_transcript' && i.isChannelSelectMenu()) {
 					transcriptChannelId = i.values[0];
-					await i.update(buildTicketConfigPanel(`Transcript channel set to <#${transcriptChannelId}>.`));
+					await i.update(
+						buildTicketConfigPanel(t('commands/setup:tickets.transcriptSet', { channelId: transcriptChannelId })),
+					);
 				} else if (i.customId === 'setup_next' && i.isButton()) {
 					await i.deferUpdate();
 					stop();
@@ -333,7 +339,7 @@ export class SetupCommand extends Command {
 			});
 
 			if (!completed) {
-				await safeEditReply({ embeds: [errorEmbed(`Setup timed out.`)], components: [] });
+				await safeEditReply({ embeds: [errorEmbed(t('commands/setup:timedOut'))], components: [] });
 				return;
 			}
 
@@ -343,23 +349,29 @@ export class SetupCommand extends Command {
 					staffRole: staffRoleId,
 					ticketTranscriptChannelId: transcriptChannelId,
 				});
-				summary.push(`**Tickets** enabled`);
+				summary.push(t('commands/setup:tickets.enabled'));
 
 				// sub-panel: post ticket panel
 				await safeEditReply({
 					embeds: [
 						infoEmbed(
 							[
-								`**Setup (2/4) Ticket Panel**`,
-								`Would you like to post the ticket creation panel in a channel?`,
-								`Members click a button in that channel to open a ticket.`,
+								t('commands/setup:panel.title'),
+								t('commands/setup:panel.prompt'),
+								t('commands/setup:panel.explain'),
 							].join('\n'),
 						),
 					],
 					components: [
 						new ActionRowBuilder<ButtonBuilder>().addComponents(
-							new ButtonBuilder().setCustomId('setup_yes').setLabel('Yes!').setStyle(ButtonStyle.Success),
-							new ButtonBuilder().setCustomId('setup_skip').setLabel('Skip').setStyle(ButtonStyle.Secondary),
+							new ButtonBuilder()
+								.setCustomId('setup_yes')
+								.setLabel(t('commands/setup:buttons.yesShort'))
+								.setStyle(ButtonStyle.Success),
+							new ButtonBuilder()
+								.setCustomId('setup_skip')
+								.setLabel(t('commands/setup:buttons.skip'))
+								.setStyle(ButtonStyle.Secondary),
 						),
 					],
 				});
@@ -370,7 +382,7 @@ export class SetupCommand extends Command {
 				});
 
 				if (!panelChoice) {
-					await safeEditReply({ embeds: [errorEmbed(`Setup timed out.`)], components: [] });
+					await safeEditReply({ embeds: [errorEmbed(t('commands/setup:timedOut'))], components: [] });
 					return;
 				}
 
@@ -381,9 +393,9 @@ export class SetupCommand extends Command {
 						embeds: [
 							infoEmbed(
 								[
-									`**Setup (2/4) Ticket Panel**`,
-									`Select the channel to post the ticket creation panel in.`,
-									status ? `${status}` : `Click **Send Panel** when ready.`,
+									t('commands/setup:panel.title'),
+									t('commands/setup:panel.select'),
+									status ? `${status}` : t('commands/setup:panel.clickSend'),
 								].join('\n'),
 							),
 						],
@@ -393,14 +405,20 @@ export class SetupCommand extends Command {
 									.setCustomId('setup_panel_channel')
 									.setPlaceholder(
 										panelChannelId
-											? `#${guild.channels.cache.get(panelChannelId)?.name ?? 'selected'}`
-											: 'Select a channel',
+											? `#${guild.channels.cache.get(panelChannelId)?.name ?? t('commands/setup:selected')}`
+											: t('commands/setup:selectChannel'),
 									)
 									.setChannelTypes(ChannelType.GuildText),
 							),
 							new ActionRowBuilder<ButtonBuilder>().addComponents(
-								new ButtonBuilder().setCustomId('setup_send').setLabel('Send Panel').setStyle(ButtonStyle.Primary),
-								new ButtonBuilder().setCustomId('setup_skip').setLabel('Skip').setStyle(ButtonStyle.Secondary),
+								new ButtonBuilder()
+									.setCustomId('setup_send')
+									.setLabel(t('commands/setup:buttons.sendPanel'))
+									.setStyle(ButtonStyle.Primary),
+								new ButtonBuilder()
+									.setCustomId('setup_skip')
+									.setLabel(t('commands/setup:buttons.skip'))
+									.setStyle(ButtonStyle.Secondary),
 							),
 						],
 					});
@@ -410,20 +428,18 @@ export class SetupCommand extends Command {
 					await runCollector(message, collectorFilter, STEP_TIMEOUT, async (i, stop) => {
 						if (i.customId === 'setup_panel_channel' && i.isChannelSelectMenu()) {
 							panelChannelId = i.values[0];
-							await i.update(
-								buildPanelChannelPanel(`Panel will be sent in <#${panelChannelId}>. Click **Send Panel** to post it.`),
-							);
+							await i.update(buildPanelChannelPanel(t('commands/setup:panel.set', { channelId: panelChannelId })));
 						} else if (i.customId === 'setup_send' && i.isButton()) {
 							if (panelChannelId) {
 								const panelChannel = guild.channels.cache.get(panelChannelId);
 								if (panelChannel?.isTextBased()) {
 									await panelChannel.send({
-										content: '**Create a ticket by clicking the button below!**',
+										content: t('commands/setup:panel.message'),
 										components: [
 											new ActionRowBuilder<ButtonBuilder>().addComponents(
 												new ButtonBuilder()
 													.setCustomId('create-ticket')
-													.setLabel('Create Ticket')
+													.setLabel(t('common:buttons.createTicket'))
 													.setStyle(ButtonStyle.Success),
 											),
 										],
@@ -441,23 +457,16 @@ export class SetupCommand extends Command {
 					await panelChoice.deferUpdate();
 				}
 			} else {
-				summary.push(`**Tickets** skipped`);
+				summary.push(t('commands/setup:tickets.skipped'));
 			}
 		} else {
 			await ticketsFeatureChoice.deferUpdate();
-			summary.push(`**Tickets** skipped`);
+			summary.push(t('commands/setup:tickets.skipped'));
 		}
 
 		// 3: logging
 		await safeEditReply({
-			embeds: [
-				infoEmbed(
-					[
-						`**Setup (3/4) Logging**`,
-						`Would you like to log server events (bans, kicks, message deletions, etc.) in a channel?`,
-					].join('\n'),
-				),
-			],
+			embeds: [infoEmbed([t('commands/setup:logging.title'), t('commands/setup:logging.prompt')].join('\n'))],
 			components: [yesNoRow()],
 		});
 
@@ -467,7 +476,7 @@ export class SetupCommand extends Command {
 		});
 
 		if (!loggingFeatureChoice) {
-			await safeEditReply({ embeds: [errorEmbed(`Setup timed out.`)], components: [] });
+			await safeEditReply({ embeds: [errorEmbed(t('commands/setup:timedOut'))], components: [] });
 			return;
 		}
 
@@ -478,9 +487,9 @@ export class SetupCommand extends Command {
 				embeds: [
 					infoEmbed(
 						[
-							`**Setup (3/4) Logging**`,
-							`Select the channel where server events will be logged.`,
-							status ? `${status}` : `Click **Next** when ready.`,
+							t('commands/setup:logging.title'),
+							t('commands/setup:logging.select'),
+							status ? `${status}` : t('commands/setup:clickNext'),
 						].join('\n'),
 					),
 				],
@@ -490,8 +499,8 @@ export class SetupCommand extends Command {
 							.setCustomId('setup_logging_channel')
 							.setPlaceholder(
 								loggingChannelId
-									? `#${guild.channels.cache.get(loggingChannelId)?.name ?? 'selected'}`
-									: 'Select a channel',
+									? `#${guild.channels.cache.get(loggingChannelId)?.name ?? t('commands/setup:selected')}`
+									: t('commands/setup:selectChannel'),
 							)
 							.setChannelTypes(ChannelType.GuildText),
 					),
@@ -504,9 +513,7 @@ export class SetupCommand extends Command {
 			const completed = await runCollector(message, collectorFilter, STEP_TIMEOUT, async (i, stop) => {
 				if (i.customId === 'setup_logging_channel' && i.isChannelSelectMenu()) {
 					loggingChannelId = i.values[0];
-					await i.update(
-						buildLoggingConfigPanel(`Logging channel set to <#${loggingChannelId}>. Click **Next** to continue.`),
-					);
+					await i.update(buildLoggingConfigPanel(t('commands/setup:logging.set', { channelId: loggingChannelId })));
 				} else if (i.customId === 'setup_next' && i.isButton()) {
 					await i.deferUpdate();
 					stop();
@@ -518,7 +525,7 @@ export class SetupCommand extends Command {
 			});
 
 			if (!completed) {
-				await safeEditReply({ embeds: [errorEmbed(`Setup timed out.`)], components: [] });
+				await safeEditReply({ embeds: [errorEmbed(t('commands/setup:timedOut'))], components: [] });
 				return;
 			}
 
@@ -527,18 +534,18 @@ export class SetupCommand extends Command {
 					loggingEnabled: true,
 					loggingChannelId,
 				});
-				summary.push(`**Logging** enabled, channel: <#${loggingChannelId}>`);
+				summary.push(t('commands/setup:logging.enabled', { channelId: loggingChannelId }));
 			} else {
-				summary.push(`**Logging** skipped`);
+				summary.push(t('commands/setup:logging.skipped'));
 			}
 		} else {
 			await loggingFeatureChoice.deferUpdate();
-			summary.push(`**Logging** skipped`);
+			summary.push(t('commands/setup:logging.skipped'));
 		}
 
 		// 4: confessions
 		await safeEditReply({
-			embeds: [infoEmbed([`**Setup (4/4) Confessions**`, `Would you like to enable confessions?`].join('\n'))],
+			embeds: [infoEmbed([t('commands/setup:confessions.title'), t('commands/setup:confessions.prompt')].join('\n'))],
 			components: [yesNoRow()],
 		});
 
@@ -548,7 +555,7 @@ export class SetupCommand extends Command {
 		});
 
 		if (!confessionsFeatureChoice) {
-			await safeEditReply({ embeds: [errorEmbed(`Setup timed out.`)], components: [] });
+			await safeEditReply({ embeds: [errorEmbed(t('commands/setup:timedOut'))], components: [] });
 			return;
 		}
 
@@ -559,9 +566,9 @@ export class SetupCommand extends Command {
 				embeds: [
 					infoEmbed(
 						[
-							`**Setup (4/4) Confessions**`,
-							`Select the channel where anonymous confessions will be posted.`,
-							status ? `${status}` : `Click **Next** when ready.`,
+							t('commands/setup:confessions.title'),
+							t('commands/setup:confessions.select'),
+							status ? `${status}` : t('commands/setup:clickNext'),
 						].join('\n'),
 					),
 				],
@@ -571,8 +578,8 @@ export class SetupCommand extends Command {
 							.setCustomId('setup_confession_channel')
 							.setPlaceholder(
 								confessionChannelId
-									? `#${guild.channels.cache.get(confessionChannelId)?.name ?? 'selected'}`
-									: 'Select a channel',
+									? `#${guild.channels.cache.get(confessionChannelId)?.name ?? t('commands/setup:selected')}`
+									: t('commands/setup:selectChannel'),
 							)
 							.setChannelTypes(ChannelType.GuildText),
 					),
@@ -586,9 +593,7 @@ export class SetupCommand extends Command {
 				if (i.customId === 'setup_confession_channel' && i.isChannelSelectMenu()) {
 					confessionChannelId = i.values[0];
 					await i.update(
-						buildConfessionConfigPanel(
-							`Confession channel set to <#${confessionChannelId}>. Click **Next** to continue.`,
-						),
+						buildConfessionConfigPanel(t('commands/setup:confessions.set', { channelId: confessionChannelId })),
 					);
 				} else if (i.customId === 'setup_next' && i.isButton()) {
 					await i.deferUpdate();
@@ -601,7 +606,7 @@ export class SetupCommand extends Command {
 			});
 
 			if (!completed) {
-				await safeEditReply({ embeds: [errorEmbed(`Setup timed out.`)], components: [] });
+				await safeEditReply({ embeds: [errorEmbed(t('commands/setup:timedOut'))], components: [] });
 				return;
 			}
 
@@ -610,26 +615,26 @@ export class SetupCommand extends Command {
 					confessionEnabled: true,
 					confessionChannelId,
 				});
-				summary.push(`**Confessions** enabled in <#${confessionChannelId}>`);
+				summary.push(t('commands/setup:confessions.enabled', { channelId: confessionChannelId }));
 			} else {
-				summary.push(`**Confessions** skipped`);
+				summary.push(t('commands/setup:confessions.skipped'));
 			}
 		} else {
 			await confessionsFeatureChoice.deferUpdate();
-			summary.push(`**Confessions** skipped`);
+			summary.push(t('commands/setup:confessions.skipped'));
 		}
 
 		await safeEditReply({
 			embeds: [
 				successEmbed(
 					[
-						`**Here's what was configured:**`,
+						t('commands/setup:summary.title'),
 						...summary,
 						'',
-						`**What's next?**`,
-						`Use \`/automod add\` to block words in your server.`,
-						`Use \`/autorole add\` to assign roles to new members automatically.`,
-						`Use \`/settings\` to adjust any of these at any time.`,
+						t('commands/setup:summary.next'),
+						t('commands/setup:summary.automod'),
+						t('commands/setup:summary.autorole'),
+						t('commands/setup:summary.settings'),
 					].join('\n'),
 				),
 			],

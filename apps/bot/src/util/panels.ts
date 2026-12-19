@@ -17,6 +17,7 @@ import {
 	type StringSelectMenuBuilder,
 	TextDisplayBuilder,
 } from 'discord.js';
+import { t } from '#lib/i18n.js';
 
 export type PanelPart =
 	| TextDisplayBuilder
@@ -56,7 +57,7 @@ export function buttonSection(content: string, button: ButtonBuilder) {
 export function toggleButton(ids: { enable: string; disable: string }, enabled: boolean) {
 	return new ButtonBuilder()
 		.setCustomId(enabled ? ids.disable : ids.enable)
-		.setLabel(enabled ? 'Disable' : 'Enable')
+		.setLabel(enabled ? t('common:buttons.disable') : t('common:buttons.enable'))
 		.setStyle(enabled ? ButtonStyle.Danger : ButtonStyle.Success);
 }
 
@@ -93,7 +94,7 @@ export function rolePicker(customId: string, guild: Guild, currentId: string | n
 
 export function backRow(customId: string, ...extra: ButtonBuilder[]) {
 	return new ActionRowBuilder<ButtonBuilder>().addComponents(
-		new ButtonBuilder().setCustomId(customId).setLabel('Back').setStyle(ButtonStyle.Secondary),
+		new ButtonBuilder().setCustomId(customId).setLabel(t('common:buttons.back')).setStyle(ButtonStyle.Secondary),
 		...extra,
 	);
 }

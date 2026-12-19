@@ -1,0 +1,24 @@
+{
+	"errors": {
+		"alreadyEntered": "You have already entered this giveaway.",
+		"notEntered": "You haven't entered this giveaway.",
+		"full": "This giveaway is full, it has reached it's maximum number of entries."
+	},
+	"noValidEntries": "No valid entries.",
+	"embed": {
+		"title": "Giveaway",
+		"endedTitle": "Giveaway Ended",
+		"prize": "**Prize:** {{prize}}",
+		"winnersList": "**Winner(s):** {{winners}}",
+		"winnerCount": "**Winners:** {{count}}",
+		"ends": "**Ends:** <t:{{unix}}:R>",
+		"host": "**Hosted by:** <@{{hostId}}>",
+		"entries": "**Entries:** {{entries}}",
+		"enterPrompt": "\nClick the button below to enter!"
+	},
+	"announce": {
+		"won": "Congratulations {{winners}}! You've won **{{prize}}**!",
+		"noEntries": "The giveaway for **{{prize}}** ended with no entries.",
+		"rerolled": "New winner(s) for **{{prize}}**: {{winners}}!"
+	}
+}

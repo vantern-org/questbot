@@ -1,0 +1,9 @@
+{
+	"noPermission": "You do not have permission to unlock the server.",
+	"notLocked": "The server is not locked down.",
+	"auditReason": "Lockdown removed by {{tag}}",
+	"success_one": "Unlocked {{count}} channel.",
+	"success_other": "Unlocked {{count}} channels.",
+	"skipped": "Skipped {{skipped}} I could not unlock.",
+	"failed": "Failed to unlock the server."
+}

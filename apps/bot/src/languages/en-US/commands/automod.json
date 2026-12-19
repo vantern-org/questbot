@@ -1,0 +1,54 @@
+{
+	"actionPlaceholder": "Choose an action",
+	"actionPrompt": "Choose an action to take when this rule is triggered:",
+	"noPermission": "You do not have permission to manage automod.",
+	"method": {
+		"placeholder": "Choose a filtering method",
+		"prompt": "Choose a filtering method for this word rule:",
+		"word": {
+			"label": "Word",
+			"description": "Block an exact word or phrase (recommended)"
+		},
+		"regex": {
+			"label": "Regex",
+			"description": "Block messages matching a regex pattern"
+		}
+	},
+	"wordModal": {
+		"regexTitle": "Regex Pattern",
+		"wordTitle": "Blocked Word",
+		"regexLabel": "Which regex pattern should be blocked?",
+		"wordLabel": "Which word or phrase should be blocked?",
+		"regexPlaceholder": "regex pattern",
+		"wordPlaceholder": "badword"
+	},
+	"range": {
+		"placeholder": "Choose a range",
+		"prompt": "Choose a range for this spam rule:",
+		"all": {
+			"label": "All Channels",
+			"description": "Count messages across all channels"
+		},
+		"perChannel": {
+			"label": "Per Channel",
+			"description": "Only count messages within a single channel"
+		}
+	},
+	"thresholdModal": {
+		"title": "Message Threshold",
+		"label": "How many messages every 5s triggers this?",
+		"placeholder": "3-10"
+	},
+	"thresholdInvalid": "That needs to be a whole number between 3 and 10, try again.",
+	"added": "Automod will now **{{description}}**",
+	"addFailed": "Failed to add that automod rule.",
+	"exclusionLine": "**Exclusion role:** <@&{{roleId}}>\n\n",
+	"noRules": "{{exclusionLine}}No automod rules yet, add one with `/automod add`!",
+	"listTitle": "Automod Rules",
+	"notFound": "That automod rule doesn't exist.",
+	"removed": "Automod will no longer **{{description}}**",
+	"noExclusion": "There is no automod exclusion role set.",
+	"exclusionCleared": "Automod exclusion role cleared.",
+	"exclusionRemoved": "<@&{{roleId}}> is no longer excluded from automod.",
+	"exclusionSet": "<@&{{roleId}}> is now excluded from all automod rules."
+}

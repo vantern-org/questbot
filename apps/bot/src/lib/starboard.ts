@@ -16,6 +16,7 @@ import {
 	RESTJSONErrorCodes,
 	type User,
 } from 'discord.js';
+import { t } from '#lib/i18n.js';
 import { logger } from '#lib/logger.js';
 import { truncate } from '#lib/logging.js';
 import { getSettings } from '#lib/settings.js';
@@ -96,14 +97,14 @@ function buildStarboardMessage(message: Message<true>, emoji: string, count: num
 		.setColor(Colors.info)
 		.setAuthor({ name: message.author.displayName, iconURL: message.author.displayAvatarURL() })
 		.setDescription(truncate(message.content, 4096) || null)
-		.addFields({ name: 'Source', value: `${message.url}` })
-		.setFooter({ text: `ID: ${message.id}` })
+		.addFields({ name: t('lib/starboard:source'), value: `${message.url}` })
+		.setFooter({ text: t('common:idFooter', { id: message.id }) })
 		.setTimestamp(message.createdAt);
 
 	if (imageUrl) embed.setImage(imageUrl);
 
 	return {
-		content: `${emoji} | **${count}**`,
+		content: t('lib/starboard:header', { emoji, reactions: count }),
 		embeds: [embed],
 		allowedMentions: { parse: [] },
 	};

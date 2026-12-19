@@ -16,6 +16,7 @@ import {
 	TextInputBuilder,
 	TextInputStyle,
 } from 'discord.js';
+import { t } from '#lib/i18n.js';
 import { logger } from '#lib/logger.js';
 import { getSettings } from '#lib/settings.js';
 import { getTicketId, removeTicket } from '#lib/tickets.js';
@@ -38,25 +39,26 @@ async function generateTranscript(
 
 	const sortedMessages = Array.from(messages.values()).reverse();
 
-	let transcript = `Ticket <${ticket.ticketNumber}>-<@${ticket.userId}> Transcript\n`;
-	transcript += `Created: ${ticket.createdAt.toLocaleString()}\n`;
-	transcript += `User: <@${ticket.userId}>\n`;
+	let transcript = `${t('handlers/tickets:transcript.header', { number: ticket.ticketNumber, userId: ticket.userId })}\n`;
+	transcript += `${t('handlers/tickets:transcript.created', { date: ticket.createdAt.toLocaleString() })}\n`;
+	transcript += `${t('handlers/tickets:transcript.user', { userId: ticket.userId })}\n`;
 	if (ticket.reason) {
-		transcript += `Reason: ${ticket.reason}\n`;
+		transcript += `${t('handlers/tickets:transcript.reason', { reason: ticket.reason })}\n`;
 	}
 	transcript += `${'='.repeat(50)}\n\n`;
 
 	for (const message of sortedMessages) {
 		const timestamp = message.createdAt.toLocaleString();
 		const author = message.author.tag;
-		const content = message.content || '[No text content]';
+		const content = message.content || t('handlers/tickets:transcript.noText');
 
 		transcript += `[${timestamp}] ${author}: ${content}\n`;
 
 		if (message.attachments.size > 0) {
-			transcript += `  Attachments: ${Array.from(message.attachments.values())
+			const urls = Array.from(message.attachments.values())
 				.map((a: Attachment) => a.url)
-				.join(', ')}\n`;
+				.join(', ');
+			transcript += `${t('handlers/tickets:transcript.attachments', { urls })}\n`;
 		}
 	}
 
@@ -86,7 +88,7 @@ export class ButtonHandler extends InteractionHandler {
 	public async run(interaction: ButtonInteraction) {
 		if (!interaction.inGuild()) {
 			await interaction.reply({
-				content: `This button can only be used in a server.`,
+				content: t('common:buttonServerOnly'),
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -94,7 +96,7 @@ export class ButtonHandler extends InteractionHandler {
 
 		if (!interaction.guild) {
 			await interaction.reply({
-				content: `Failed to remove ticket.`,
+				content: t('handlers/tickets:removeFailed'),
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -102,7 +104,7 @@ export class ButtonHandler extends InteractionHandler {
 
 		if (interaction.customId === 'cancel-remove-ticket') {
 			await interaction.update({
-				content: `Ticket closure cancelled.`,
+				content: t('handlers/tickets:closeCancelled'),
 				components: [],
 			});
 			return;
@@ -112,7 +114,7 @@ export class ButtonHandler extends InteractionHandler {
 
 		if (!channel || !('deletable' in channel) || !channel.deletable) {
 			await interaction.reply({
-				content: `I cannot delete this channel.`,
+				content: t('handlers/tickets:cannotDelete'),
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -121,18 +123,18 @@ export class ButtonHandler extends InteractionHandler {
 		if (interaction.customId === 'remove-ticket') {
 			const confirmButton = new ButtonBuilder()
 				.setCustomId('confirm-remove-ticket')
-				.setLabel('Confirm Close')
+				.setLabel(t('handlers/tickets:confirmClose'))
 				.setStyle(ButtonStyle.Danger);
 
 			const cancelButton = new ButtonBuilder()
 				.setCustomId('cancel-remove-ticket')
-				.setLabel('Cancel')
+				.setLabel(t('common:buttons.cancel'))
 				.setStyle(ButtonStyle.Secondary);
 
 			const row = new ActionRowBuilder<ButtonBuilder>().addComponents(confirmButton, cancelButton);
 
 			await interaction.reply({
-				content: `Are you sure you want to close this ticket?`,
+				content: t('handlers/tickets:confirmPrompt'),
 				components: [row],
 				flags: MessageFlags.Ephemeral,
 			});
@@ -145,11 +147,13 @@ export class ButtonHandler extends InteractionHandler {
 			.setRequired(false)
 			.setMaxLength(1_000);
 
-		const reasonLabel = new LabelBuilder().setLabel('Reason for closing').setTextInputComponent(reasonInput);
+		const reasonLabel = new LabelBuilder()
+			.setLabel(t('handlers/tickets:closeModal.reason'))
+			.setTextInputComponent(reasonInput);
 
 		const modal = new ModalBuilder()
 			.setCustomId('close-ticket-modal')
-			.setTitle('Close Ticket')
+			.setTitle(t('handlers/tickets:closeModal.title'))
 			.addLabelComponents(reasonLabel);
 
 		await interaction.showModal(modal);
@@ -165,21 +169,16 @@ export class ButtonHandler extends InteractionHandler {
 		if (!modalSubmit) return;
 
 		await modalSubmit.reply({
-			content: `Closing ticket...`,
+			content: t('handlers/tickets:closing'),
 			flags: MessageFlags.Ephemeral,
 		});
 
 		const rawReason = modalSubmit.fields.getTextInputValue('ticket-close-reason');
-		const reason = rawReason && rawReason.trim() !== '' ? rawReason.trim() : 'No reason provided';
+		const reason = rawReason && rawReason.trim() !== '' ? rawReason.trim() : t('common:noReason');
 
 		if (channel.isTextBased()) {
 			await channel.send({
-				content: [
-					`This ticket will be closed shortly.`,
-					``,
-					`**Closed by:** <@${interaction.user.id}>`,
-					`**Reason:** ${reason}`,
-				].join('\n'),
+				content: t('handlers/tickets:closingNotice', { userId: interaction.user.id, reason }),
 			});
 		}
 
@@ -205,7 +204,10 @@ export class ButtonHandler extends InteractionHandler {
 							});
 
 							await (transcriptChannel as TextChannel).send({
-								content: `📋 **Ticket #${ticket.ticketNumber}** transcript - Closed by ${interaction.user.tag}`,
+								content: t('handlers/tickets:transcriptMessage', {
+									number: ticket.ticketNumber,
+									tag: interaction.user.tag,
+								}),
 								files: [attachment],
 							});
 						} catch (transcriptErr) {
@@ -217,7 +219,7 @@ export class ButtonHandler extends InteractionHandler {
 				await removeTicket(ticket.id);
 			}
 
-			await channel.delete(`Ticket closed by ${interaction.user.tag}. Reason: ${reason}`);
+			await channel.delete(t('handlers/tickets:auditReason', { tag: interaction.user.tag, reason }));
 		} catch (err) {
 			logger.log(err);
 		}

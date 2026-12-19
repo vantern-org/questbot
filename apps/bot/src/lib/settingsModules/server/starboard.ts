@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { ButtonBuilder, ButtonStyle, TextInputBuilder, TextInputStyle } from 'discord.js';
+import { t } from '#lib/i18n.js';
 import { promptForModalInput } from '#utils/modals.js';
 import { buttonSection } from '#utils/panels.js';
 import { toggleModule } from '../shared.js';
@@ -10,19 +11,19 @@ import { actionId, type SettingsModule } from '../types.js';
 
 const StarboardBase = toggleModule({
 	id: 'starboard',
-	label: 'Starboard',
-	description: 'Post to a channel once a message gets enough reactions.',
+	label: 'settingsModules:starboard.label',
+	description: 'settingsModules:starboard.description',
 	enabledKey: 'starboardEnable',
 	channel: {
 		key: 'starboardChannelId',
-		placeholder: 'Select a channel for starred messages',
+		placeholder: 'settingsModules:starboard.placeholder',
 	},
 });
 
 function editButton(action: string) {
 	return new ButtonBuilder()
 		.setCustomId(actionId('starboard', action))
-		.setLabel('Edit')
+		.setLabel(t('common:buttons.edit'))
 		.setStyle(ButtonStyle.Secondary);
 }
 
@@ -31,8 +32,11 @@ export const StarboardModule: SettingsModule = {
 
 	body: (ctx) => [
 		...(StarboardBase.body?.(ctx) ?? []),
-		buttonSection(`Reactions needed: **${ctx.settings.starboardRequirement}**`, editButton('count')),
-		buttonSection(`Emoji: ${ctx.settings.starboardEmoji}`, editButton('emoji')),
+		buttonSection(
+			t('settingsModules:starboard.reactionsNeeded', { requirement: ctx.settings.starboardRequirement }),
+			editButton('count'),
+		),
+		buttonSection(t('settingsModules:starboard.emoji', { emoji: ctx.settings.starboardEmoji }), editButton('emoji')),
 	],
 
 	handle: async (i, action, ctx) => {
@@ -40,8 +44,8 @@ export const StarboardModule: SettingsModule = {
 			const submitted = await promptForModalInput(
 				i,
 				'starboardCountModal',
-				'Reactions Required',
-				'How many reactions are required? (1-99)',
+				t('settingsModules:starboard.countModal.title'),
+				t('settingsModules:starboard.countModal.label'),
 				new TextInputBuilder()
 					.setCustomId('value')
 					.setStyle(TextInputStyle.Short)
@@ -56,7 +60,7 @@ export const StarboardModule: SettingsModule = {
 			const requirement = Number(submitted.fields.getTextInputValue('value').trim());
 
 			if (!Number.isInteger(requirement) || requirement < 1 || requirement > 99) {
-				return { error: 'That must be a whole number between 1 and 99.' };
+				return { error: t('settingsModules:starboard.errors.count') };
 			}
 
 			return { settings: await ctx.apply({ starboardRequirement: requirement }) };
@@ -66,8 +70,8 @@ export const StarboardModule: SettingsModule = {
 			const submitted = await promptForModalInput(
 				i,
 				'starboardEmojiModal',
-				'Starboard Emoji',
-				'Which emoji should be used?',
+				t('settingsModules:starboard.emojiModal.title'),
+				t('settingsModules:starboard.emojiModal.label'),
 				new TextInputBuilder()
 					.setCustomId('value')
 					.setStyle(TextInputStyle.Short)
@@ -85,11 +89,11 @@ export const StarboardModule: SettingsModule = {
 				!custom &&
 				!/^\p{Extended_Pictographic}(?:\p{Extended_Pictographic}|[\u{1F3FB}-\u{1F3FF}]|️|‍)*$/u.test(emoji)
 			) {
-				return { error: `That's not a valid emoji.` };
+				return { error: t('settingsModules:starboard.errors.invalidEmoji') };
 			}
 
 			if (custom?.[1] && !ctx.guild.emojis.cache.has(custom[1])) {
-				return { error: 'That emoji is not from this server.' };
+				return { error: t('settingsModules:starboard.errors.foreignEmoji') };
 			}
 
 			return { settings: await ctx.apply({ starboardEmoji: emoji }) };

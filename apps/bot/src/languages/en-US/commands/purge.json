@@ -1,0 +1,10 @@
+{
+	"noAccess": "Unable to access channel messages.",
+	"noPermission": "You do not have permission to manage messages.",
+	"conflictingFilters": "The bots and users filters be enabled simultaneously.",
+	"purging": "Purging {{amount}} messages...",
+	"progress": "Purged {{deleted}}/{{amount}} messages...",
+	"logTitle": "Purged",
+	"success": "Successfully purged {{deleted}} messages.",
+	"failed": "An error occurred while trying to purge messages."
+}

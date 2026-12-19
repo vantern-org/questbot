@@ -3,10 +3,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { prisma } from '@questbot/database';
+import { t } from '#lib/i18n.js';
 
 export class TicketLimitError extends Error {
 	public constructor() {
-		super('You already have 3 open tickets in this server.');
+		super(t('lib/tickets:limit'));
 		this.name = 'TicketLimitError';
 	}
 }

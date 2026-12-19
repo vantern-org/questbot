@@ -14,6 +14,7 @@ import {
 	NotEnteredError,
 	refreshGiveawayMessage,
 } from '#lib/giveaways.js';
+import { t } from '#lib/i18n.js';
 
 const ENTER_PREFIX = 'giveaway-enter-';
 const LEAVE_PREFIX = 'giveaway-leave-';
@@ -58,7 +59,7 @@ export class GiveawayEnterHandler extends InteractionHandler {
 
 			if (!giveaway) {
 				await interaction.reply({
-					content: `This giveaway has ended.`,
+					content: t('handlers/giveaway:ended'),
 					flags: MessageFlags.Ephemeral,
 				});
 				return;
@@ -70,14 +71,14 @@ export class GiveawayEnterHandler extends InteractionHandler {
 			});
 
 			await interaction.followUp({
-				content: `You've entered the giveaway for **${giveaway.prize}**!`,
+				content: t('handlers/giveaway:entered', { prize: giveaway.prize }),
 				flags: MessageFlags.Ephemeral,
 			});
 		} catch (err) {
 			if (err instanceof AlreadyEnteredError) {
 				const leaveButton = new ButtonBuilder()
 					.setCustomId(`${LEAVE_PREFIX}${giveawayId}`)
-					.setLabel('Leave')
+					.setLabel(t('common:buttons.leave'))
 					.setStyle(ButtonStyle.Danger);
 
 				await interaction.reply({
@@ -106,14 +107,14 @@ export class GiveawayEnterHandler extends InteractionHandler {
 
 			if (!giveaway) {
 				await interaction.update({
-					content: `This giveaway has ended.`,
+					content: t('handlers/giveaway:ended'),
 					components: [],
 				});
 				return;
 			}
 
 			await interaction.update({
-				content: `You have left the giveaway for **${giveaway.prize}**.`,
+				content: t('handlers/giveaway:left', { prize: giveaway.prize }),
 				components: [],
 			});
 

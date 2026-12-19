@@ -14,6 +14,7 @@ import {
 	type SlashCommandStringOption,
 	type SlashCommandUserOption,
 } from 'discord.js';
+import { t } from '#lib/i18n.js';
 import { removeMute } from '#lib/mutes.js';
 import { runConfirmedAction } from '#utils/collectors.js';
 import { errorEmbed, infoEmbed, successEmbed } from '#utils/embeds.js';
@@ -41,7 +42,7 @@ export class UnmuteCommand extends Command {
 	public override async chatInputRun(interaction: Command.ChatInputCommandInteraction) {
 		if (!interaction.inCachedGuild()) {
 			await interaction.reply({
-				embeds: [errorEmbed(`This command can only be used in a server.`)],
+				embeds: [errorEmbed(t('common:serverOnly'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -51,18 +52,18 @@ export class UnmuteCommand extends Command {
 
 		if (!member.permissions.has(PermissionsBitField.Flags.ModerateMembers)) {
 			await interaction.reply({
-				embeds: [errorEmbed(`You do not have permission to unmute members.`)],
+				embeds: [errorEmbed(t('commands/unmute:noPermission'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
 		}
 
 		const targetMember = interaction.options.getMember('member') as GuildMember;
-		const reason = interaction.options.getString('reason') ?? 'No reason provided';
+		const reason = interaction.options.getString('reason') ?? t('common:noReason');
 
 		if (!targetMember) {
 			await interaction.reply({
-				embeds: [errorEmbed(`That user is not in this server.`)],
+				embeds: [errorEmbed(t('common:notInServer'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -70,7 +71,7 @@ export class UnmuteCommand extends Command {
 
 		if (member.roles.highest.position <= targetMember.roles.highest.position) {
 			await interaction.reply({
-				embeds: [errorEmbed(`You cannot moderate someone with a higher or equal role.`)],
+				embeds: [errorEmbed(t('common:higherRole'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -78,18 +79,24 @@ export class UnmuteCommand extends Command {
 
 		if (!targetMember.moderatable) {
 			await interaction.reply({
-				embeds: [errorEmbed(`I cannot unmute this user.`)],
+				embeds: [errorEmbed(t('commands/unmute:notUnmutable'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
 		}
 
-		const confirm = new ButtonBuilder().setCustomId('confirm').setLabel('Confirm Unmute').setStyle(ButtonStyle.Danger);
-		const cancel = new ButtonBuilder().setCustomId('cancel').setLabel('Cancel').setStyle(ButtonStyle.Secondary);
+		const confirm = new ButtonBuilder()
+			.setCustomId('confirm')
+			.setLabel(t('commands/unmute:confirmButton'))
+			.setStyle(ButtonStyle.Danger);
+		const cancel = new ButtonBuilder()
+			.setCustomId('cancel')
+			.setLabel(t('common:buttons.cancel'))
+			.setStyle(ButtonStyle.Secondary);
 		const row = new ActionRowBuilder<ButtonBuilder>().addComponents(cancel, confirm);
 
 		const response = await interaction.reply({
-			embeds: [infoEmbed(`Are you sure you want to unmute <@${targetMember.user.id}> with reason: ${reason}?`)],
+			embeds: [infoEmbed(t('commands/unmute:confirm', { userId: targetMember.user.id, reason }))],
 			allowedMentions: { parse: [], users: [targetMember.user.id] },
 			components: [row],
 			withResponse: true,
@@ -104,7 +111,7 @@ export class UnmuteCommand extends Command {
 
 			if (!confirmation) {
 				await interaction.editReply({
-					embeds: [errorEmbed(`No response within a minute or errored.`)],
+					embeds: [errorEmbed(t('common:noResponse'))],
 					components: [],
 				});
 				return;
@@ -116,25 +123,23 @@ export class UnmuteCommand extends Command {
 					interaction,
 					async () => {
 						await Promise.all([removeMute(interaction.guild.id, targetMember.id), targetMember.timeout(null, reason)]);
-						await targetMember
-							.send(`You have been unmuted in **${interaction.guild.name}**.\nReason: ${reason}`)
-							.catch(() => {});
+						await targetMember.send(t('commands/unmute:dm', { guild: interaction.guild.name, reason })).catch(() => {});
 					},
 					{
-						success: successEmbed(`<@${targetMember.id}> has been unmuted. Reason: ${reason}`),
-						error: errorEmbed(`Failed to unmute <@${targetMember.id}> with reason: ${reason}`),
+						success: successEmbed(t('commands/unmute:success', { userId: targetMember.id, reason })),
+						error: errorEmbed(t('commands/unmute:failed', { userId: targetMember.id, reason })),
 						allowedMentions: { parse: [], users: [targetMember.user.id] },
 					},
 				);
 			} else if (confirmation.customId === 'cancel') {
 				await confirmation.update({
-					embeds: [infoEmbed(`Cancelled.`)],
+					embeds: [infoEmbed(t('common:cancelled'))],
 					components: [],
 				});
 			}
 		} catch {
 			await interaction.editReply({
-				embeds: [errorEmbed(`No response within a minute or errored.`)],
+				embeds: [errorEmbed(t('common:noResponse'))],
 				components: [],
 			});
 		}

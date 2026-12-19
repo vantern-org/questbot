@@ -6,11 +6,11 @@ import { toggleModule } from '../shared.js';
 
 export const LoggingModule = toggleModule({
 	id: 'logging',
-	label: 'Logging',
-	description: 'Log server events to a channel.',
+	label: 'settingsModules:logging.label',
+	description: 'settingsModules:logging.description',
 	enabledKey: 'loggingEnabled',
 	channel: {
 		key: 'loggingChannelId',
-		placeholder: 'Select a channel for logs',
+		placeholder: 'settingsModules:logging.placeholder',
 	},
 });

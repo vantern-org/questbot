@@ -3,18 +3,19 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { ActionRowBuilder, ChannelType, StringSelectMenuBuilder, StringSelectMenuOptionBuilder } from 'discord.js';
+import { t } from '#lib/i18n.js';
 import { channelPicker, text } from '#utils/panels.js';
 import { toggleModule } from '../shared.js';
 import { actionId, type SettingsModule } from '../types.js';
 
 const ConfessionsBase = toggleModule({
 	id: 'confessions',
-	label: 'Confessions',
-	description: 'Let members post confessions to a channel.',
+	label: 'settingsModules:confessions.label',
+	description: 'settingsModules:confessions.description',
 	enabledKey: 'confessionEnabled',
 	channel: {
 		key: 'confessionChannelId',
-		placeholder: 'Select a channel for confessions',
+		placeholder: 'settingsModules:confessions.placeholder',
 	},
 });
 
@@ -44,26 +45,38 @@ export const ConfessionsModule: SettingsModule = {
 
 		return [
 			...(ConfessionsBase.body?.(ctx) ?? []),
-			text('**Author**'),
+			text(t('settingsModules:confessions.authorHeading')),
 			choiceMenu('author', settings.confessionAnonymous ? 'anonymous' : 'named', [
-				{ label: 'Anonymous', description: 'Hide who wrote each confession.', value: 'anonymous' },
-				{ label: 'Show author', description: 'Show who wrote each confession.', value: 'named' },
+				{
+					label: t('settingsModules:confessions.anonymous.label'),
+					description: t('settingsModules:confessions.anonymous.description'),
+					value: 'anonymous',
+				},
+				{
+					label: t('settingsModules:confessions.named.label'),
+					description: t('settingsModules:confessions.named.description'),
+					value: 'named',
+				},
 			]),
-			text('**Approval**'),
+			text(t('settingsModules:confessions.approvalHeading')),
 			choiceMenu('approval', settings.confessionApproval ? 'required' : 'direct', [
 				{
-					label: 'Require approval',
-					description: 'Staff must approve confessions before they are posted.',
+					label: t('settingsModules:confessions.required.label'),
+					description: t('settingsModules:confessions.required.description'),
 					value: 'required',
 				},
-				{ label: 'Publish directly', description: 'Post confessions as soon as they are submitted.', value: 'direct' },
+				{
+					label: t('settingsModules:confessions.direct.label'),
+					description: t('settingsModules:confessions.direct.description'),
+					value: 'direct',
+				},
 			]),
-			text('**Approval channel**'),
+			text(t('settingsModules:confessions.approvalChannelHeading')),
 			channelPicker(
 				actionId('confessions', 'approvalChannel'),
 				guild,
 				settings.confessionApprovalChannelId,
-				'Select a channel for confession approvals',
+				t('settingsModules:confessions.approvalChannelPlaceholder'),
 				[ChannelType.GuildText],
 			),
 		];

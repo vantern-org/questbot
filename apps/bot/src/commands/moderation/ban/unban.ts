@@ -15,6 +15,7 @@ import {
 } from 'discord.js';
 import { unscheduleUnban } from '#lib/banScheduler.js';
 import { getBan, removeBan } from '#lib/bans.js';
+import { t } from '#lib/i18n.js';
 import { logger } from '#lib/logger.js';
 import { runConfirmedAction } from '#utils/collectors.js';
 import { errorEmbed, infoEmbed, successEmbed } from '#utils/embeds.js';
@@ -40,7 +41,7 @@ export class UnbanCommand extends Command {
 	public override async chatInputRun(interaction: Command.ChatInputCommandInteraction) {
 		if (!interaction.inCachedGuild()) {
 			await interaction.reply({
-				embeds: [errorEmbed(`This command can only be used in a server.`)],
+				embeds: [errorEmbed(t('common:serverOnly'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -50,32 +51,38 @@ export class UnbanCommand extends Command {
 
 		if (!member.permissions.has(PermissionsBitField.Flags.BanMembers)) {
 			await interaction.reply({
-				embeds: [errorEmbed(`You do not have permission to unban members.`)],
+				embeds: [errorEmbed(t('commands/unban:noPermission'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
 		}
 
 		const targetMember = interaction.options.getUser('member', true);
-		const reason = interaction.options.getString('reason') ?? 'No reason provided';
+		const reason = interaction.options.getString('reason') ?? t('common:noReason');
 
 		const discordBan = await interaction.guild.bans.fetch(targetMember.id).catch(() => null);
 		const dbBan = await getBan(interaction.guild.id, targetMember.id);
 
 		if (!discordBan && !dbBan) {
 			await interaction.reply({
-				embeds: [errorEmbed(`That user isn't banned.`)],
+				embeds: [errorEmbed(t('commands/unban:notBanned'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
 		}
 
-		const confirm = new ButtonBuilder().setCustomId('confirm').setLabel('Confirm Unban').setStyle(ButtonStyle.Danger);
-		const cancel = new ButtonBuilder().setCustomId('cancel').setLabel('Cancel').setStyle(ButtonStyle.Secondary);
+		const confirm = new ButtonBuilder()
+			.setCustomId('confirm')
+			.setLabel(t('commands/unban:confirmButton'))
+			.setStyle(ButtonStyle.Danger);
+		const cancel = new ButtonBuilder()
+			.setCustomId('cancel')
+			.setLabel(t('common:buttons.cancel'))
+			.setStyle(ButtonStyle.Secondary);
 		const row = new ActionRowBuilder<ButtonBuilder>().addComponents(cancel, confirm);
 
 		const response = await interaction.reply({
-			embeds: [infoEmbed(`Are you sure you want to unban <@${targetMember.id}> for reason: ${reason}?`)],
+			embeds: [infoEmbed(t('commands/unban:confirm', { userId: targetMember.id, reason }))],
 			allowedMentions: { parse: [], users: [targetMember.id] },
 			components: [row],
 			withResponse: true,
@@ -90,7 +97,7 @@ export class UnbanCommand extends Command {
 
 			if (!confirmation) {
 				await interaction.editReply({
-					embeds: [errorEmbed(`No response within a minute or errored.`)],
+					embeds: [errorEmbed(t('common:noResponse'))],
 					components: [],
 				});
 				return;
@@ -103,26 +110,24 @@ export class UnbanCommand extends Command {
 					async () => {
 						await removeBan(interaction.guild, targetMember.id);
 						if (dbBan) await unscheduleUnban(dbBan.id);
-						await targetMember
-							.send(`You have been unbanned in **${interaction.guild.name}**.\nReason: ${reason}`)
-							.catch(() => {});
+						await targetMember.send(t('commands/unban:dm', { guild: interaction.guild.name, reason })).catch(() => {});
 					},
 					{
-						success: successEmbed(`<@${targetMember.id}> has been unbanned with reason: ${reason}`),
-						error: errorEmbed(`Failed to unban <@${targetMember.id}> with reason: ${reason}`),
+						success: successEmbed(t('commands/unban:success', { userId: targetMember.id, reason })),
+						error: errorEmbed(t('commands/unban:failed', { userId: targetMember.id, reason })),
 						allowedMentions: { parse: [], users: [targetMember.id] },
 					},
 				);
 			} else if (confirmation.customId === 'cancel') {
 				await confirmation.update({
-					embeds: [infoEmbed(`Cancelled.`)],
+					embeds: [infoEmbed(t('common:cancelled'))],
 					components: [],
 				});
 			}
 		} catch (err) {
 			logger.error(err);
 			await interaction.editReply({
-				embeds: [errorEmbed(`No response within a minute or errored.`)],
+				embeds: [errorEmbed(t('common:noResponse'))],
 				components: [],
 			});
 		}

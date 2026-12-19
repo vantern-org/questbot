@@ -56,38 +56,45 @@ export const DefaultSettings: ServerSettings = {
 
 // used for logging setting changes
 // update: originally was done as only the setting name, now also contains category
+// values are translation keys
 export const SETTING_LABELS: Record<keyof ServerSettings, { category: string; name: string }> = {
-	welcomePeople: { category: 'Welcome', name: 'Status' },
-	welcomeChannelId: { category: 'Welcome', name: 'Channel' },
+	welcomePeople: { category: 'lib/settings:categories.welcome', name: 'lib/settings:names.status' },
+	welcomeChannelId: { category: 'lib/settings:categories.welcome', name: 'lib/settings:names.channel' },
 
-	ticketCategoryId: { category: 'Tickets', name: 'Category' },
-	ticketTranscriptChannelId: { category: 'Tickets', name: 'Transcript Channel' },
-	staffRole: { category: 'Tickets', name: 'Staff Role' },
+	ticketCategoryId: { category: 'lib/settings:categories.tickets', name: 'lib/settings:names.category' },
+	ticketTranscriptChannelId: {
+		category: 'lib/settings:categories.tickets',
+		name: 'lib/settings:names.transcriptChannel',
+	},
+	staffRole: { category: 'lib/settings:categories.tickets', name: 'lib/settings:names.staffRole' },
 
-	confessionChannelId: { category: 'Confessions', name: 'Channel' },
-	confessionEnabled: { category: 'Confessions', name: 'Status' },
-	confessionAnonymous: { category: 'Confessions', name: 'Anonymous' },
-	confessionApproval: { category: 'Confessions', name: 'Require Approval' },
-	confessionApprovalChannelId: { category: 'Confessions', name: 'Approval Channel' },
+	confessionChannelId: { category: 'lib/settings:categories.confessions', name: 'lib/settings:names.channel' },
+	confessionEnabled: { category: 'lib/settings:categories.confessions', name: 'lib/settings:names.status' },
+	confessionAnonymous: { category: 'lib/settings:categories.confessions', name: 'lib/settings:names.anonymous' },
+	confessionApproval: { category: 'lib/settings:categories.confessions', name: 'lib/settings:names.requireApproval' },
+	confessionApprovalChannelId: {
+		category: 'lib/settings:categories.confessions',
+		name: 'lib/settings:names.approvalChannel',
+	},
 
-	loggingEnabled: { category: 'Logging', name: 'Status' },
-	loggingChannelId: { category: 'Logging', name: 'Channel' },
+	loggingEnabled: { category: 'lib/settings:categories.logging', name: 'lib/settings:names.status' },
+	loggingChannelId: { category: 'lib/settings:categories.logging', name: 'lib/settings:names.channel' },
 
-	haikuEnabled: { category: 'Haiku', name: 'Status' },
+	haikuEnabled: { category: 'lib/settings:categories.haiku', name: 'lib/settings:names.status' },
 
-	autoPublisher: { category: 'Auto Publisher', name: 'Status' },
+	autoPublisher: { category: 'lib/settings:categories.autoPublisher', name: 'lib/settings:names.status' },
 
-	starboardEnable: { category: 'Starboard', name: 'Status' },
-	starboardChannelId: { category: 'Starboard', name: 'Channel' },
-	starboardRequirement: { category: 'Starboard', name: 'Reactions Required' },
-	starboardEmoji: { category: 'Starboard', name: 'Emoji' },
+	starboardEnable: { category: 'lib/settings:categories.starboard', name: 'lib/settings:names.status' },
+	starboardChannelId: { category: 'lib/settings:categories.starboard', name: 'lib/settings:names.channel' },
+	starboardRequirement: { category: 'lib/settings:categories.starboard', name: 'lib/settings:names.reactionsRequired' },
+	starboardEmoji: { category: 'lib/settings:categories.starboard', name: 'lib/settings:names.emoji' },
 
-	honeypotChannelId: { category: 'Honey Pot', name: 'Channel' },
+	honeypotChannelId: { category: 'lib/settings:categories.honeypot', name: 'lib/settings:names.channel' },
 
-	automodExemptRoleId: { category: 'Automod', name: 'Exclusion Role' },
+	automodExemptRoleId: { category: 'lib/settings:categories.automod', name: 'lib/settings:names.exclusionRole' },
 
-	birthdayEnabled: { category: 'Birthdays', name: 'Status' },
-	birthdayChannelId: { category: 'Birthdays', name: 'Channel' },
+	birthdayEnabled: { category: 'lib/settings:categories.birthdays', name: 'lib/settings:names.status' },
+	birthdayChannelId: { category: 'lib/settings:categories.birthdays', name: 'lib/settings:names.channel' },
 };
 
 // caching rather than ending up fetching the settings basically each message

@@ -1,0 +1,11 @@
+{
+	"noPermission": "You do not have permission to kick members.",
+	"self": "You cannot kick yourself.",
+	"owner": "You cannot kick the server owner.",
+	"notKickable": "I cannot kick this user.",
+	"confirmButton": "Confirm Kick",
+	"confirm": "Are you sure you want to kick <@{{userId}}> with reason: {{reason}}?",
+	"dm": "You have been kicked from **{{guild}}**.\nReason: {{reason}}",
+	"success": "<@{{userId}}> has been kicked with reason: {{reason}}\nYou must have had a real ick towards that person.",
+	"failed": "Failed to kick <@{{userId}}> with reason: {{reason}}\nYou must have had a real ick towards that person."
+}

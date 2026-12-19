@@ -1,0 +1,12 @@
+{
+	"noPermission": "You do not have permission to ban members.",
+	"self": "You cannot ban yourself.",
+	"owner": "You cannot ban the server owner.",
+	"notBannable": "I cannot ban this user.",
+	"confirmButton": "Confirm Ban",
+	"confirm": "Are you sure you want to ban <@{{userId}}> for reason: {{reason}}?",
+	"dm": "You have been banned from **{{guild}}**.\nReason: {{reason}}",
+	"dmExpires": "You have been banned from **{{guild}}**.\nReason: {{reason}}\nExpires: <t:{{unix}}:R>",
+	"success": "<@{{userId}}> has been banned with reason: {{reason}}",
+	"failed": "Failed to ban <@{{userId}}> with reason: {{reason}}"
+}

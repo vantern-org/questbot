@@ -15,6 +15,7 @@ import {
 	type SlashCommandUserOption,
 } from 'discord.js';
 import ms, { type StringValue } from 'ms';
+import { t } from '#lib/i18n.js';
 import { logger } from '#lib/logger.js';
 import { createMute, enforceMute } from '#lib/mutes.js';
 import { runConfirmedAction } from '#utils/collectors.js';
@@ -50,7 +51,7 @@ export class MuteCommand extends Command {
 	public override async chatInputRun(interaction: Command.ChatInputCommandInteraction) {
 		if (!interaction.inCachedGuild()) {
 			await interaction.reply({
-				embeds: [errorEmbed(`This command can only be used in a server.`)],
+				embeds: [errorEmbed(t('common:serverOnly'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -60,20 +61,20 @@ export class MuteCommand extends Command {
 
 		if (!member.permissions.has(PermissionsBitField.Flags.ModerateMembers)) {
 			await interaction.reply({
-				embeds: [errorEmbed(`You do not have permission to mute members.`)],
+				embeds: [errorEmbed(t('commands/mute:noPermission'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
 		}
 
 		const targetMember = interaction.options.getMember('member') as GuildMember;
-		const reason = interaction.options.getString('reason') ?? 'No reason provided';
+		const reason = interaction.options.getString('reason') ?? t('common:noReason');
 		const durationStr = interaction.options.getString('duration', true) as StringValue;
 		const duration = ms(durationStr);
 
 		if (!targetMember) {
 			await interaction.reply({
-				embeds: [errorEmbed(`That user is not in this server.`)],
+				embeds: [errorEmbed(t('common:notInServer'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -81,7 +82,7 @@ export class MuteCommand extends Command {
 
 		if (typeof duration !== 'number' || Number.isNaN(duration) || duration <= 0) {
 			await interaction.reply({
-				embeds: [errorEmbed(`Invalid duration format.`)],
+				embeds: [errorEmbed(t('common:invalidDuration'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -90,7 +91,7 @@ export class MuteCommand extends Command {
 		const max = ms('180d');
 		if (duration > max) {
 			await interaction.reply({
-				embeds: [errorEmbed(`Mute duration cannot exceed 180 days.`)],
+				embeds: [errorEmbed(t('commands/mute:durationTooLong'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -100,7 +101,7 @@ export class MuteCommand extends Command {
 
 		if (targetMember.id === interaction.user.id) {
 			await interaction.reply({
-				embeds: [errorEmbed(`You cannot mute yourself.`)],
+				embeds: [errorEmbed(t('commands/mute:self'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -108,7 +109,7 @@ export class MuteCommand extends Command {
 
 		if (targetMember.id === interaction.guild.ownerId) {
 			await interaction.reply({
-				embeds: [errorEmbed(`You cannot mute the server owner.`)],
+				embeds: [errorEmbed(t('commands/mute:owner'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -116,7 +117,7 @@ export class MuteCommand extends Command {
 
 		if (member.roles.highest.position <= targetMember.roles.highest.position) {
 			await interaction.reply({
-				embeds: [errorEmbed(`You cannot moderate someone with a higher or equal role.`)],
+				embeds: [errorEmbed(t('common:higherRole'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -124,18 +125,24 @@ export class MuteCommand extends Command {
 
 		if (!targetMember.moderatable) {
 			await interaction.reply({
-				embeds: [errorEmbed(`I cannot mute this user.`)],
+				embeds: [errorEmbed(t('commands/mute:notMutable'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
 		}
 
-		const confirm = new ButtonBuilder().setCustomId('confirm').setLabel('Confirm Mute').setStyle(ButtonStyle.Danger);
-		const cancel = new ButtonBuilder().setCustomId('cancel').setLabel('Cancel').setStyle(ButtonStyle.Secondary);
+		const confirm = new ButtonBuilder()
+			.setCustomId('confirm')
+			.setLabel(t('commands/mute:confirmButton'))
+			.setStyle(ButtonStyle.Danger);
+		const cancel = new ButtonBuilder()
+			.setCustomId('cancel')
+			.setLabel(t('common:buttons.cancel'))
+			.setStyle(ButtonStyle.Secondary);
 		const row = new ActionRowBuilder<ButtonBuilder>().addComponents(cancel, confirm);
 
 		const response = await interaction.reply({
-			embeds: [infoEmbed(`Are you sure you want to mute <@${targetMember.user.id}> with reason: ${reason}?`)],
+			embeds: [infoEmbed(t('commands/mute:confirm', { userId: targetMember.user.id, reason }))],
 			allowedMentions: { parse: [], users: [targetMember.user.id] },
 			components: [row],
 			withResponse: true,
@@ -150,7 +157,7 @@ export class MuteCommand extends Command {
 
 			if (!confirmation) {
 				await interaction.editReply({
-					embeds: [errorEmbed(`No response within a minute or errored.`)],
+					embeds: [errorEmbed(t('common:noResponse'))],
 					components: [],
 				});
 				return;
@@ -165,9 +172,13 @@ export class MuteCommand extends Command {
 
 						await targetMember
 							.send(
-								`You have been muted in **${interaction.guild.name}**.\nReason: ${reason}${
-									expiresAt ? `\nExpires: <t:${Math.floor(expiresAt.getTime() / 1000)}:R>` : ''
-								}`,
+								expiresAt
+									? t('commands/mute:dmExpires', {
+											guild: interaction.guild.name,
+											reason,
+											unix: Math.floor(expiresAt.getTime() / 1000),
+										})
+									: t('commands/mute:dm', { guild: interaction.guild.name, reason }),
 							)
 							.catch(() => {});
 
@@ -175,24 +186,28 @@ export class MuteCommand extends Command {
 					},
 					{
 						success: successEmbed(
-							`<@${targetMember.user.id}> has been muted with reason: ${reason}${
-								expiresAt ? `\nExpires: <t:${Math.floor(expiresAt.getTime() / 1000)}:R>` : ''
-							}`,
+							expiresAt
+								? t('commands/mute:successExpires', {
+										userId: targetMember.user.id,
+										reason,
+										unix: Math.floor(expiresAt.getTime() / 1000),
+									})
+								: t('commands/mute:success', { userId: targetMember.user.id, reason }),
 						),
-						error: errorEmbed(`Failed to mute <@${targetMember.user.id}> with reason: ${reason}`),
+						error: errorEmbed(t('commands/mute:failed', { userId: targetMember.user.id, reason })),
 						allowedMentions: { parse: [], users: [targetMember.user.id] },
 					},
 				);
 			} else if (confirmation.customId === 'cancel') {
 				await confirmation.update({
-					embeds: [infoEmbed(`Cancelled.`)],
+					embeds: [infoEmbed(t('common:cancelled'))],
 					components: [],
 				});
 			}
 		} catch (err) {
 			logger.error(err);
 			await interaction.editReply({
-				embeds: [errorEmbed(`No response within a minute or errored.`)],
+				embeds: [errorEmbed(t('common:noResponse'))],
 				components: [],
 			});
 		}

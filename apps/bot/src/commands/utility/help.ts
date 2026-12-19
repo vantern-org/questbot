@@ -11,6 +11,7 @@ import {
 	type MessageComponentInteraction,
 	MessageFlags,
 } from 'discord.js';
+import { t } from '#lib/i18n.js';
 import { logger } from '#lib/logger.js';
 import { createSessionCollector } from '#utils/collectors.js';
 
@@ -21,16 +22,15 @@ function buildHelpPage(lines: string[], page: number) {
 	const start = page * CMDS_PAGE;
 
 	const embed = new EmbedBuilder()
-		.setTitle('Commands')
+		.setTitle(t('commands/help:title'))
 		.setDescription(lines.slice(start, start + CMDS_PAGE).join('\n'))
 		// links will always be below each page, they also don't change
 		.addFields({
-			name: 'Links',
-			value:
-				'Status: https://status.vantern.org/\nOfficial Discord Server: https://discord.gg/F4HYE8frK2\nDocumentation: https://docs.vantern.org/',
+			name: t('commands/help:links'),
+			value: t('commands/help:linksValue'),
 		});
 
-	if (pageCount > 1) embed.setFooter({ text: `Page ${page + 1} of ${pageCount}` });
+	if (pageCount > 1) embed.setFooter({ text: t('common:page', { page: page + 1, total: pageCount }) });
 
 	const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
 		new ButtonBuilder()
@@ -70,7 +70,7 @@ export class HelpCommand extends Command {
 				// biome-ignore lint/complexity/useLiteralKeys: x
 				const commandName = cmd.applicationCommandRegistry['apiCalls'][0]?.builtData.name ?? cmd.name;
 
-				return `\`/${commandName}\` - ${description}`;
+				return t('commands/help:line', { name: commandName, description });
 			});
 
 		const response = await interaction.reply({

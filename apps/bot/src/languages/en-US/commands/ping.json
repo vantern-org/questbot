@@ -1,0 +1,4 @@
+{
+	"stats": "{{serverEmoji}} Client: {{ping}}ms\n{{wsEmoji}} Websocket: {{wsPing}}ms\n{{shardEmoji}} Shard: #{{shard}}",
+	"notAvailable": "N/A"
+}

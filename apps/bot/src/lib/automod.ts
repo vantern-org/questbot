@@ -4,6 +4,7 @@
 
 import { type AutoModRuleType, Prisma, prisma } from '@questbot/database';
 import { EmbedBuilder, type Message, PermissionFlagsBits } from 'discord.js';
+import { t } from '#lib/i18n.js';
 import { applyBan } from './bans.js';
 import { BurstTracker, type TrackedMessage } from './burstTracker.js';
 import { LIMITS_ENABLED, LimitError } from './limits.js';
@@ -13,13 +14,13 @@ import type { ServerSettings } from './settings.js';
 
 const MAX_RULES = 20;
 
-export const AUTOMOD_ACTIONS = {
-	delete: 'Delete messages',
-	kickDelete: 'Kick + delete messages',
-	banDelete: 'Ban + delete messages',
-} as const;
+export const AUTOMOD_ACTIONS = ['delete', 'kickDelete', 'banDelete'] as const;
 
-export type AutoModAction = keyof typeof AUTOMOD_ACTIONS;
+export type AutoModAction = (typeof AUTOMOD_ACTIONS)[number];
+
+export function autoModActionLabel(action: AutoModAction): string {
+	return t(`lib/automod:actions.${action}`);
+}
 
 export class DuplicateAutoModRuleError extends Error {
 	public constructor(message: string) {
@@ -45,22 +46,22 @@ const UNBOUNDED_REGEX = /\([^()]*[+*][^()]*\)/g;
 
 export function checkRegex(pattern: string): void {
 	if (pattern.length > 100) {
-		throw new InvalidRegexError(`Regex patterns cannot be longer than 100 characters.`);
+		throw new InvalidRegexError(t('lib/automod:errors.regexTooLong'));
 	}
 
 	if (DOS_REGEX.test(pattern)) {
-		throw new InvalidRegexError('That pattern could cause performance issues and is not allowed.');
+		throw new InvalidRegexError(t('lib/automod:errors.regexUnsafe'));
 	}
 
 	const quantifiedGroupCount = pattern.match(UNBOUNDED_REGEX)?.length ?? 0;
 	if (quantifiedGroupCount > 1) {
-		throw new InvalidRegexError('That pattern could cause performance issues and is not allowed.');
+		throw new InvalidRegexError(t('lib/automod:errors.regexUnsafe'));
 	}
 
 	try {
 		new RegExp(pattern, 'i');
 	} catch {
-		throw new InvalidRegexError('That is not a valid regex pattern.');
+		throw new InvalidRegexError(t('lib/automod:errors.regexInvalid'));
 	}
 }
 
@@ -158,7 +159,7 @@ async function createRule<Config extends Prisma.InputJsonValue>(
 					if (LIMITS_ENABLED) {
 						const count = await tx.autoModRule.count({ where: { guildId } });
 						if (count >= MAX_RULES) {
-							throw new LimitError(`A guild can only have up to ${MAX_RULES} automod rules.`);
+							throw new LimitError(t('lib/automod:errors.ruleLimit', { max: MAX_RULES }));
 						}
 					}
 
@@ -192,7 +193,7 @@ export async function createWordRule(
 	action: AutoModAction,
 ) {
 	if (!pattern?.trim()) {
-		throw new Error('The word or pattern cannot be empty.');
+		throw new Error(t('lib/automod:errors.emptyPattern'));
 	}
 
 	if (method === 'REGEX') checkRegex(pattern);
@@ -209,7 +210,7 @@ export async function createWordRule(
 				const existingConfig = row.config as WordRuleConfig;
 				return existingConfig.method === method && existingConfig.pattern === pattern;
 			}),
-		'That word or pattern is already blocked in this server.',
+		t('lib/automod:errors.duplicateWord'),
 	);
 }
 
@@ -228,7 +229,7 @@ export async function createSpamRule(
 		'SPAM',
 		config,
 		(existing) => existing.length > 1,
-		'2 spam rules already exists in this server. Remove one before adding another.',
+		t('lib/automod:errors.duplicateSpam'),
 	);
 }
 
@@ -241,7 +242,7 @@ export async function createLinksRule(guildId: string, guildName: string, action
 		'LINKS',
 		config,
 		(existing) => existing.length > 0,
-		'A links rule already exists in this server. Remove it before adding another.',
+		t('lib/automod:errors.duplicateLinks'),
 	);
 }
 
@@ -262,17 +263,21 @@ export async function removeAutoModRule(ruleId: string) {
 }
 
 export function autoModDescription(rule: AutoModRuleRow): string {
-	const action = AUTOMOD_ACTIONS[rule.config.action];
+	const action = autoModActionLabel(rule.config.action);
 
 	if (rule.type === 'WORD') {
-		return `Block messages containing ${rule.config.method === 'REGEX' ? 'regex: ' : 'the word: '} ${rule.config.pattern} (${action})`;
+		return rule.config.method === 'REGEX'
+			? t('lib/automod:describe.regex', { pattern: rule.config.pattern, action })
+			: t('lib/automod:describe.word', { pattern: rule.config.pattern, action });
 	}
 
 	if (rule.type === 'SPAM') {
-		return `Prevent spam ${rule.config.range === 'PER_CHANNEL' ? 'per channel' : 'across all channels'}, message threshold ${rule.config.threshold} per 5s (${action})`;
+		return rule.config.range === 'PER_CHANNEL'
+			? t('lib/automod:describe.spamPerChannel', { threshold: rule.config.threshold, action })
+			: t('lib/automod:describe.spamAllChannels', { threshold: rule.config.threshold, action });
 	}
 
-	return `Block messages containing links (${action})`;
+	return t('lib/automod:describe.links', { action });
 }
 
 function checkWordRule(rule: Extract<AutoModRuleRow, { type: 'WORD' }>, text: string, lowerText: string): boolean {
@@ -295,7 +300,9 @@ async function blockMessage(message: Message, reason: string): Promise<void> {
 	await Promise.all([
 		message.delete().catch((err) => logger.error(err)),
 		channel.isTextBased() && channel.isSendable()
-			? channel.send(`<@${message.author.id}>, ${reason}`).catch((err) => logger.error(err))
+			? channel
+					.send(t('lib/automod:notices.blocked', { userId: message.author.id, reason }))
+					.catch((err) => logger.error(err))
 			: undefined,
 	]);
 }
@@ -315,12 +322,12 @@ async function logAutoMod(message: Message, rule: AutoModRuleRow, title: string)
 
 	// log rule triggers (added v1.3.1)
 	const embed = new EmbedBuilder()
-		.setTitle(`Automod: ${title}`)
+		.setTitle(t('logs:titles.automod', { title }))
 		.setColor(0xff6962)
 		.addFields(
-			{ name: 'Member', value: `${message.author.tag} (${message.author.id})`, inline: false },
-			{ name: 'Channel', value: `<#${message.channelId}>`, inline: true },
-			{ name: 'Rule', value: autoModDescription(rule), inline: false },
+			{ name: t('logs:fields.member'), value: `${message.author.tag} (${message.author.id})`, inline: false },
+			{ name: t('logs:fields.channel'), value: `<#${message.channelId}>`, inline: true },
+			{ name: t('logs:fields.rule'), value: autoModDescription(rule), inline: false },
 		)
 		.setTimestamp();
 
@@ -370,12 +377,10 @@ async function checkSpamRules(message: Message, rules: SpamRule[]): Promise<bool
 
 	await Promise.all([
 		channel.isTextBased() && channel.isSendable()
-			? channel
-					.send(`<@${message.author.id}>, slow down! Your recent messages have been deleted for spamming.`)
-					.catch(() => {})
+			? channel.send(t('lib/automod:notices.spam', { userId: message.author.id })).catch(() => {})
 			: undefined,
-		logAutoMod(message, triggered.rule, 'Spam'),
-		applyAutoModAction(message, triggered.rule.config.action, 'Automod: spam rule triggered.'),
+		logAutoMod(message, triggered.rule, t('lib/automod:logTitles.spam')),
+		applyAutoModAction(message, triggered.rule.config.action, t('lib/automod:auditReasons.spam')),
 	]);
 
 	return true;
@@ -401,18 +406,18 @@ export async function enforceAutoMod(message: Message, settings: ServerSettings)
 	for (const rule of rules) {
 		if (rule.type === 'WORD' && checkWordRule(rule, message.content, lowerContent)) {
 			await Promise.all([
-				blockMessage(message, 'that word or phrase is not allowed here!'),
-				logAutoMod(message, rule, 'Blocked Word'),
-				applyAutoModAction(message, rule.config.action, 'Automod: blocked word rule triggered.'),
+				blockMessage(message, t('lib/automod:notices.blockedWord')),
+				logAutoMod(message, rule, t('lib/automod:logTitles.blockedWord')),
+				applyAutoModAction(message, rule.config.action, t('lib/automod:auditReasons.blockedWord')),
 			]);
 			return true;
 		}
 
 		if (rule.type === 'LINKS' && LINK_REGEX.test(message.content)) {
 			await Promise.all([
-				blockMessage(message, 'links are not allowed here!'),
-				logAutoMod(message, rule, 'Blocked Link'),
-				applyAutoModAction(message, rule.config.action, 'Automod: blocked link rule triggered.'),
+				blockMessage(message, t('lib/automod:notices.blockedLink')),
+				logAutoMod(message, rule, t('lib/automod:logTitles.blockedLink')),
+				applyAutoModAction(message, rule.config.action, t('lib/automod:auditReasons.blockedLink')),
 			]);
 			return true;
 		}

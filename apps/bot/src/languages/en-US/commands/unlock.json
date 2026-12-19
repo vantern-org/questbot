@@ -1,0 +1,9 @@
+{
+	"cannotUnlock": "This channel cannot be unlocked.",
+	"noPermission": "You do not have permission to unlock this channel.",
+	"lockedByLockdown": "This channel is locked by the server wide lockdown. Use `/unlockdown` instead.",
+	"notLocked": "This channel is not locked.",
+	"auditReason": "Unlocked by {{tag}}",
+	"failed": "Failed to unlock this channel.",
+	"success": "Channel unlocked."
+}

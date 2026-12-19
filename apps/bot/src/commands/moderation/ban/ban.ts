@@ -17,6 +17,7 @@ import {
 import ms, { type StringValue } from 'ms';
 import { scheduleUnban } from '#lib/banScheduler.js';
 import { applyBan, createBan, markBotBan } from '#lib/bans.js';
+import { t } from '#lib/i18n.js';
 import { logger } from '#lib/logger.js';
 import { runConfirmedAction } from '#utils/collectors.js';
 import { errorEmbed, infoEmbed, successEmbed } from '#utils/embeds.js';
@@ -47,7 +48,7 @@ export class BanCommand extends Command {
 	public override async chatInputRun(interaction: Command.ChatInputCommandInteraction) {
 		if (!interaction.inCachedGuild()) {
 			await interaction.reply({
-				embeds: [errorEmbed(`This command can only be used in a server.`)],
+				embeds: [errorEmbed(t('common:serverOnly'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -57,14 +58,14 @@ export class BanCommand extends Command {
 
 		if (!member.permissions.has(PermissionsBitField.Flags.BanMembers)) {
 			await interaction.reply({
-				embeds: [errorEmbed(`You do not have permission to ban members.`)],
+				embeds: [errorEmbed(t('commands/ban:noPermission'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
 		}
 
 		const targetMember = interaction.options.getMember('member') as GuildMember;
-		const reason = interaction.options.getString('reason') ?? 'No reason provided';
+		const reason = interaction.options.getString('reason') ?? t('common:noReason');
 
 		const durationStr = interaction.options.getString('duration') as StringValue;
 		const duration = durationStr ? ms(durationStr) : null;
@@ -72,7 +73,7 @@ export class BanCommand extends Command {
 
 		if (!targetMember) {
 			await interaction.reply({
-				embeds: [errorEmbed(`That user is not in this server.`)],
+				embeds: [errorEmbed(t('common:notInServer'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -80,7 +81,7 @@ export class BanCommand extends Command {
 
 		if (targetMember.id === interaction.user.id) {
 			await interaction.reply({
-				embeds: [errorEmbed(`You cannot ban yourself.`)],
+				embeds: [errorEmbed(t('commands/ban:self'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -88,7 +89,7 @@ export class BanCommand extends Command {
 
 		if (targetMember.id === interaction.guild.ownerId) {
 			await interaction.reply({
-				embeds: [errorEmbed(`You cannot ban the server owner.`)],
+				embeds: [errorEmbed(t('commands/ban:owner'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -96,7 +97,7 @@ export class BanCommand extends Command {
 
 		if (member.roles.highest.position <= targetMember.roles.highest.position) {
 			await interaction.reply({
-				embeds: [errorEmbed(`You cannot moderate someone with a higher or equal role.`)],
+				embeds: [errorEmbed(t('common:higherRole'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -104,18 +105,24 @@ export class BanCommand extends Command {
 
 		if (!targetMember.bannable) {
 			await interaction.reply({
-				embeds: [errorEmbed(`I cannot ban this user.`)],
+				embeds: [errorEmbed(t('commands/ban:notBannable'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
 		}
 
-		const confirm = new ButtonBuilder().setCustomId('confirm').setLabel('Confirm Ban').setStyle(ButtonStyle.Danger);
-		const cancel = new ButtonBuilder().setCustomId('cancel').setLabel('Cancel').setStyle(ButtonStyle.Secondary);
+		const confirm = new ButtonBuilder()
+			.setCustomId('confirm')
+			.setLabel(t('commands/ban:confirmButton'))
+			.setStyle(ButtonStyle.Danger);
+		const cancel = new ButtonBuilder()
+			.setCustomId('cancel')
+			.setLabel(t('common:buttons.cancel'))
+			.setStyle(ButtonStyle.Secondary);
 		const row = new ActionRowBuilder<ButtonBuilder>().addComponents(cancel, confirm);
 
 		const response = await interaction.reply({
-			embeds: [infoEmbed(`Are you sure you want to ban <@${targetMember.id}> for reason: ${reason}?`)],
+			embeds: [infoEmbed(t('commands/ban:confirm', { userId: targetMember.id, reason }))],
 			allowedMentions: { parse: [], users: [targetMember.user.id] },
 			components: [row],
 			withResponse: true,
@@ -130,7 +137,7 @@ export class BanCommand extends Command {
 
 			if (!confirmation) {
 				await interaction.editReply({
-					embeds: [errorEmbed(`No response within a minute or errored.`)],
+					embeds: [errorEmbed(t('common:noResponse'))],
 					components: [],
 				});
 				return;
@@ -153,28 +160,32 @@ export class BanCommand extends Command {
 						await applyBan(interaction.guild, targetMember.id, reason);
 						await targetMember
 							.send(
-								`You have been banned from **${interaction.guild.name}**.\nReason: ${reason}${
-									expiresAt ? `\nExpires: <t:${Math.floor(expiresAt.getTime() / 1000)}:R>` : ''
-								}`,
+								expiresAt
+									? t('commands/ban:dmExpires', {
+											guild: interaction.guild.name,
+											reason,
+											unix: Math.floor(expiresAt.getTime() / 1000),
+										})
+									: t('commands/ban:dm', { guild: interaction.guild.name, reason }),
 							)
 							.catch(() => {});
 					},
 					{
-						success: successEmbed(`<@${targetMember.user.id}> has been banned with reason: ${reason}`),
-						error: errorEmbed(`Failed to ban <@${targetMember.user.id}> with reason: ${reason}`),
+						success: successEmbed(t('commands/ban:success', { userId: targetMember.user.id, reason })),
+						error: errorEmbed(t('commands/ban:failed', { userId: targetMember.user.id, reason })),
 						allowedMentions: { parse: [], users: [targetMember.user.id] },
 					},
 				);
 			} else if (confirmation.customId === 'cancel') {
 				await confirmation.update({
-					embeds: [infoEmbed(`Cancelled.`)],
+					embeds: [infoEmbed(t('common:cancelled'))],
 					components: [],
 				});
 			}
 		} catch (err) {
 			logger.error(err);
 			await interaction.editReply({
-				embeds: [errorEmbed(`No response within a minute or errored.`)],
+				embeds: [errorEmbed(t('common:noResponse'))],
 				components: [],
 			});
 		}

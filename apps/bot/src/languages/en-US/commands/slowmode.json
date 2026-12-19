@@ -1,0 +1,9 @@
+{
+	"unsupported": "This channel does not support slowmode.",
+	"noPermission": "You do not have permission to manage channels.",
+	"range": "Slowmode must be between 0 seconds and 6 hours.",
+	"cleared": "Slowmode cleared in <#{{channelId}}>.",
+	"set_one": "Slowmode set to {{count}} second in <#{{channelId}}>.",
+	"set_other": "Slowmode set to {{count}} seconds in <#{{channelId}}>.",
+	"failed": "Failed to update the slowmode for this channel."
+}

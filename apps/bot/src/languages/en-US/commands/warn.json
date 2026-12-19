@@ -1,0 +1,12 @@
+{
+	"noPermission": "You do not have permission to warn members.",
+	"self": "You cannot warn yourself.",
+	"owner": "You cannot warn the server owner.",
+	"notWarnable": "I cannot warn this user.",
+	"confirmButton": "Confirm Warn",
+	"confirm": "Are you sure you want to warn <@{{userId}}> with reason: {{reason}}?",
+	"dm": "You have been warned in **{{guild}}**.\nReason: {{reason}}",
+	"dmExpires": "You have been warned in **{{guild}}**.\nReason: {{reason}}\nExpires: <t:{{unix}}:R>",
+	"success": "<@{{userId}}> has been warned with reason: {{reason}}",
+	"failed": "Failed to warn <@{{userId}}>"
+}

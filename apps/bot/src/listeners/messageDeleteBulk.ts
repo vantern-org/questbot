@@ -6,6 +6,7 @@ import { Listener } from '@sapphire/framework';
 import { type Collection, EmbedBuilder, Events, type Message, type PartialMessage, type Snowflake } from 'discord.js';
 import { removeConfessions, removePendingConfessions } from '#lib/confessions.js';
 import { deleteGiveawaysByMessageIds } from '#lib/giveaways.js';
+import { t } from '#lib/i18n.js';
 import { isLoggingChannel, logEmbed } from '#lib/logging.js';
 import { removeStarboardPostsByMessages } from '#lib/starboard.js';
 
@@ -20,14 +21,14 @@ export class MessageDeleteBulkListener extends Listener {
 		if (!guild) return;
 		if (await isLoggingChannel(guild, first?.channel?.id)) return;
 
-		const channel = first?.channel?.toString() ?? 'Unknown';
+		const channel = first?.channel?.toString() ?? t('common:unknown');
 
 		const embed = new EmbedBuilder()
-			.setTitle('Bulk Messages Deleted')
+			.setTitle(t('logs:titles.bulkMessagesDeleted'))
 			.setColor(0xff6962)
 			.addFields(
-				{ name: 'Channel', value: channel, inline: true },
-				{ name: 'Count', value: `${messages.size}`, inline: true },
+				{ name: t('logs:fields.channel'), value: channel, inline: true },
+				{ name: t('logs:fields.count'), value: `${messages.size}`, inline: true },
 			)
 			.setTimestamp();
 

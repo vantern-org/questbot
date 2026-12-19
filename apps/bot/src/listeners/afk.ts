@@ -5,6 +5,7 @@
 import { Listener } from '@sapphire/framework';
 import { Events, type Message } from 'discord.js';
 import { consumeAfk, getAfkForUsers } from '#lib/afk.js';
+import { t } from '#lib/i18n.js';
 import { logger } from '#lib/logger.js';
 
 export class AfkListener extends Listener<typeof Events.MessageCreate> {
@@ -28,7 +29,7 @@ export class AfkListener extends Listener<typeof Events.MessageCreate> {
 
 		await message
 			.reply({
-				content: `Welcome back, <@${message.author.id}>! I've removed your AFK status.`,
+				content: t('listeners/afk:welcomeBack', { userId: message.author.id }),
 				allowedMentions: { parse: [], users: [message.author.id] },
 			})
 			.catch((err) => logger.error(err));
@@ -41,7 +42,11 @@ export class AfkListener extends Listener<typeof Events.MessageCreate> {
 		const afkUsers = await getAfkForUsers(message.guild.id, mentionedUserIds);
 		if (afkUsers.length === 0) return;
 
-		const lines = afkUsers.map((afk) => `<@${afk.userId}> is AFK${afk.message ? `: ${afk.message}` : '.'}`);
+		const lines = afkUsers.map((afk) =>
+			afk.message
+				? t('listeners/afk:isAfkWithMessage', { userId: afk.userId, message: afk.message })
+				: t('listeners/afk:isAfk', { userId: afk.userId }),
+		);
 
 		await message
 			.reply({

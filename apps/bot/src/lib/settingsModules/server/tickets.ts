@@ -13,6 +13,7 @@ import {
 	ModalBuilder,
 	PermissionFlagsBits,
 } from 'discord.js';
+import { t } from '#lib/i18n.js';
 import { Colors, successEmbed } from '#utils/embeds.js';
 import { card, channelPicker, divider, heading, rolePicker, text } from '#utils/panels.js';
 import { actionId, type ModuleContext, type SettingsModule } from '../types.js';
@@ -23,31 +24,40 @@ function configured({ settings }: ModuleContext) {
 
 export const TicketsModule: SettingsModule = {
 	id: 'tickets',
-	label: 'Tickets',
-	description: 'Choose where tickets are created and who handles them.',
+	label: 'settingsModules:tickets.label',
+	description: 'settingsModules:tickets.description',
 
 	active: configured,
 
 	actions: () => [
 		new ButtonBuilder()
 			.setCustomId(actionId('tickets', 'sendPanel'))
-			.setLabel('Send panel')
+			.setLabel(t('settingsModules:tickets.sendPanel'))
 			.setStyle(ButtonStyle.Primary),
 	],
 
 	body: ({ guild, settings }) => [
-		text('**Category**'),
-		channelPicker(actionId('tickets', 'category'), guild, settings.ticketCategoryId, 'Select a category for tickets', [
-			ChannelType.GuildCategory,
-		]),
-		text('**Staff role**'),
-		rolePicker(actionId('tickets', 'staffRole'), guild, settings.staffRole, 'Select a ticket staff role'),
-		text('**Transcript channel**'),
+		text(t('settingsModules:tickets.categoryHeading')),
+		channelPicker(
+			actionId('tickets', 'category'),
+			guild,
+			settings.ticketCategoryId,
+			t('settingsModules:tickets.categoryPlaceholder'),
+			[ChannelType.GuildCategory],
+		),
+		text(t('settingsModules:tickets.staffRoleHeading')),
+		rolePicker(
+			actionId('tickets', 'staffRole'),
+			guild,
+			settings.staffRole,
+			t('settingsModules:tickets.staffRolePlaceholder'),
+		),
+		text(t('settingsModules:tickets.transcriptHeading')),
 		channelPicker(
 			actionId('tickets', 'transcript'),
 			guild,
 			settings.ticketTranscriptChannelId,
-			'Select a channel for ticket transcripts',
+			t('settingsModules:tickets.transcriptPlaceholder'),
 			[ChannelType.GuildText],
 		),
 	],
@@ -68,11 +78,11 @@ export const TicketsModule: SettingsModule = {
 			await i.showModal(
 				new ModalBuilder()
 					.setCustomId(modalId)
-					.setTitle('Send Ticket Panel')
+					.setTitle(t('settingsModules:tickets.panelModal.title'))
 					.addLabelComponents(
 						new LabelBuilder()
-							.setLabel('Channel')
-							.setDescription('Where should the ticket panel be posted?')
+							.setLabel(t('settingsModules:tickets.panelModal.channel'))
+							.setDescription(t('settingsModules:tickets.panelModal.channelDescription'))
 							.setChannelSelectMenuComponent(
 								new ChannelSelectMenuBuilder()
 									.setCustomId('channel')
@@ -101,7 +111,7 @@ export const TicketsModule: SettingsModule = {
 				!me ||
 				!channel.permissionsFor(me).has([PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages])
 			) {
-				return { error: `I can't send messages in that channel.` };
+				return { error: t('settingsModules:tickets.cannotSend') };
 			}
 
 			await channel.send({
@@ -109,15 +119,12 @@ export const TicketsModule: SettingsModule = {
 				components: [
 					card(
 						[
-							heading(
-								'Ticket',
-								'Need help with something? Open a ticket by clicking the button below.',
-							),
+							heading(t('settingsModules:ticketPanel.title'), t('settingsModules:ticketPanel.description')),
 							divider(),
 							new ActionRowBuilder<ButtonBuilder>().addComponents(
 								new ButtonBuilder()
 									.setCustomId('create-ticket')
-									.setLabel('Create Ticket')
+									.setLabel(t('common:buttons.createTicket'))
 									.setStyle(ButtonStyle.Secondary),
 							),
 						],
@@ -127,7 +134,7 @@ export const TicketsModule: SettingsModule = {
 			});
 
 			await submitted.followUp({
-				embeds: [successEmbed(`Ticket panel sent in ${channel}.`)],
+				embeds: [successEmbed(t('settingsModules:tickets.panelSent', { channel: `${channel}` }))],
 				flags: MessageFlags.Ephemeral,
 			});
 

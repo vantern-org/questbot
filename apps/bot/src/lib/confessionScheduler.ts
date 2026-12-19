@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { type Client, Colors, EmbedBuilder } from 'discord.js';
+import { t } from '#lib/i18n.js';
 import { getChannel } from '#utils/getChannel.js';
 import { getShardInfo } from '#utils/sharding.js';
 import { claimPendingConfession, getExpiredPendingConfessions } from './confessions.js';
@@ -30,7 +31,9 @@ async function expirePendingConfessions(client: Client): Promise<void> {
 		const message = await channel.messages.fetch(messageId).catch(() => null);
 		if (!message?.embeds[0]) continue;
 
-		const expiredEmbed = EmbedBuilder.from(message.embeds[0]).setTitle('Confession Expired').setColor(Colors.Grey);
+		const expiredEmbed = EmbedBuilder.from(message.embeds[0])
+			.setTitle(t('lib/confessions:expiredTitle'))
+			.setColor(Colors.Grey);
 
 		await message
 			.edit({ embeds: [expiredEmbed], components: [] })
