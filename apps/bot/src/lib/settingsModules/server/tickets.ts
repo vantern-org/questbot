@@ -15,7 +15,7 @@ import {
 } from 'discord.js';
 import { Colors, successEmbed } from '#utils/embeds.js';
 import { card, channelPicker, divider, heading, rolePicker, text } from '#utils/panels.js';
-import { actionId, type ModuleContext, type SettingsModule } from './types.js';
+import { actionId, type ModuleContext, type SettingsModule } from '../types.js';
 
 function configured({ settings }: ModuleContext) {
 	return Boolean(settings.ticketCategoryId || settings.staffRole || settings.ticketTranscriptChannelId);

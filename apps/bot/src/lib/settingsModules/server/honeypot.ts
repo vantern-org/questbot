@@ -5,8 +5,8 @@
 import { ButtonBuilder, ButtonStyle } from 'discord.js';
 import { createHoneypot, deleteHoneypot } from '#lib/honeypot.js';
 import { logger } from '#lib/logger.js';
-import { channelExists } from './shared.js';
-import { actionId, type SettingsModule } from './types.js';
+import { channelExists } from '../shared.js';
+import { actionId, type SettingsModule } from '../types.js';
 
 export const HoneypotModule: SettingsModule = {
 	id: 'honeypot',

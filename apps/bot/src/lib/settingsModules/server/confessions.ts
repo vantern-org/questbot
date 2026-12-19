@@ -4,8 +4,8 @@
 
 import { ActionRowBuilder, ChannelType, StringSelectMenuBuilder, StringSelectMenuOptionBuilder } from 'discord.js';
 import { channelPicker, text } from '#utils/panels.js';
-import { toggleModule } from './shared.js';
-import { actionId, type SettingsModule } from './types.js';
+import { toggleModule } from '../shared.js';
+import { actionId, type SettingsModule } from '../types.js';
 
 const ConfessionsBase = toggleModule({
 	id: 'confessions',

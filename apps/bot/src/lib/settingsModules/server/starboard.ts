@@ -5,8 +5,8 @@
 import { ButtonBuilder, ButtonStyle, TextInputBuilder, TextInputStyle } from 'discord.js';
 import { promptForModalInput } from '#utils/modals.js';
 import { buttonSection } from '#utils/panels.js';
-import { toggleModule } from './shared.js';
-import { actionId, type SettingsModule } from './types.js';
+import { toggleModule } from '../shared.js';
+import { actionId, type SettingsModule } from '../types.js';
 
 const StarboardBase = toggleModule({
 	id: 'starboard',

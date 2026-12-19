@@ -17,7 +17,7 @@ import {
 import { logger } from '#lib/logger.js';
 import { logSettingsChange } from '#lib/logging.js';
 import { getSettings, updateSettings } from '#lib/settings.js';
-import { getSettingsModule, SettingsModules } from '#lib/settingsModules/index.js';
+import { getSettingsModule, PersonalSettingsModules, ServerSettingsModules } from '#lib/settingsModules/index.js';
 import type { ModuleContext, SettingsModule } from '#lib/settingsModules/types.js';
 import { createSessionCollector } from '#utils/collectors.js';
 import { Colors, errorEmbed } from '#utils/embeds.js';
@@ -36,11 +36,23 @@ function isStaleInteractionError(error: unknown): error is { code: number } {
 }
 
 function renderHome() {
-	const picker = new StringSelectMenuBuilder()
-		.setCustomId('settings:home')
+	const serverPicker = new StringSelectMenuBuilder()
+		.setCustomId('settings:home:server')
 		.setPlaceholder('Choose a module to configure')
 		.addOptions(
-			SettingsModules.map((module) =>
+			ServerSettingsModules.map((module) =>
+				new StringSelectMenuOptionBuilder()
+					.setLabel(module.label)
+					.setDescription(module.description)
+					.setValue(module.id),
+			),
+		);
+
+	const personalPicker = new StringSelectMenuBuilder()
+		.setCustomId('settings:home:personal')
+		.setPlaceholder('Choose a setting to configure')
+		.addOptions(
+			PersonalSettingsModules.map((module) =>
 				new StringSelectMenuOptionBuilder()
 					.setLabel(module.label)
 					.setDescription(module.description)
@@ -51,9 +63,11 @@ function renderHome() {
 	return {
 		components: [
 			card([
-				heading('Server settings', 'Choose a module to view or change.'),
+				heading('Server settings', 'Configure a module for this server.'),
+				new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(serverPicker),
 				divider(),
-				new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(picker),
+				heading('Personal settings', 'Choose a setting to view or change for yourself.'),
+				new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(personalPicker),
 			]),
 		],
 	};
@@ -98,7 +112,7 @@ export class SettingsCommand extends Command {
 		registry.registerChatInputCommand((builder) =>
 			builder
 				.setName('settings')
-				.setDescription("Configure the bot's settings for this server.")
+				.setDescription("Configure the bot's settings.")
 				.setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
 				.setContexts(InteractionContextType.Guild),
 		);
@@ -153,7 +167,7 @@ export class SettingsCommand extends Command {
 				return;
 			}
 
-			if (i.customId === 'settings:home' && i.isStringSelectMenu()) {
+			if (i.customId.startsWith('settings:home:') && i.isStringSelectMenu()) {
 				current = getSettingsModule(i.values[0]) ?? null;
 				const ctx = await context();
 				await i.update(current ? renderModule(current, ctx) : renderHome());
