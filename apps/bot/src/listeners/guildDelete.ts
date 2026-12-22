@@ -17,7 +17,7 @@ export class GuildDeleteListener extends Listener<typeof Events.GuildDelete> {
 
 	public async run(guild: Guild) {
 		await softDeleteServer(guild.id);
-		forgetSettings(guild.id);
+		await forgetSettings(guild.id);
 		forgetAutoModRules(guild.id);
 		forgetStickies(guild.id);
 

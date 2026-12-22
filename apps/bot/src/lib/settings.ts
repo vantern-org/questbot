@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { type Prisma, prisma } from '@questbot/database';
+import { dropCached, getCached, setCached } from './cache.js';
 
 export type ServerSettings = {
 	welcomePeople: boolean;
@@ -97,8 +98,7 @@ export const SETTING_LABELS: Record<keyof ServerSettings, { category: string; na
 	birthdayChannelId: { category: 'lib/settings:categories.birthdays', name: 'lib/settings:names.channel' },
 };
 
-// caching rather than ending up fetching the settings basically each message
-const settingsCache = new Map<string, { settings: ServerSettings; expiresAt: number }>();
+const cacheKey = (guildId: string) => `settings:server:${guildId}`;
 
 async function readSettings(guildId: string): Promise<ServerSettings> {
 	const row = await prisma.server.findUnique({
@@ -110,13 +110,11 @@ async function readSettings(guildId: string): Promise<ServerSettings> {
 }
 
 export async function getSettings(guildId: string): Promise<ServerSettings> {
-	const cached = settingsCache.get(guildId);
-	if (cached && cached.expiresAt > Date.now()) return cached.settings;
+	// cache settings
+	const settings = await getCached(cacheKey(guildId), () => readSettings(guildId));
 
-	const settings = await readSettings(guildId);
-	settingsCache.set(guildId, { settings, expiresAt: Date.now() + 5 * 60 * 1000 }); // 5 min ttl
-
-	return settings;
+	// fill in newly added settings with their defaults as they could be missing
+	return { ...DefaultSettings, ...settings };
 }
 
 export async function updateSettings(
@@ -133,11 +131,11 @@ export async function updateSettings(
 		update: { name: guildName, settings: next as Prisma.InputJsonValue },
 	});
 
-	settingsCache.set(guildId, { settings: next, expiresAt: Date.now() + 5 * 60 * 1000 }); // 5 min ttl
+	await setCached(cacheKey(guildId), next);
 
 	return next;
 }
 
-export function forgetSettings(guildId: string): void {
-	settingsCache.delete(guildId);
+export async function forgetSettings(guildId: string): Promise<void> {
+	await dropCached(cacheKey(guildId));
 }
