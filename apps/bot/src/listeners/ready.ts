@@ -49,6 +49,8 @@ export class ReadyListener extends Listener<typeof Events.ClientReady> {
 			setInterval(() => applyStatus(currentStatus()), 5 * 1000); // checks the minute every 5s
 		}
 
+		client.application.emojis.fetch().catch((err) => logger.error(err)); // to know what emojis the bot has
+
 		heartbeat(client);
 		startScheduler(client, [reminderJob, giveawayJob, unbanJob, birthdayJob, confessionExpiryJob, purgeJob]).catch(
 			(err) => logger.error(err),

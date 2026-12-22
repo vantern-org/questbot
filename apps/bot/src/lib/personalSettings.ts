@@ -40,7 +40,7 @@ export async function updatePersonalSettings(
 	const next = { ...current, ...patch };
 
 	await prisma.userSettings.upsert({
-		where: { id:  userId },
+		where: { id: userId },
 		create: { id: userId, settings: next as Prisma.InputJsonValue },
 		update: { settings: next as Prisma.InputJsonValue },
 	});

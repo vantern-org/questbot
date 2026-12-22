@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { container } from '@sapphire/framework';
+import { emojis } from '#utils/emojis.js';
 import { logger } from './logger.js';
 import { getPersonalSettings } from './personalSettings.js';
 
@@ -10,8 +11,8 @@ export const DEFAULT_LOCALE = 'en-US';
 
 // names are shown in their own langauge so they can easily find their own
 export const LANGUAGES = {
-	'en-US': 'English',
-	'nl-NL': 'Nederlands',
+	'en-US': { name: 'English', flag: emojis.gb },
+	'nl-NL': { name: 'Nederlands', flag: emojis.nl },
 } as const;
 
 export type Language = keyof typeof LANGUAGES;

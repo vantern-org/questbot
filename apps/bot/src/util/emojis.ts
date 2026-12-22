@@ -2,6 +2,8 @@
 // Copyright(C) 2026 Vantern
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import { container } from '@sapphire/framework';
+
 export const emojis = {
 	// /ping emojis
 	server: '<:Server:1581439391547527339>',
@@ -59,3 +61,8 @@ export const emojis = {
 	ua: '<:ua:1584941255018946711>',
 	vn: '<:vn:1584941256767705169>',
 };
+
+export function availableEmoji(emoji: string) {
+	const id = emoji.match(/:(\d+)>$/)?.[1];
+	return id && container.client.application?.emojis.cache.has(id) ? emoji : null;
+}

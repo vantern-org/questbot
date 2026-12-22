@@ -5,6 +5,7 @@
 import { ActionRowBuilder, StringSelectMenuBuilder, StringSelectMenuOptionBuilder } from 'discord.js';
 import { isLanguage, LANGUAGES } from '#lib/i18n.js';
 import type { PersonalSettings } from '#lib/personalSettings.js';
+import { availableEmoji } from '#utils/emojis.js';
 import { actionId, type SettingsModule } from '../types.js';
 
 export const PersonalLanguageModule: SettingsModule<PersonalSettings> = {
@@ -22,12 +23,15 @@ export const PersonalLanguageModule: SettingsModule<PersonalSettings> = {
 					.setDescription(t('settingsModules:personalLanguage.automatic.description'))
 					.setValue('automatic')
 					.setDefault(settings.language === null),
-				...Object.entries(LANGUAGES).map(([language, name]) =>
-					new StringSelectMenuOptionBuilder()
+				...Object.entries(LANGUAGES).map(([language, { name, flag }]) => {
+					const option = new StringSelectMenuOptionBuilder()
 						.setLabel(name)
 						.setValue(language)
-						.setDefault(settings.language === language),
-				),
+						.setDefault(settings.language === language);
+
+					const emoji = availableEmoji(flag);
+					return emoji ? option.setEmoji(emoji) : option;
+				}),
 			),
 		),
 	],
