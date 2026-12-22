@@ -7,7 +7,6 @@
 		"search_one": "**Search:** `{{query}}` ({{count}} match)",
 		"search_other": "**Search:** `{{query}}` ({{count}} matches)",
 		"members": "**Members**",
-		"entry": "{{position}}\\. <@{{userId}}> `{{userId}}`",
 		"noMatches": "No entries match that search.",
 		"noEntries": "No entries yet.",
 		"title": "Giveaway Details"

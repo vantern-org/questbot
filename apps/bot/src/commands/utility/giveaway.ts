@@ -110,9 +110,7 @@ function buildViewEmbed(
 
 	const slice = shown.slice(page * 20, (page + 1) * 20);
 	const list = slice.length
-		? slice
-				.map((entry) => t('commands/giveaway:view.entry', { position: entry.position, userId: entry.userId }))
-				.join('\n')
+		? slice.map((entry) => `${entry.position}\\. <@${entry.userId}> \`${entry.userId}\``).join('\n')
 		: query
 			? t('commands/giveaway:view.noMatches')
 			: t('commands/giveaway:view.noEntries');

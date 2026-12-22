@@ -2,7 +2,7 @@
 	"errors": {
 		"alreadyEntered": "You have already entered this giveaway.",
 		"notEntered": "You haven't entered this giveaway.",
-		"full": "This giveaway is full, it has reached it's maximum number of entries."
+		"full": "This giveaway is full, it has reached its maximum number of entries."
 	},
 	"noValidEntries": "No valid entries.",
 	"embed": {

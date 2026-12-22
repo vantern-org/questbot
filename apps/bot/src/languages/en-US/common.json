@@ -33,7 +33,7 @@
 	"notInServer": "That user is not in this server.",
 	"higherRole": "You cannot moderate someone with a higher or equal role.",
 	"invalidDuration": "Invalid duration format.",
-	"timedOut": "Timed out waiting for a response.\n-#Run the command again.",
+	"timedOut": "Timed out waiting for a response.\n-# Run the command again.",
 	"emptyInput": "That can't be empty, try again.",
 	"page": "Page {{page}} of {{total}}",
 	"genericError": "Something went wrong. Please try again.",

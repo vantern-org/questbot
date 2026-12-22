@@ -104,7 +104,7 @@ function buildStarboardMessage(message: Message<true>, emoji: string, count: num
 	if (imageUrl) embed.setImage(imageUrl);
 
 	return {
-		content: t('lib/starboard:header', { emoji, reactions: count }),
+		content: `${emoji} | **${count}**`,
 		embeds: [embed],
 		allowedMentions: { parse: [] },
 	};

@@ -19,7 +19,7 @@
 		"prompt": "Would you like to send a welcome message when someone joins?",
 		"select": "Select the channel for welcome messages.",
 		"set": "Welcome channel set to <#{{channelId}}>. Click **Next** to continue.",
-		"enabled": "**Welcome Messages** enabled in <#{{channelId}}>",
+		"enabled": "**Welcome Messages** enabled, channel: <#{{channelId}}>",
 		"skipped": "**Welcome Messages** skipped"
 	},
 	"tickets": {
@@ -57,7 +57,7 @@
 		"prompt": "Would you like to enable confessions?",
 		"select": "Select the channel where anonymous confessions will be posted.",
 		"set": "Confession channel set to <#{{channelId}}>. Click **Next** to continue.",
-		"enabled": "**Confessions** enabled in <#{{channelId}}>",
+		"enabled": "**Confessions** enabled, channel: <#{{channelId}}>",
 		"skipped": "**Confessions** skipped"
 	},
 	"summary": {
