@@ -1,0 +1,5 @@
+{
+	"welcomeBack": "Welkom terug, <@{{userId}}>! Ik heb je AFK status verwijderd.",
+	"isAfk": "<@{{userId}}> is AFK.",
+	"isAfkWithMessage": "<@{{userId}}> is AFK: {{message}}"
+}

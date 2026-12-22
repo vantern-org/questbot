@@ -1,0 +1,14 @@
+{
+	"missingPermission": "Je hebt de **Berichten beheren** permissie nodig om confessies te beoordelen.",
+	"alreadyReviewed": "Deze confessie is al beoordeeld of is niet meer geldig.",
+	"approvedTitle": "Confessie geaccepteerd",
+	"deniedTitle": "Confessie geweigerd",
+	"reviewedBy": "Beoordeeld door",
+	"approved": "Confessie geaccepteerd.",
+	"denied": "Confessie geweigerd.",
+	"errors": {
+		"disabled": "Confessies staan uit of er is geen kanaal ingesteld in deze server.",
+		"authorMissing": "De auteur van deze confessie kon niet worden gevonden.",
+		"cannotPost": "Ik kan de confessie niet posten. Controleer mijn permissies in het confessiekanaal."
+	}
+}

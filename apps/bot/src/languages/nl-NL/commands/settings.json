@@ -1,0 +1,9 @@
+{
+	"serverPlaceholder": "Kies een module om in te stellen",
+	"personalPlaceholder": "Kies een instelling om aan te passen",
+	"serverHeading": "Serverinstellingen",
+	"serverDescription": "Stel een module in voor deze server.",
+	"personalHeading": "Persoonlijke instellingen",
+	"personalDescription": "Kies een instelling om voor jezelf te bekijken of te wijzigen.",
+	"closed": "Instellingen gesloten. Gebruik `/settings` om ze opnieuw te openen."
+}

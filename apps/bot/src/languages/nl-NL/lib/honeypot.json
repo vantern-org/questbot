@@ -1,0 +1,8 @@
+{
+	"title": "🍯 Honey Pot",
+	"description": "**VERSTUUR HIER GEEN BERICHTEN**",
+	"footer": "Je wordt gekickt als je hier een bericht stuurt.",
+	"auditReason": "Honey Pot: {{tag}} heeft een bericht verstuurd in #{{channel}}.",
+	"actionKick": "Kick + verwijder berichten",
+	"actionDelete": "Verwijder berichten"
+}

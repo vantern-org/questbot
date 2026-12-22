@@ -1,0 +1,10 @@
+{
+	"missingInput": "Geef een afbeeldings-URL op of voeg een bestand toe om te converteren.",
+	"bothInputs": "Geef een afbeeldings-URL of een bestand op, niet allebei.",
+	"fetchFileFailed": "Het bestand kon niet worden opgehaald.",
+	"fetchUrlFailed": "De URL kon niet worden opgehaald.",
+	"httpError": "De afbeelding kon niet worden opgehaald (HTTP {{status}}).",
+	"unsupportedType": "Alleen PNG-, JPEG- en WEBP-afbeeldingen worden ondersteund.",
+	"tooLarge": "De afbeelding is groter dan de limiet van 8 MB.",
+	"convertFailed": "De afbeelding kon niet worden omgezet naar GIF."
+}

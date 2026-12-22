@@ -1,0 +1,14 @@
+{
+	"rolesNone": "Geen",
+	"rolesMore": "{{roles}} +{{remaining}} meer",
+	"fetchFailed": "Kon die gebruiker niet ophalen, probeer het opnieuw.",
+	"noBanner": "**{{name}}** heeft geen banner!",
+	"info": {
+		"username": "**Gebruikersnaam:** {{username}}",
+		"usernameBot": "**Gebruikersnaam:** {{username}} (bot)",
+		"created": "**Aangemaakt:** <t:{{created}}:D> (<t:{{created}}:R>)",
+		"nickname": "**Nickname:** {{nickname}}",
+		"joined": "**Lid sinds:** <t:{{joined}}:D> (<t:{{joined}}:R>)",
+		"roles": "**Rollen:**\n{{roles}}"
+	}
+}

@@ -1,0 +1,32 @@
+{
+	"createFailed": "Het ticket kon niet worden aangemaakt.",
+	"removeFailed": "Het ticket kon niet worden verwijderd.",
+	"createModal": {
+		"title": "Ticket aanmaken",
+		"reason": "Reden"
+	},
+	"limit": "Je kan maar 3 tickets tegelijk open hebben.",
+	"created": "Ticket aangemaakt: <#{{channelId}}>!",
+	"closeButton": "Ticket sluiten",
+	"opened": "{{staffMention}}<@{{userId}}>, je ticket is aangemaakt!\n**Reden:** {{reason}}",
+	"closeCancelled": "Sluiten van ticket geannuleerd.",
+	"cannotDelete": "Ik kan dit kanaal niet verwijderen.",
+	"confirmClose": "Sluiten bevestigen",
+	"confirmPrompt": "Weet je zeker dat je dit ticket wilt sluiten?",
+	"closeModal": {
+		"title": "Ticket sluiten",
+		"reason": "Reden voor sluiting"
+	},
+	"closing": "Ticket aan het sluiten...",
+	"closingNotice": "Dit ticket wordt binnenkort gesloten.\n\n**Gesloten door:** <@{{userId}}>\n**Reden:** {{reason}}",
+	"transcriptMessage": "📋 **Ticket #{{number}}** transcript - Gesloten door {{tag}}",
+	"auditReason": "Ticket gesloten door {{tag}}. Reden: {{reason}}",
+	"transcript": {
+		"header": "Ticket <{{number}}>-<@{{userId}}> transcript",
+		"created": "Aangemaakt op: {{date}}",
+		"user": "Gebruiker: <@{{userId}}>",
+		"reason": "Reden: {{reason}}",
+		"noText": "[Geen tekst]",
+		"attachments": "  Bijlagen: {{urls}}"
+	}
+}

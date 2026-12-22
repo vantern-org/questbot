@@ -1,0 +1,11 @@
+{
+	"channelLocked": {
+		"title": "Kanaal Gesloten",
+		"description": "Dit kanaal is gesloten door server administrators."
+	},
+	"serverLocked": {
+		"title": "Lockdown",
+		"description": "De server is gesloten door server administrators.",
+		"footer": "Dit heeft effect op alle kanalen waar iedereen in kan praten."
+	}
+}

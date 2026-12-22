@@ -1,0 +1,10 @@
+{
+	"noAccess": "Ik heb geen toegang tot de berichten van dit kanaal.",
+	"noPermission": "Je hebt geen toestemming om berichten te beheren.",
+	"conflictingFilters": "De filters bots en users kunnen niet tegelijk aan staan.",
+	"purging": "{{amount}} berichten aan het verwijderen...",
+	"progress": "{{deleted}}/{{amount}} berichten verwijderd.",
+	"logTitle": "Berichten verwijderd",
+	"success": "{{deleted}} berichten succesvol verwijderd.",
+	"failed": "Er is een fout opgetreden bij het verwijderen van berichten."
+}

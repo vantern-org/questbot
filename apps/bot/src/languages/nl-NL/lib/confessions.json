@@ -1,0 +1,8 @@
+{
+	"title": "Confessie",
+	"pendingTitle": "Openstaande Confessie",
+	"expiredTitle": "Confessie Verlopen",
+	"anonymous": "Anoniem",
+	"threadFallback": "confessie",
+	"channelUnavailable": "Het ingestelde confessiekanaal is niet beschikbaar."
+}

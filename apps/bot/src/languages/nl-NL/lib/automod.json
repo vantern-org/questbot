@@ -1,0 +1,40 @@
+{
+	"actions": {
+		"delete": "Verwijder berichten",
+		"kickDelete": "Kick + verwijder berichten",
+		"banDelete": "Ban + verwijder berichten"
+	},
+	"errors": {
+		"regexTooLong": "Regex patronen mogen niet langer dan 100 karakters zijn.",
+		"regexUnsafe": "Dat patroon kan prestatie problemen veroorzaken en is niet toegestaan.",
+		"regexInvalid": "Dat is geen geldig regex patroon.",
+		"ruleLimit": "Een server kan maximaal {{max}} automod regels hebben.",
+		"emptyPattern": "Het woord of patroon mag niet leeg zijn.",
+		"duplicateWord": "Dat woord of patroon is al geblokkeerd in deze server.",
+		"duplicateSpam": "Er bestaan al 2 spam regels in deze server. Verwijder er een voordat je een nieuwe toevoegt.",
+		"duplicateLinks": "Er bestaat al een links regel in deze server. Verwijder deze voordat je een nieuwe toevoegt."
+	},
+	"describe": {
+		"word": "Blokkeer berichten met het woord:  {{pattern}} ({{action}})",
+		"regex": "Blokkeer berichten met regex:  {{pattern}} ({{action}})",
+		"spamPerChannel": "Voorkom spam per kanaal, berichten limiet {{threshold}} per 5s ({{action}})",
+		"spamAllChannels": "Voorkom spam in alle kanalen, berichten limiet {{threshold}} per 5s ({{action}})",
+		"links": "Blokkeer berichten met links ({{action}})"
+	},
+	"notices": {
+		"blocked": "<@{{userId}}>, {{reason}}",
+		"blockedWord": "dat woord of die zin is hier niet toegestaan!",
+		"blockedLink": "links zijn hier niet toegestaan!",
+		"spam": "<@{{userId}}>, rustig aan! Jouw recente berichten zijn verwijderd voor spam."
+	},
+	"logTitles": {
+		"spam": "Spam",
+		"blockedWord": "Geblokkeerd Woord",
+		"blockedLink": "Geblokkeerde Link"
+	},
+	"auditReasons": {
+		"spam": "Automod: spam regel geactiveerd.",
+		"blockedWord": "Automod: geblokkeerd woord regel geactiveerd.",
+		"blockedLink": "Automod: geblokkeerde link regel geactiveerd."
+	}
+}

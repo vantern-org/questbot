@@ -1,0 +1,13 @@
+{
+	"disabled": "Confessies staan uit in deze server.",
+	"notConfigured": "Confessies zijn niet ingesteld in deze server.",
+	"blacklisted": "Je bent gebannen van confessies.",
+	"blacklistedReason": "Je bent gebannen van confessies met reden: {{reason}}.",
+	"modal": {
+		"title": "Confessie maken",
+		"label": "Confessie"
+	},
+	"blocked": "Je confessie bevat een woord dat geblokkeerd is door deze server.",
+	"submitted": "Confessie ingediend voor goedkeuring.",
+	"sent": "Confessie verstuurd."
+}

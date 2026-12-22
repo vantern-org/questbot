@@ -36,7 +36,7 @@
 	},
 	"thresholdModal": {
 		"title": "Message Threshold",
-		"label": "How many messages within 5s triggers this?",
+		"label": "How many messages within 5s trigger this?",
 		"placeholder": "3-10"
 	},
 	"thresholdInvalid": "That needs to be a whole number between 3 and 10, try again.",

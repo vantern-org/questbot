@@ -1,0 +1,9 @@
+{
+	"cannotLock": "Dit kanaal kan niet worden gesloten.",
+	"noPermission": "Je hebt geen toestemming om dit kanaal te sluiten.",
+	"lockedByLockdown": "Dit kanaal is al gesloten door de serverbrede lockdown.",
+	"alreadyLocked": "Dit kanaal is al gesloten.",
+	"auditReason": "Gesloten door {{tag}}",
+	"failed": "Dit kanaal kon niet worden gesloten.",
+	"success": "Kanaal gesloten."
+}

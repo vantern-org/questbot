@@ -1,0 +1,32 @@
+{
+	"view": {
+		"statusEnded": "**Status:** Afgelopen <t:{{unix}}:R>",
+		"statusActive": "**Status:** Actief, eindigt <t:{{unix}}:R>",
+		"channel": "**Kanaal:** <#{{channelId}}>",
+		"jump": "[Ga naar giveaway]({{link}})",
+		"search_one": "**Zoekopdracht:** `{{query}}` ({{count}} resultaat)",
+		"search_other": "**Zoekopdracht:** `{{query}}` ({{count}} resultaten)",
+		"members": "**Deelnemers**",
+		"noMatches": "Geen deelnemers gevonden voor die zoekopdracht.",
+		"noEntries": "Nog geen deelnemers.",
+		"title": "Giveaway-details"
+	},
+	"searchModal": {
+		"title": "Deelnemers zoeken",
+		"label": "Gebruikersnaam, nickname of user ID",
+		"placeholder": "gebruikersnaam of id"
+	},
+	"noPermission": "Je hebt geen toestemming om giveaways te beheren.",
+	"tooLong": "Een giveaway mag niet langer dan 30 dagen duren.",
+	"cannotPost": "Ik kan geen giveaway posten in dit kanaal.",
+	"blocked": "Die prijs bevat een woord dat geblokkeerd is in deze server.",
+	"postFailed": "De giveaway kon niet worden gepost. Probeer het opnieuw.",
+	"started": "Giveaway begonnen voor **{{prize}}**!\nBericht-ID: `{{messageId}}`",
+	"notFound": "Geen giveaway gevonden voor dat bericht.",
+	"alreadyEnded": "Die giveaway is al afgelopen.",
+	"ended": "Giveaway voor **{{prize}}** is afgelopen.\nWinnaar(s): {{winners}}",
+	"deleted": "Giveaway voor **{{prize}}** is verwijderd.",
+	"notEnded": "Die giveaway is nog niet afgelopen.",
+	"noEligible": "Er zijn geen andere geldige deelnemers om opnieuw te loten.",
+	"rerolled": "Giveaway voor **{{prize}}** opnieuw geloot.\nNieuwe winnaar(s): {{winners}}"
+}

@@ -1,0 +1,11 @@
+{
+	"noDns": "Geen DNS records voor {{hostname}}",
+	"blockedRange": "Geblokkeerd adresbereik voor {{hostname}}",
+	"timeout": "Verzoek verlopen door tijdsoverschrijding.",
+	"requestFailed": "Verzoek mislukt.",
+	"httpsRequired": "HTTPS verplicht.",
+	"portNotAllowed": "Alleen port 443 is toegestaan.",
+	"tooLarge": "Antwoord overschrijdt de maximale grootte.",
+	"invalidUrl": "Ongeldige URL.",
+	"tooManyRedirects": "Te veel redirects."
+}

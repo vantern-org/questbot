@@ -1,0 +1,9 @@
+{
+	"noPermission": "Je hebt geen toestemming om de server te openen.",
+	"notLocked": "De server is niet gesloten.",
+	"auditReason": "Lockdown verwijderd door {{tag}}",
+	"success_one": "{{count}} kanaal geopend.",
+	"success_other": "{{count}} kanalen geopend.",
+	"skipped": "{{skipped}} kanalen overgeslagen die ik niet kon openen.",
+	"failed": "De server kon niet worden geopend."
+}

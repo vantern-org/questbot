@@ -1,0 +1,11 @@
+{
+	"noPermission": "Je hebt geen toestemming om warns te verwijderen.",
+	"notFound": "Geen warn gevonden met dat ID in deze server.",
+	"own": "Je kan je eigen warns niet verwijderen.",
+	"owner": "Je kan de warns van de server owner niet verwijderen.",
+	"confirmButton": "Unwarn bevestigen",
+	"confirm": "Weet je zeker dat je <@{{userId}}> wilt unwarnen met reden: {{reason}}?\nZe zijn gewarnd voor: {{warnReason}} <t:{{unix}}:R>",
+	"dm": "Je warn voor {{warnReason}} in **{{guild}}** is verwijderd.\nReden: {{reason}}",
+	"success": "`{{warnId}}` is verwijderd van <@{{userId}}>. Reden: {{reason}}",
+	"failed": "Warn `{{warnId}}` kon niet worden verwijderd van <@{{userId}}>."
+}
