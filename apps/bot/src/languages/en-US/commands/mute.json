@@ -1,0 +1,14 @@
+{
+	"noPermission": "You do not have permission to mute members.",
+	"durationTooLong": "Mute duration cannot exceed 180 days.",
+	"self": "You cannot mute yourself.",
+	"owner": "You cannot mute the server owner.",
+	"notMutable": "I cannot mute this user.",
+	"confirmButton": "Confirm Mute",
+	"confirm": "Are you sure you want to mute <@{{userId}}> with reason: {{reason}}?",
+	"dm": "You have been muted in **{{guild}}**.\nReason: {{reason}}",
+	"dmExpires": "You have been muted in **{{guild}}**.\nReason: {{reason}}\nExpires: <t:{{unix}}:R>",
+	"success": "<@{{userId}}> has been muted with reason: {{reason}}",
+	"successExpires": "<@{{userId}}> has been muted with reason: {{reason}}\nExpires: <t:{{unix}}:R>",
+	"failed": "Failed to mute <@{{userId}}> with reason: {{reason}}"
+}

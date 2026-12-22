@@ -4,6 +4,7 @@
 
 import { Command } from '@sapphire/framework';
 import { EmbedBuilder, MessageFlags, type SlashCommandBuilder, type SlashCommandSubcommandBuilder } from 'discord.js';
+import { t } from '#lib/i18n.js';
 import { Colors, errorEmbed } from '#utils/embeds.js';
 import { ASSET_SIZE, replyWithAsset, toUnix } from '#utils/profile.js';
 
@@ -32,7 +33,7 @@ export class ServerCommand extends Command {
 	public override async chatInputRun(interaction: Command.ChatInputCommandInteraction) {
 		if (!interaction.inCachedGuild()) {
 			await interaction.reply({
-				embeds: [errorEmbed(`This command can only be used in a server.`)],
+				embeds: [errorEmbed(t('common:serverOnly'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -49,7 +50,7 @@ export class ServerCommand extends Command {
 				guild.name,
 				guild.id,
 				guild.iconURL({ size: ASSET_SIZE }),
-				`**${guild.name}** doesn't have an icon!`,
+				t('commands/server:noIcon', { guild: guild.name }),
 			);
 			return;
 		}
@@ -60,7 +61,7 @@ export class ServerCommand extends Command {
 				guild.name,
 				guild.id,
 				guild.bannerURL({ size: ASSET_SIZE }),
-				`**${guild.name}** doesn't have a banner!`,
+				t('commands/server:noBanner', { guild: guild.name }),
 			);
 			return;
 		}
@@ -68,10 +69,10 @@ export class ServerCommand extends Command {
 		if (subcommand === 'info') {
 			const created = toUnix(guild.createdTimestamp);
 			const lines = [
-				`**Owner:** <@${guild.ownerId}>`,
-				`**Created:** <t:${created}:D> (<t:${created}:R>)`,
-				`**Members:** ${guild.memberCount}`,
-				`**Boosts:** ${guild.premiumSubscriptionCount ?? 0} (Level ${guild.premiumTier})`,
+				t('commands/server:info.owner', { ownerId: guild.ownerId }),
+				t('commands/server:info.created', { created }),
+				t('commands/server:info.members', { count: guild.memberCount }),
+				t('commands/server:info.boosts', { count: guild.premiumSubscriptionCount ?? 0, tier: guild.premiumTier }),
 			];
 
 			const embed = new EmbedBuilder()
@@ -79,7 +80,7 @@ export class ServerCommand extends Command {
 				.setTitle(guild.name)
 				.setThumbnail(guild.iconURL({ size: ASSET_SIZE }))
 				.setDescription(lines.join('\n'))
-				.setFooter({ text: `ID: ${guild.id}` });
+				.setFooter({ text: t('common:idFooter', { id: guild.id }) });
 
 			await interaction.editReply({ embeds: [embed] });
 		}

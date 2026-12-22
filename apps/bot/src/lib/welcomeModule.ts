@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { DiscordAPIError, type GuildMember, RESTJSONErrorCodes } from 'discord.js';
+import { t } from '#lib/i18n.js';
 import { logger } from '#lib/logger.js';
 import { getSettings } from '#lib/settings.js';
 
@@ -17,7 +18,7 @@ export async function sendWelcome(member: GuildMember): Promise<void> {
 	if (!channel?.isTextBased() || !channel.isSendable()) return;
 
 	try {
-		await channel.send(`Welcome to **${member.guild.name}**, <@${member.user.id}>!`);
+		await channel.send(t('lib/welcome:message', { guild: member.guild.name, userId: member.user.id }));
 	} catch (err) {
 		if (err instanceof DiscordAPIError && err.code === RESTJSONErrorCodes.MissingPermissions) {
 			await notifyOwner(member, channel.id);
@@ -35,9 +36,7 @@ async function notifyOwner(member: GuildMember, channelId: string): Promise<void
 
 	try {
 		const owner = await guild.fetchOwner();
-		await owner.send(
-			`I couldn't send a welcome message in **${guild.name}** because I'm missing permissions in <#${channelId}>. Make sure I have permission to send messages there!`,
-		);
+		await owner.send(t('lib/welcome:missingPermissions', { guild: guild.name, channelId }));
 	} catch (err) {
 		logger.warn(`[welcomeModule] Couldn't DM owner of ${guild.id}:`, err);
 	}

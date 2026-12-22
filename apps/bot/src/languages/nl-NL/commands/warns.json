@@ -1,0 +1,7 @@
+{
+	"noPermission": "Je hebt geen toestemming om de warns van anderen te bekijken.",
+	"none": "<@{{userId}}> heeft geen actieve warns.",
+	"never": "Nooit",
+	"line": "**{{reason}}** door <@{{moderatorId}}>\n<t:{{created}}:R> Verloopt: {{expires}} `{{warnId}}`",
+	"header": "{{count}} actieve warn(s) voor <@{{userId}}>:\n{{lines}}"
+}

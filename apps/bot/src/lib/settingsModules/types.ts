@@ -22,6 +22,7 @@ export interface HandleResult {
 
 export interface SettingsModule {
 	id: string;
+	// label and description are translation keys
 	label: string;
 	description: string;
 	active(ctx: ModuleContext): boolean;

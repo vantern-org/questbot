@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { prisma } from '@questbot/database';
+import { t } from '#lib/i18n.js';
 import { LIMITS_ENABLED, LimitError } from './limits.js';
 
 export async function createAutoRole(guildId: string, guildName: string, roleId: string, botRole?: boolean) {
@@ -10,7 +11,7 @@ export async function createAutoRole(guildId: string, guildName: string, roleId:
 		const autoRoleCount = await prisma.autoRole.count({ where: { guildId } });
 
 		if (autoRoleCount >= 15) {
-			throw new LimitError('A guild can only have up to 15 auto roles.');
+			throw new LimitError(t('lib/autorole:limit'));
 		}
 	}
 

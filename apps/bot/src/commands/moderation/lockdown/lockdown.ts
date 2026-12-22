@@ -4,6 +4,7 @@
 
 import { BucketScope, Command } from '@sapphire/framework';
 import { EmbedBuilder, MessageFlags, PermissionFlagsBits } from 'discord.js';
+import { t } from '#lib/i18n.js';
 import { isServerLocked, lockdownServer } from '#lib/lockdown.js';
 import { logger } from '#lib/logger.js';
 import { logEmbed } from '#lib/logging.js';
@@ -32,7 +33,7 @@ export class LockdownCommand extends Command {
 	public override async chatInputRun(interaction: Command.ChatInputCommandInteraction) {
 		if (!interaction.inCachedGuild()) {
 			await interaction.reply({
-				embeds: [errorEmbed(`This command can only be used in a server.`)],
+				embeds: [errorEmbed(t('common:serverOnly'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -40,7 +41,7 @@ export class LockdownCommand extends Command {
 
 		if (!interaction.member.permissions.has(PermissionFlagsBits.Administrator)) {
 			await interaction.reply({
-				embeds: [errorEmbed(`You do not have permission to lock down the server.`)],
+				embeds: [errorEmbed(t('commands/lockdown:noPermission'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -48,7 +49,7 @@ export class LockdownCommand extends Command {
 
 		if (await isServerLocked(interaction.guildId)) {
 			await interaction.reply({
-				embeds: [infoEmbed(`The server is already locked down.`)],
+				embeds: [infoEmbed(t('commands/lockdown:alreadyLocked'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -58,15 +59,18 @@ export class LockdownCommand extends Command {
 		await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
 		try {
-			const { affected, skipped } = await lockdownServer(interaction.guild, `Lockdown by ${interaction.user.tag}`);
+			const { affected, skipped } = await lockdownServer(
+				interaction.guild,
+				t('commands/lockdown:auditReason', { tag: interaction.user.tag }),
+			);
 
 			const logEntry = new EmbedBuilder()
-				.setTitle('Server Locked')
+				.setTitle(t('logs:titles.serverLocked'))
 				.setColor(0x000000)
 				.addFields(
-					{ name: 'Moderator', value: `<@${interaction.user.id}>`, inline: true },
-					{ name: 'Locked', value: String(affected), inline: true },
-					{ name: 'Skipped', value: String(skipped), inline: true },
+					{ name: t('logs:fields.moderator'), value: `<@${interaction.user.id}>`, inline: true },
+					{ name: t('logs:fields.locked'), value: String(affected), inline: true },
+					{ name: t('logs:fields.skipped'), value: String(skipped), inline: true },
 				)
 				.setTimestamp();
 
@@ -75,14 +79,19 @@ export class LockdownCommand extends Command {
 			await interaction.editReply({
 				embeds: [
 					successEmbed(
-						`Locked ${affected} channel${affected === 1 ? '' : 's'}.${skipped ? `\nSkipped ${skipped} I could not lock.` : ''}`,
+						[
+							t('commands/lockdown:success', { count: affected }),
+							skipped ? t('commands/lockdown:skipped', { skipped }) : '',
+						]
+							.filter(Boolean)
+							.join('\n'),
 					),
 				],
 			});
 		} catch (error) {
 			logger.error(error);
 			await interaction.editReply({
-				embeds: [errorEmbed(`Failed to lock down this server.`)],
+				embeds: [errorEmbed(t('commands/lockdown:failed'))],
 			});
 		}
 	}

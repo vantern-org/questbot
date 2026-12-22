@@ -1,0 +1,70 @@
+{
+	"buttons": {
+		"yes": "Yes, enable it",
+		"skip": "Skip",
+		"next": "Next",
+		"skipFeature": "Skip this feature",
+		"start": "Get Started",
+		"yesShort": "Yes!",
+		"sendPanel": "Send Panel"
+	},
+	"intro": "**Server Setup**\nThis wizard will walk you through configuring the bot's features.\nYou can adjust anything later with `/settings`.\n**Please put the newly created Quest role at the top of the role list!**",
+	"cancelled": "Setup cancelled.",
+	"timedOut": "Setup timed out.",
+	"clickNext": "Click **Next** when ready.",
+	"selectChannel": "Select a channel",
+	"selected": "selected",
+	"welcome": {
+		"title": "**Setup (1/4) Welcome Messages**",
+		"prompt": "Would you like to send a welcome message when someone joins?",
+		"select": "Select the channel for welcome messages.",
+		"set": "Welcome channel set to <#{{channelId}}>. Click **Next** to continue.",
+		"enabled": "**Welcome Messages** enabled, channel: <#{{channelId}}>",
+		"skipped": "**Welcome Messages** skipped"
+	},
+	"tickets": {
+		"title": "**Setup (2/4) Tickets**",
+		"prompt": "Would you like to enable tickets?",
+		"configure": "Configure the ticket system below. Staff role and transcript channel are optional.",
+		"categoryPlaceholder": "Select a ticket category (required)",
+		"staffPlaceholder": "Select a staff role (optional)",
+		"transcriptPlaceholder": "Select a transcript channel (optional)",
+		"categorySet": "Ticket category set to <#{{channelId}}>.",
+		"staffSet": "Staff role set to <@&{{roleId}}>.",
+		"transcriptSet": "Transcript channel set to <#{{channelId}}>.",
+		"enabled": "**Tickets** enabled",
+		"skipped": "**Tickets** skipped"
+	},
+	"panel": {
+		"title": "**Setup (2/4) Ticket Panel**",
+		"prompt": "Would you like to post the ticket creation panel in a channel?",
+		"explain": "Members click a button in that channel to open a ticket.",
+		"select": "Select the channel to post the ticket creation panel in.",
+		"clickSend": "Click **Send Panel** when ready.",
+		"set": "Panel will be sent in <#{{channelId}}>. Click **Send Panel** to post it.",
+		"message": "**Create a ticket by clicking the button below!**"
+	},
+	"logging": {
+		"title": "**Setup (3/4) Logging**",
+		"prompt": "Would you like to log server events (bans, kicks, message deletions, etc.) in a channel?",
+		"select": "Select the channel where server events will be logged.",
+		"set": "Logging channel set to <#{{channelId}}>. Click **Next** to continue.",
+		"enabled": "**Logging** enabled, channel: <#{{channelId}}>",
+		"skipped": "**Logging** skipped"
+	},
+	"confessions": {
+		"title": "**Setup (4/4) Confessions**",
+		"prompt": "Would you like to enable confessions?",
+		"select": "Select the channel where anonymous confessions will be posted.",
+		"set": "Confession channel set to <#{{channelId}}>. Click **Next** to continue.",
+		"enabled": "**Confessions** enabled, channel: <#{{channelId}}>",
+		"skipped": "**Confessions** skipped"
+	},
+	"summary": {
+		"title": "**Here's what was configured:**",
+		"next": "**What's next?**",
+		"automod": "Use `/automod add` to block words in your server.",
+		"autorole": "Use `/autorole add` to assign roles to new members automatically.",
+		"settings": "Use `/settings` to adjust any of these at any time."
+	}
+}

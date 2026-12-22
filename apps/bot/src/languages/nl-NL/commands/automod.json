@@ -1,0 +1,54 @@
+{
+	"actionPlaceholder": "Kies een actie",
+	"actionPrompt": "Kies welke actie moet worden uitgevoerd wanneer deze regel wordt geactiveerd:",
+	"noPermission": "Je hebt geen toestemming om de automod te beheren.",
+	"method": {
+		"placeholder": "Kies een filtermethode",
+		"prompt": "Kies een filtermethode voor deze woordregel:",
+		"word": {
+			"label": "Woord",
+			"description": "Blokkeer een exact woord of zin (aangeraden)"
+		},
+		"regex": {
+			"label": "Regex",
+			"description": "Blokkeer berichten die overeenkomen met een regexpatroon"
+		}
+	},
+	"wordModal": {
+		"regexTitle": "Regexpatroon",
+		"wordTitle": "Geblokkeerd woord",
+		"regexLabel": "Welk regexpatroon moet worden geblokkeerd?",
+		"wordLabel": "Welk woord of welke zin moet worden geblokkeerd?",
+		"regexPlaceholder": "regexpatroon",
+		"wordPlaceholder": "slechtwoord"
+	},
+	"range": {
+		"placeholder": "Kies een bereik",
+		"prompt": "Kies een bereik voor deze spamregel:",
+		"all": {
+			"label": "Alle kanalen",
+			"description": "Tel berichten in alle kanalen"
+		},
+		"perChannel": {
+			"label": "Per kanaal",
+			"description": "Tel alleen berichten binnen één kanaal"
+		}
+	},
+	"thresholdModal": {
+		"title": "Berichtdrempel",
+		"label": "Bij hoeveel berichten binnen 5s wordt dit geactiveerd?",
+		"placeholder": "3-10"
+	},
+	"thresholdInvalid": "Dat moet een heel getal tussen 3 en 10 zijn, probeer het opnieuw.",
+	"added": "Automodregel toegevoegd: **{{description}}**",
+	"addFailed": "Die automodregel kon niet worden toegevoegd.",
+	"exclusionLine": "**Uitgezonderde rol:** <@&{{roleId}}>\n\n",
+	"noRules": "{{exclusionLine}}Nog geen automodregels, voeg er een toe met `/automod add`!",
+	"listTitle": "Automodregels",
+	"notFound": "Die automodregel bestaat niet.",
+	"removed": "Automodregel verwijderd: **{{description}}**",
+	"noExclusion": "Er is geen rol ingesteld die is uitgezonderd van de automod.",
+	"exclusionCleared": "De uitgezonderde rol voor de automod is gewist.",
+	"exclusionRemoved": "<@&{{roleId}}> is niet meer uitgezonderd van de automod.",
+	"exclusionSet": "<@&{{roleId}}> is nu uitgezonderd van alle automodregels."
+}

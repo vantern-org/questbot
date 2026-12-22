@@ -6,6 +6,7 @@ import { Listener } from '@sapphire/framework';
 import { EmbedBuilder, Events, type Message, type PartialMessage } from 'discord.js';
 import { removeConfession, removePendingConfessions } from '#lib/confessions.js';
 import { deleteGiveawayByMessageId } from '#lib/giveaways.js';
+import { t } from '#lib/i18n.js';
 import { isLoggingChannel, logEmbed, truncate } from '#lib/logging.js';
 import { removeStarboardPostsByMessages } from '#lib/starboard.js';
 
@@ -27,14 +28,18 @@ export class MessageDeleteListener extends Listener<typeof Events.MessageDelete>
 		const contentValue = truncate(contentParts.join('\n'), 1024) || '-';
 
 		const embed = new EmbedBuilder()
-			.setTitle('Message Deleted')
+			.setTitle(t('logs:titles.messageDeleted'))
 			.setColor(0xff6962)
 			.addFields(
-				{ name: 'Channel', value: message.channel?.toString() ?? 'Unknown', inline: true },
-				{ name: 'Author', value: message.author ? `<@${message.author.id}>` : 'Unknown', inline: true },
-				{ name: 'Content', value: contentValue },
+				{ name: t('logs:fields.channel'), value: message.channel?.toString() ?? t('common:unknown'), inline: true },
+				{
+					name: t('logs:fields.author'),
+					value: message.author ? `<@${message.author.id}>` : t('common:unknown'),
+					inline: true,
+				},
+				{ name: t('logs:fields.content'), value: contentValue },
 			)
-			.setFooter({ text: `ID: ${message.id}` })
+			.setFooter({ text: t('common:idFooter', { id: message.id }) })
 			.setTimestamp();
 
 		await removeConfession(message.id).catch(() => null);

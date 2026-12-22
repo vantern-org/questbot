@@ -5,13 +5,14 @@
 import { randomInt } from 'node:crypto';
 import { type Prisma, prisma } from '@questbot/database';
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, type Client, EmbedBuilder } from 'discord.js';
+import { t } from '#lib/i18n.js';
 import { Colors } from '#utils/embeds.js';
 import { getChannel } from '#utils/getChannel.js';
 
 type GiveawayView = Prisma.GiveawayModel;
 
 export function formatWinnersLine(winnerIds: string[]): string {
-	return winnerIds.length ? winnerIds.map((id) => `<@${id}>`).join(', ') : 'No valid entries.';
+	return winnerIds.length ? winnerIds.map((id) => `<@${id}>`).join(', ') : t('lib/giveaways:noValidEntries');
 }
 
 export function buildGiveawayEmbed(giveaway: GiveawayView): EmbedBuilder {
@@ -24,28 +25,28 @@ export function buildGiveawayEmbed(giveaway: GiveawayView): EmbedBuilder {
 
 		return new EmbedBuilder()
 			.setColor(Colors.success)
-			.setTitle('Giveaway Ended')
+			.setTitle(t('lib/giveaways:embed.endedTitle'))
 			.setDescription(
 				[
-					`**Prize:** ${giveaway.prize}`,
-					`**Winner(s):** ${winnersLine}`,
-					`**Hosted by:** <@${giveaway.hostId}>`,
-					`**Entries:** ${entriesLine}`,
+					t('lib/giveaways:embed.prize', { prize: giveaway.prize }),
+					t('lib/giveaways:embed.winnersList', { winners: winnersLine }),
+					t('lib/giveaways:embed.host', { hostId: giveaway.hostId }),
+					t('lib/giveaways:embed.entries', { entries: entriesLine }),
 				].join('\n'),
 			);
 	}
 
 	return new EmbedBuilder()
 		.setColor(Colors.info)
-		.setTitle('Giveaway')
+		.setTitle(t('lib/giveaways:embed.title'))
 		.setDescription(
 			[
-				`**Prize:** ${giveaway.prize}`,
-				`**Winners:** ${giveaway.winnerCount}`,
-				`**Ends:** <t:${unix}:R>`,
-				`**Hosted by:** <@${giveaway.hostId}>`,
-				`**Entries:** ${entriesLine}`,
-				`\nClick the button below to enter!`,
+				t('lib/giveaways:embed.prize', { prize: giveaway.prize }),
+				t('lib/giveaways:embed.winnerCount', { count: giveaway.winnerCount }),
+				t('lib/giveaways:embed.ends', { unix }),
+				t('lib/giveaways:embed.host', { hostId: giveaway.hostId }),
+				t('lib/giveaways:embed.entries', { entries: entriesLine }),
+				t('lib/giveaways:embed.enterPrompt'),
 			].join('\n'),
 		);
 }
@@ -55,7 +56,7 @@ export function buildGiveawayComponents(giveaway: GiveawayView) {
 
 	const button = new ButtonBuilder()
 		.setCustomId(`giveaway-enter-${giveaway.id}`)
-		.setLabel('Enter')
+		.setLabel(t('common:buttons.enter'))
 		.setEmoji('🎉')
 		.setStyle(ButtonStyle.Primary)
 		.setDisabled(giveaway.ended || isFull);
@@ -79,7 +80,7 @@ export async function refreshGiveawayMessage(client: Client, giveaway: GiveawayV
 
 export class AlreadyEnteredError extends Error {
 	public constructor() {
-		super('You have already entered this giveaway.');
+		super(t('lib/giveaways:errors.alreadyEntered'));
 		this.name = 'AlreadyEnteredError';
 	}
 }
@@ -87,14 +88,14 @@ export class AlreadyEnteredError extends Error {
 // this happens when a user attempts to leave a giveaway they haven't entered with an old (ephemeral) button
 export class NotEnteredError extends Error {
 	public constructor() {
-		super("You haven't entered this giveaway.");
+		super(t('lib/giveaways:errors.notEntered'));
 		this.name = 'NotEnteredError';
 	}
 }
 
 export class GiveawayFullError extends Error {
 	public constructor() {
-		super("This giveaway is full, it has reached it's maximum number of entries.");
+		super(t('lib/giveaways:errors.full'));
 		this.name = 'GiveawayFullError';
 	}
 }

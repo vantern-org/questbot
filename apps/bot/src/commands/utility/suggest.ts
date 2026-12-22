@@ -4,6 +4,7 @@
 
 import { Command } from '@sapphire/framework';
 import { MessageFlags } from 'discord.js';
+import { t } from '#lib/i18n.js';
 import { errorEmbed, successEmbed } from '#utils/embeds.js';
 
 export class SuggestCommand extends Command {
@@ -22,7 +23,7 @@ export class SuggestCommand extends Command {
 
 		if (!url) {
 			await interaction.reply({
-				embeds: [errorEmbed(`Suggestions have not been setup for this bot yet.`)],
+				embeds: [errorEmbed(t('commands/suggest:notConfigured'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;

@@ -4,6 +4,7 @@
 
 import { Listener } from '@sapphire/framework';
 import { EmbedBuilder, Events, type Message, type PartialMessage } from 'discord.js';
+import { t } from '#lib/i18n.js';
 import { isLoggingChannel, logEmbed, truncate } from '#lib/logging.js';
 
 export class MessageUpdateListener extends Listener {
@@ -43,15 +44,15 @@ export class MessageUpdateListener extends Listener {
 		const authorId = newMsg.author?.id ?? oldMsg?.author?.id;
 
 		const embed = new EmbedBuilder()
-			.setTitle('Message Edited')
+			.setTitle(t('logs:titles.messageEdited'))
 			.setColor(0xfac898)
 			.addFields(
-				{ name: 'Message', value: newMsg.url ?? 'Unknown', inline: true },
-				{ name: 'Author', value: authorId ? `<@${authorId}>` : 'Unknown', inline: true },
-				{ name: 'Before', value: beforeValue },
-				{ name: 'After', value: afterValue },
+				{ name: t('logs:fields.message'), value: newMsg.url ?? t('common:unknown'), inline: true },
+				{ name: t('logs:fields.author'), value: authorId ? `<@${authorId}>` : t('common:unknown'), inline: true },
+				{ name: t('logs:fields.before'), value: beforeValue },
+				{ name: t('logs:fields.after'), value: afterValue },
 			)
-			.setFooter({ text: `ID: ${newMsg.id}` })
+			.setFooter({ text: t('common:idFooter', { id: newMsg.id }) })
 			.setTimestamp();
 
 		await logEmbed(guild, embed);

@@ -1,0 +1,14 @@
+{
+	"noPermission": "Je hebt geen toestemming om leden te muten.",
+	"durationTooLong": "Een mute mag niet langer dan 180 dagen duren.",
+	"self": "Je kan jezelf niet muten.",
+	"owner": "Je kan de server owner niet muten.",
+	"notMutable": "Ik kan deze gebruiker niet muten.",
+	"confirmButton": "Mute bevestigen",
+	"confirm": "Weet je zeker dat je <@{{userId}}> wilt muten met reden: {{reason}}?",
+	"dm": "Je bent gemutet in **{{guild}}**.\nReden: {{reason}}",
+	"dmExpires": "Je bent gemutet in **{{guild}}**.\nReden: {{reason}}\nVerloopt: <t:{{unix}}:R>",
+	"success": "<@{{userId}}> is gemutet met reden: {{reason}}",
+	"successExpires": "<@{{userId}}> is gemutet met reden: {{reason}}\nVerloopt: <t:{{unix}}:R>",
+	"failed": "<@{{userId}}> kon niet worden gemutet met reden: {{reason}}"
+}

@@ -1,0 +1,13 @@
+{
+	"disabled": "Confessions are disabled in this server.",
+	"notConfigured": "Confessions are not configured in this server.",
+	"blacklisted": "You are blacklisted from confessions.",
+	"blacklistedReason": "You are blacklisted from confessions reason: {{reason}}.",
+	"modal": {
+		"title": "Create Confession",
+		"label": "Confession"
+	},
+	"blocked": "Your confession contains a word blocked by this server.",
+	"submitted": "Confession submitted for approval.",
+	"sent": "Confession sent."
+}

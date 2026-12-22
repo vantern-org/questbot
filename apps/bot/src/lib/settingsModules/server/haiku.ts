@@ -6,7 +6,7 @@ import { toggleModule } from '../shared.js';
 
 export const HaikuModule = toggleModule({
 	id: 'haiku',
-	label: 'Haiku',
-	description: 'Reply when a message forms a haiku.',
+	label: 'settingsModules:haiku.label',
+	description: 'settingsModules:haiku.description',
 	enabledKey: 'haikuEnabled',
 });

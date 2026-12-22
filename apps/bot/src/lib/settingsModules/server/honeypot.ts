@@ -4,23 +4,27 @@
 
 import { ButtonBuilder, ButtonStyle } from 'discord.js';
 import { createHoneypot, deleteHoneypot } from '#lib/honeypot.js';
+import { t } from '#lib/i18n.js';
 import { logger } from '#lib/logger.js';
 import { channelExists } from '../shared.js';
 import { actionId, type SettingsModule } from '../types.js';
 
 export const HoneypotModule: SettingsModule = {
 	id: 'honeypot',
-	label: 'Honey Pot',
-	description: 'Trap bots with a channel that kicks anyone who sends a message in it.',
+	label: 'settingsModules:honeypot.label',
+	description: 'settingsModules:honeypot.description',
 
 	active: ({ guild, settings }) => channelExists(guild, settings.honeypotChannelId),
 
 	actions: ({ guild, settings }) => [
 		channelExists(guild, settings.honeypotChannelId)
-			? new ButtonBuilder().setCustomId(actionId('honeypot', 'delete')).setLabel('Delete').setStyle(ButtonStyle.Danger)
+			? new ButtonBuilder()
+					.setCustomId(actionId('honeypot', 'delete'))
+					.setLabel(t('common:buttons.delete'))
+					.setStyle(ButtonStyle.Danger)
 			: new ButtonBuilder()
 					.setCustomId(actionId('honeypot', 'create'))
-					.setLabel('Create')
+					.setLabel(t('common:buttons.create'))
 					.setStyle(ButtonStyle.Success),
 	],
 
@@ -29,7 +33,7 @@ export const HoneypotModule: SettingsModule = {
 			await i.deferUpdate();
 
 			if (channelExists(ctx.guild, ctx.settings.honeypotChannelId)) {
-				return { error: 'The honey pot channel already exists.' };
+				return { error: t('settingsModules:honeypot.errors.exists') };
 			}
 
 			const channel = await createHoneypot(ctx.guild).catch((err) => {
@@ -38,7 +42,7 @@ export const HoneypotModule: SettingsModule = {
 			});
 
 			if (!channel) {
-				return { error: 'Failed to create the channel. Please make sure I have the correct permissions.' };
+				return { error: t('settingsModules:honeypot.errors.createFailed') };
 			}
 
 			return { settings: await ctx.apply({ honeypotChannelId: channel.id }) };

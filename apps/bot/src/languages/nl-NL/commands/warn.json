@@ -1,0 +1,12 @@
+{
+	"noPermission": "Je hebt geen toestemming om leden te warnen.",
+	"self": "Je kan jezelf niet warnen.",
+	"owner": "Je kan de server owner niet warnen.",
+	"notWarnable": "Ik kan deze gebruiker niet warnen.",
+	"confirmButton": "Warn bevestigen",
+	"confirm": "Weet je zeker dat je <@{{userId}}> wilt warnen met reden: {{reason}}?",
+	"dm": "Je bent gewarnd in **{{guild}}**.\nReden: {{reason}}",
+	"dmExpires": "Je bent gewarnd in **{{guild}}**.\nReden: {{reason}}\nVerloopt: <t:{{unix}}:R>",
+	"success": "<@{{userId}}> is gewarnd met reden: {{reason}}",
+	"failed": "<@{{userId}}> kon niet worden gewarnd"
+}

@@ -6,7 +6,7 @@ import { toggleModule } from '../shared.js';
 
 export const AutoPublisherModule = toggleModule({
 	id: 'autoPublisher',
-	label: 'Auto Publisher',
-	description: 'Automatically publish messages posted in announcement channels.',
+	label: 'settingsModules:autoPublisher.label',
+	description: 'settingsModules:autoPublisher.description',
 	enabledKey: 'autoPublisher',
 });

@@ -1,0 +1,11 @@
+{
+	"noDns": "No DNS records for {{hostname}}",
+	"blockedRange": "Blocked address range for {{hostname}}",
+	"timeout": "Request timed out.",
+	"requestFailed": "Request failed.",
+	"httpsRequired": "HTTPS required.",
+	"portNotAllowed": "Port 443 only.",
+	"tooLarge": "Response exceeds the max size.",
+	"invalidUrl": "Invalid URL.",
+	"tooManyRedirects": "Too many redirects."
+}

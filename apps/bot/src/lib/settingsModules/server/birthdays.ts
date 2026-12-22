@@ -6,11 +6,11 @@ import { toggleModule } from '../shared.js';
 
 export const BirthdaysModule = toggleModule({
 	id: 'birthdays',
-	label: 'Birthdays',
-	description: 'Announce birthdays in a channel.',
+	label: 'settingsModules:birthdays.label',
+	description: 'settingsModules:birthdays.description',
 	enabledKey: 'birthdayEnabled',
 	channel: {
 		key: 'birthdayChannelId',
-		placeholder: 'Select a channel for birthdays',
+		placeholder: 'settingsModules:birthdays.placeholder',
 	},
 });

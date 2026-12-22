@@ -1,0 +1,101 @@
+{
+	"channelHeading": "**Kanaal**",
+	"haiku": {
+		"label": "Haiku",
+		"description": "Reageer wanneer een bericht een haiku vormt."
+	},
+	"autoPublisher": {
+		"label": "Auto Publisher",
+		"description": "Publiceer automatisch berichten in aankondigingskanalen."
+	},
+	"birthdays": {
+		"label": "Verjaardagen",
+		"description": "Kondig verjaardagen aan in een kanaal.",
+		"placeholder": "Selecteer een kanaal voor verjaardagen"
+	},
+	"logging": {
+		"label": "Logging",
+		"description": "Log server events in een kanaal.",
+		"placeholder": "Selecteer een kanaal voor logs"
+	},
+	"welcome": {
+		"label": "Welkom",
+		"description": "Verstuur een bericht wanneer iemand lid wordt van de server.",
+		"placeholder": "Selecteer een kanaal voor welkomstberichten"
+	},
+	"honeypot": {
+		"label": "Honey Pot",
+		"description": "Vang bots met een kanaal dat iedereen kickt die er een bericht in stuurt.",
+		"errors": {
+			"exists": "Het honey pot kanaal bestaat al.",
+			"createFailed": "Het kanaal kon niet worden gemaakt. Controleer of ik de juiste permissies heb."
+		}
+	},
+	"confessions": {
+		"label": "Confessies",
+		"description": "Laat leden confessies posten in een kanaal.",
+		"placeholder": "Selecteer een kanaal voor confessies",
+		"authorHeading": "**Auteur**",
+		"approvalHeading": "**Goedkeuring**",
+		"approvalChannelHeading": "**Goedkeuringskanaal**",
+		"approvalChannelPlaceholder": "Selecteer een kanaal voor het goedkeuren van confessies",
+		"anonymous": {
+			"label": "Anoniem",
+			"description": "Verberg wie elke confessie heeft geschreven."
+		},
+		"named": {
+			"label": "Laat auteur zien",
+			"description": "Laat zien wie elke confessie heeft geschreven."
+		},
+		"required": {
+			"label": "Goedkeuring verplicht",
+			"description": "Staff moet elke confessie goedkeuren voordat deze wordt gepost."
+		},
+		"direct": {
+			"label": "Publiceer direct",
+			"description": "Post confessies zodra ze worden ingezend."
+		}
+	},
+	"starboard": {
+		"label": "Starboard",
+		"description": "Post naar een kanaal wanneer een bericht genoeg reacties krijgt.",
+		"placeholder": "Selecteer een kanaal voor het starboard",
+		"reactionsNeeded": "Reacties nodig: **{{requirement}}**",
+		"emoji": "Emoji: {{emoji}}",
+		"countModal": {
+			"title": "Vereiste Reacties",
+			"label": "Hoeveel reacties zijn nodig? (1-99)"
+		},
+		"emojiModal": {
+			"title": "Starboard Emoji",
+			"label": "Welke emoji moet worden gebruikt?"
+		},
+		"errors": {
+			"count": "Dat moet een geheel getal tussen de 1 en 99 zijn.",
+			"invalidEmoji": "Dat is geen geldige emoji.",
+			"foreignEmoji": "Die emoji is niet van deze server."
+		}
+	},
+	"tickets": {
+		"label": "Tickets",
+		"description": "Kies waar tickets worden gemaakt en wie ze beheert.",
+		"sendPanel": "Verstuur paneel",
+		"categoryHeading": "**Categorie**",
+		"staffRoleHeading": "**Staff rol**",
+		"transcriptHeading": "**Transcript kanaal**",
+		"categoryPlaceholder": "Selecteer een categorie voor tickets",
+		"staffRolePlaceholder": "Selecteer een ticket staff rol",
+		"transcriptPlaceholder": "Selecteer een kanaal voor ticket transcripties",
+		"panelModal": {
+			"title": "Verstuur Ticketpaneel",
+			"channel": "Kanaal",
+			"channelDescription": "Waar moet het ticketpaneel worden verstuurd?"
+		},
+		"cannotSend": "Ik kan geen berichten versturen in dat kanaal.",
+		"panelSent": "Ticketpaneel verstuurd in {{channel}}."
+	},
+	"ticketPanel": {
+		"title": "Ticket",
+		"description": "Hulp nodig met iets? Open een ticket door op de knop hieronder te drukken."
+	}
+}

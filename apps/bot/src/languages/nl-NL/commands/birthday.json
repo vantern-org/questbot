@@ -1,0 +1,7 @@
+{
+	"removed": "Je verjaardag is verwijderd.",
+	"invalidDay": "{{month}} heeft geen dag {{day}}.",
+	"noteEnabled": "Ik wens je een fijne verjaardag in <#{{channelId}}> en in je DM's.",
+	"noteDisabled": "Verjaardagsaankondigingen staan uit in deze server, dus hier wordt niks gepost.\n...maar geen zorgen! Ik wens je nog steeds een fijne verjaardag in je DM's.",
+	"set": "Je verjaardag is ingesteld op **{{date}}**.\n{{note}}"
+}

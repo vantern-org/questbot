@@ -1,0 +1,4 @@
+{
+	"limit": "Je kan maar 5 reminders hebben.",
+	"fired": "<@{{userId}}> reminder:\n{{message}}"
+}

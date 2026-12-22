@@ -1,0 +1,10 @@
+{
+	"missingInput": "Provide either an image URL or a file to convert.",
+	"bothInputs": "Provide either an image URL or file, not both.",
+	"fetchFileFailed": "Failed to fetch the file.",
+	"fetchUrlFailed": "Failed to fetch the URL.",
+	"httpError": "Could not retrieve the image (HTTP {{status}}).",
+	"unsupportedType": "Only PNG, JPEG, and WEBP images are supported.",
+	"tooLarge": "Image exceeds the 8 MB size limit.",
+	"convertFailed": "Failed to convert the image to GIF."
+}

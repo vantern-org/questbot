@@ -14,6 +14,7 @@ import {
 } from 'discord.js';
 import { containsBlockedWord } from '#lib/automod.js';
 import { isConfessionBlacklisted, publishConfession, submitConfessionForApproval } from '#lib/confessions.js';
+import { t } from '#lib/i18n.js';
 import { getSettings } from '#lib/settings.js';
 import { errorEmbed, successEmbed } from '#utils/embeds.js';
 
@@ -31,7 +32,7 @@ export class ConfessCommand extends Command {
 	public override async chatInputRun(interaction: Command.ChatInputCommandInteraction) {
 		if (!interaction.inGuild() || !interaction.guild) {
 			await interaction.reply({
-				embeds: [errorEmbed(`This command can only be used in a server.`)],
+				embeds: [errorEmbed(t('common:serverOnly'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -41,7 +42,7 @@ export class ConfessCommand extends Command {
 
 		if (settings.confessionEnabled === false) {
 			await interaction.reply({
-				embeds: [errorEmbed(`Confessions are disabled in this server.`)],
+				embeds: [errorEmbed(t('commands/confess:disabled'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -49,7 +50,7 @@ export class ConfessCommand extends Command {
 
 		if (!settings.confessionChannelId || (settings.confessionApproval && !settings.confessionApprovalChannelId)) {
 			await interaction.reply({
-				embeds: [errorEmbed(`Confessions are not configured in this server.`)],
+				embeds: [errorEmbed(t('commands/confess:notConfigured'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -60,7 +61,9 @@ export class ConfessCommand extends Command {
 			await interaction.reply({
 				embeds: [
 					errorEmbed(
-						`You are blacklisted from confessions${blacklistEntry.reason ? ` reason: ${blacklistEntry.reason}` : ''}.`,
+						blacklistEntry.reason
+							? t('commands/confess:blacklistedReason', { reason: blacklistEntry.reason })
+							: t('commands/confess:blacklisted'),
 					),
 				],
 				flags: MessageFlags.Ephemeral,
@@ -74,11 +77,13 @@ export class ConfessCommand extends Command {
 			.setRequired(true)
 			.setMaxLength(1_000);
 
-		const confessionLabel = new LabelBuilder().setLabel('Confession').setTextInputComponent(confessionInput);
+		const confessionLabel = new LabelBuilder()
+			.setLabel(t('commands/confess:modal.label'))
+			.setTextInputComponent(confessionInput);
 
 		const modal = new ModalBuilder()
 			.setCustomId('create-confession-modal')
-			.setTitle('Create Confession')
+			.setTitle(t('commands/confess:modal.title'))
 			.addLabelComponents(confessionLabel);
 
 		await interaction.showModal(modal);
@@ -100,7 +105,7 @@ export class ConfessCommand extends Command {
 
 		if (await containsBlockedWord(interaction.guild.id, confession)) {
 			await modalSubmit.editReply({
-				embeds: [errorEmbed(`Your confession contains a word blocked by this server.`)],
+				embeds: [errorEmbed(t('commands/confess:blocked'))],
 			});
 			return;
 		}
@@ -110,7 +115,7 @@ export class ConfessCommand extends Command {
 
 		if (!(channel instanceof TextChannel)) {
 			await modalSubmit.editReply({
-				embeds: [errorEmbed(`The configured confession channel is unavailable.`)],
+				embeds: [errorEmbed(t('lib/confessions:channelUnavailable'))],
 			});
 			return;
 		}
@@ -125,7 +130,7 @@ export class ConfessCommand extends Command {
 
 		await modalSubmit.editReply({
 			embeds: [
-				successEmbed(`${settings.confessionApproval ? 'Confession submitted for approval.' : 'Confession sent.'}`),
+				successEmbed(settings.confessionApproval ? t('commands/confess:submitted') : t('commands/confess:sent')),
 			],
 		});
 	}

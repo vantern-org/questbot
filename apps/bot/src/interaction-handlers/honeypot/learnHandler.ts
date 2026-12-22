@@ -5,6 +5,7 @@
 import { InteractionHandler, InteractionHandlerTypes } from '@sapphire/framework';
 import { type ButtonInteraction, MessageFlags } from 'discord.js';
 import { HONEYPOT_LEARN_ID } from '#lib/honeypot.js';
+import { t } from '#lib/i18n.js';
 
 export class HoneypotLearnMoreHandler extends InteractionHandler {
 	public constructor(ctx: InteractionHandler.LoaderContext, options: InteractionHandler.Options) {
@@ -22,8 +23,7 @@ export class HoneypotLearnMoreHandler extends InteractionHandler {
 
 	public async run(interaction: ButtonInteraction) {
 		await interaction.reply({
-			content:
-				'This is to catch spammers and has been enabled by the server staff.\nAdmins are excluded from the honey pot.\n\n-# Powered by Quest.',
+			content: t('handlers/honeypot:learnMore'),
 			flags: MessageFlags.Ephemeral,
 		});
 	}

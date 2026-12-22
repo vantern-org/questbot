@@ -1,0 +1,7 @@
+{
+	"removed": "Your birthday has been removed.",
+	"invalidDay": "{{month}} doesn't have a day {{day}}.",
+	"noteEnabled": "I'll wish you a happy birthday in <#{{channelId}}> and in your DMs.",
+	"noteDisabled": "Birthday announcements are off in this server, so nothing will be posted here.\n...but don't worry! I will still wish you a happy birthday in your DMs.",
+	"set": "Your birthday is set to **{{date}}**.\n{{note}}"
+}

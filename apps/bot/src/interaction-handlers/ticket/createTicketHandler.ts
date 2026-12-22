@@ -17,6 +17,7 @@ import {
 	TextInputBuilder,
 	TextInputStyle,
 } from 'discord.js';
+import { t } from '#lib/i18n.js';
 import { getSettings, updateSettings } from '#lib/settings.js';
 import { createTicket, removeTicket, setTicketChannelId, TicketLimitError } from '#lib/tickets.js';
 
@@ -37,7 +38,7 @@ export class ButtonHandler extends InteractionHandler {
 	public async run(interaction: ButtonInteraction) {
 		if (!interaction.inGuild()) {
 			await interaction.reply({
-				content: `This button can only be used in a server.`,
+				content: t('common:buttonServerOnly'),
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -45,7 +46,7 @@ export class ButtonHandler extends InteractionHandler {
 
 		if (!interaction.guild) {
 			await interaction.reply({
-				content: `Failed to create ticket.`,
+				content: t('handlers/tickets:createFailed'),
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -57,11 +58,13 @@ export class ButtonHandler extends InteractionHandler {
 			.setRequired(true)
 			.setMaxLength(1_000);
 
-		const reasonLabel = new LabelBuilder().setLabel('Reason').setTextInputComponent(reasonInput);
+		const reasonLabel = new LabelBuilder()
+			.setLabel(t('handlers/tickets:createModal.reason'))
+			.setTextInputComponent(reasonInput);
 
 		const modal = new ModalBuilder()
 			.setCustomId('create-ticket-modal')
-			.setTitle('Create Ticket')
+			.setTitle(t('handlers/tickets:createModal.title'))
 			.addLabelComponents(reasonLabel);
 
 		await interaction.showModal(modal);
@@ -94,7 +97,7 @@ export class ButtonHandler extends InteractionHandler {
 		} catch (error) {
 			if (error instanceof TicketLimitError) {
 				await modalSubmit.reply({
-					content: `You can only have 3 open tickets at a time.`,
+					content: t('handlers/tickets:limit'),
 					flags: MessageFlags.Ephemeral,
 				});
 				return;
@@ -155,13 +158,13 @@ export class ButtonHandler extends InteractionHandler {
 		await setTicketChannelId(ticket.id, channel.id);
 
 		await modalSubmit.reply({
-			content: `Created ticket <#${channel.id}>!`,
+			content: t('handlers/tickets:created', { channelId: channel.id }),
 			flags: MessageFlags.Ephemeral,
 		});
 
 		const closeButton = new ButtonBuilder()
 			.setCustomId('remove-ticket')
-			.setLabel('Close Ticket')
+			.setLabel(t('handlers/tickets:closeButton'))
 			.setStyle(ButtonStyle.Danger);
 
 		const closeRow = new ActionRowBuilder<ButtonBuilder>().addComponents(closeButton);
@@ -169,7 +172,7 @@ export class ButtonHandler extends InteractionHandler {
 		const staffMention = staffRoleExists ? `<@&${staffRoleId}> ` : '';
 
 		await channel.send({
-			content: `${staffMention}<@${interaction.user.id}>, your ticket has been created!\n**Reason:** ${reason}`,
+			content: t('handlers/tickets:opened', { staffMention, userId: interaction.user.id, reason }),
 			components: [closeRow],
 			allowedMentions: {
 				users: [interaction.user.id],

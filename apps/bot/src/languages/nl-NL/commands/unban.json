@@ -1,0 +1,9 @@
+{
+	"noPermission": "Je hebt geen toestemming om leden te unbannen.",
+	"notBanned": "Die gebruiker is niet gebannen.",
+	"confirmButton": "Unban bevestigen",
+	"confirm": "Weet je zeker dat je <@{{userId}}> wilt unbannen met reden: {{reason}}?",
+	"dm": "Je ban in **{{guild}}** is opgeheven.\nReden: {{reason}}",
+	"success": "De ban van <@{{userId}}> is opgeheven met reden: {{reason}}",
+	"failed": "De ban van <@{{userId}}> kon niet worden opgeheven met reden: {{reason}}"
+}

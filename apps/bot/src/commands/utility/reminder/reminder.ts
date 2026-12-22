@@ -11,6 +11,7 @@ import {
 } from 'discord.js';
 import { containsBlockedWord } from '#lib/automod.js';
 import { parseDuration } from '#lib/duration.js';
+import { t } from '#lib/i18n.js';
 import { LimitError } from '#lib/limits.js';
 import { logger } from '#lib/logger.js';
 import { scheduleReminder, unscheduleReminder } from '#lib/reminderScheduler.js';
@@ -32,11 +33,7 @@ export class ReminderCommand extends Command {
 						.setName('add')
 						.setDescription('Set a new reminder.')
 						.addStringOption((option: SlashCommandStringOption) =>
-							option
-								.setName('duration')
-								.setDescription('When to remind you')
-								.setRequired(true)
-								.setMaxLength(20),
+							option.setName('duration').setDescription('When to remind you').setRequired(true).setMaxLength(20),
 						)
 						.addStringOption((option: SlashCommandStringOption) =>
 							option.setName('message').setDescription('What to remind you about').setRequired(true).setMaxLength(1000),
@@ -63,7 +60,7 @@ export class ReminderCommand extends Command {
 			const duration = parseDuration(durationStr);
 			if (duration === undefined || duration <= 0) {
 				await interaction.reply({
-					embeds: [errorEmbed(`Invalid duration.`)],
+					embeds: [errorEmbed(t('commands/reminder:invalidDuration'))],
 					flags: MessageFlags.Ephemeral,
 				});
 				return;
@@ -71,7 +68,7 @@ export class ReminderCommand extends Command {
 
 			if (duration > 31_536_000_000) {
 				await interaction.reply({
-					embeds: [errorEmbed(`Reminder cannot be longer than 1 year.`)],
+					embeds: [errorEmbed(t('commands/reminder:tooLong'))],
 					flags: MessageFlags.Ephemeral,
 				});
 				return;
@@ -79,7 +76,7 @@ export class ReminderCommand extends Command {
 
 			if (interaction.inCachedGuild() && (await containsBlockedWord(interaction.guild.id, message))) {
 				await interaction.reply({
-					embeds: [errorEmbed(`That reminder contains a word blocked by this server.`)],
+					embeds: [errorEmbed(t('commands/reminder:blocked'))],
 					flags: MessageFlags.Ephemeral,
 				});
 				return;
@@ -103,7 +100,7 @@ export class ReminderCommand extends Command {
 
 				const unix = Math.floor(remindAt.getTime() / 1000);
 				await interaction.reply({
-					embeds: [infoEmbed(`Reminder set to go off in <t:${unix}:R>. Message: ${message}\nID: \`${reminder.id}\``)],
+					embeds: [infoEmbed(t('commands/reminder:set', { unix, message, id: reminder.id }))],
 					allowedMentions: { parse: [] },
 				});
 				return;
@@ -127,7 +124,7 @@ export class ReminderCommand extends Command {
 
 			if (!reminder) {
 				await interaction.reply({
-					embeds: [errorEmbed(`No reminder found.`)],
+					embeds: [errorEmbed(t('commands/reminder:notFound'))],
 					flags: MessageFlags.Ephemeral,
 				});
 				return;
@@ -135,7 +132,7 @@ export class ReminderCommand extends Command {
 
 			if (reminder.userId !== interaction.user.id) {
 				await interaction.reply({
-					embeds: [errorEmbed(`You can't remove others' reminders.`)],
+					embeds: [errorEmbed(t('commands/reminder:notYours'))],
 					flags: MessageFlags.Ephemeral,
 				});
 				return;
@@ -144,7 +141,7 @@ export class ReminderCommand extends Command {
 			await removeReminder(id);
 			await unscheduleReminder(reminder);
 			await interaction.reply({
-				embeds: [successEmbed(`Reminder removed.`)],
+				embeds: [successEmbed(t('commands/reminder:removed'))],
 				flags: MessageFlags.Ephemeral,
 			});
 

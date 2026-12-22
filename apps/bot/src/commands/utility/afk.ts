@@ -6,6 +6,7 @@ import { Command } from '@sapphire/framework';
 import { MessageFlags, type SlashCommandBuilder, type SlashCommandStringOption } from 'discord.js';
 import { setAfk } from '#lib/afk.js';
 import { containsBlockedWord } from '#lib/automod.js';
+import { t } from '#lib/i18n.js';
 import { errorEmbed, successEmbed } from '#utils/embeds.js';
 
 export class AfkCommand extends Command {
@@ -34,7 +35,7 @@ export class AfkCommand extends Command {
 
 		if (message && (await containsBlockedWord(interaction.guild.id, message))) {
 			await interaction.reply({
-				embeds: [errorEmbed(`Your message contains a word that isn't allowed here.`)],
+				embeds: [errorEmbed(t('common:blockedWord'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -43,7 +44,7 @@ export class AfkCommand extends Command {
 		await setAfk(interaction.guild.id, interaction.guild.name, interaction.user.id, message);
 
 		await interaction.reply({
-			embeds: [successEmbed(`You are now AFK${message ? `: ${message}` : '.'}`)],
+			embeds: [successEmbed(message ? t('commands/afk:setWithMessage', { message }) : t('commands/afk:set'))],
 		});
 	}
 }

@@ -5,6 +5,7 @@
 import { Listener } from '@sapphire/framework';
 import { AuditLogEvent, Colors, EmbedBuilder, Events, type GuildMember } from 'discord.js';
 import { removeAfk } from '#lib/afk.js';
+import { t } from '#lib/i18n.js';
 import { logger } from '#lib/logger.js';
 import { getRecentAuditLogEntry, logEmbed } from '#lib/logging.js';
 import { unscheduleReminder } from '#lib/reminderScheduler.js';
@@ -33,20 +34,20 @@ export class GuildMemberRemoveListener extends Listener<typeof Events.GuildMembe
 		const kickEntry = await getRecentAuditLogEntry(member.guild, AuditLogEvent.MemberKick, member.id);
 
 		const embed = new EmbedBuilder()
-			.setTitle(kickEntry ? 'Member Kicked' : 'Member Left')
+			.setTitle(kickEntry ? t('logs:titles.memberKicked') : t('logs:titles.memberLeft'))
 			.setColor(kickEntry ? 0xff6962 : Colors.Grey)
 			.addFields(
-				{ name: 'Member', value: `${member.user.tag} (${member.id})`, inline: false },
-				{ name: 'Username', value: member.user.toString(), inline: true },
+				{ name: t('logs:fields.member'), value: `${member.user.tag} (${member.id})`, inline: false },
+				{ name: t('logs:fields.username'), value: member.user.toString(), inline: true },
 			)
 			.setTimestamp();
 
 		if (kickEntry?.executor) {
-			embed.addFields({ name: 'Moderator', value: `<@${kickEntry.executor.id}>`, inline: true });
+			embed.addFields({ name: t('logs:fields.moderator'), value: `<@${kickEntry.executor.id}>`, inline: true });
 		}
 
 		if (kickEntry?.reason) {
-			embed.addFields({ name: 'Reason', value: kickEntry.reason, inline: false });
+			embed.addFields({ name: t('logs:fields.reason'), value: kickEntry.reason, inline: false });
 		}
 
 		await logEmbed(member.guild, embed);

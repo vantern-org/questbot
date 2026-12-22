@@ -1,0 +1,19 @@
+{
+	"presets": {
+		"5m": "5 minuten",
+		"15m": "15 minuten",
+		"1h": "1 uur",
+		"3h": "3 uur",
+		"1d": "1 dag"
+	},
+	"notYours": "Je kan de reminders van anderen niet snoozen.",
+	"modal": {
+		"title": "Reminder snoozen",
+		"snoozeFor": "Snooze voor",
+		"custom": "Of een eigen duur (max 7d)",
+		"customPlaceholder": "2.5h"
+	},
+	"invalidDuration": "Kies een preset of voer een duur in tot 7d.",
+	"expired": "Deze reminder kan niet meer worden gesnoozed.",
+	"snoozed": "{{content}}\n-# gesnoozed, ik herinner je opnieuw <t:{{unix}}:R>"
+}

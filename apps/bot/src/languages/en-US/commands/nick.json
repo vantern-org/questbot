@@ -1,0 +1,9 @@
+{
+	"noPermission": "You do not have permission to manage nicknames.",
+	"owner": "You cannot change the server owner's nickname.",
+	"notManageable": "I cannot manage this member's nickname.",
+	"blocked": "That nickname contains a word blocked by this server.",
+	"set": "Set <@{{userId}}>'s nickname to **{{nickname}}**.",
+	"reset": "Reseted <@{{userId}}>'s nickname.",
+	"failed": "Failed to update <@{{userId}}>'s nickname."
+}

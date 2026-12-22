@@ -1,0 +1,70 @@
+{
+	"buttons": {
+		"yes": "Ja, zet het aan",
+		"skip": "Overslaan",
+		"next": "Volgende",
+		"skipFeature": "Deze functie overslaan",
+		"start": "Beginnen",
+		"yesShort": "Ja!",
+		"sendPanel": "Paneel versturen"
+	},
+	"intro": "**Serverinstallatie**\nDeze wizard helpt je stapsgewijs bij het instellen van de functies van de bot.\nJe kan later alles aanpassen via `/settings`.\n**Plaats de zojuist aangemaakte Quest rol bovenaan de rollenlijst!**",
+	"cancelled": "Installatie geannuleerd.",
+	"timedOut": "Installatie verlopen door tijdsoverschrijding.",
+	"clickNext": "Klik op **Volgende** wanneer je klaar bent.",
+	"selectChannel": "Selecteer een kanaal",
+	"selected": "geselecteerd",
+	"welcome": {
+		"title": "**Installatie (1/4) Welkomstberichten**",
+		"prompt": "Wil je welkomstberichten versturen wanneer iemand zich bij de server aansluit?",
+		"select": "Selecteer het kanaal voor welkomstberichten.",
+		"set": "Welkomstkanaal ingesteld op <#{{channelId}}>. Klik op **Volgende** om door te gaan.",
+		"enabled": "**Welkomstberichten** aangezet, kanaal: <#{{channelId}}>",
+		"skipped": "**Welkomstberichten** overgeslagen"
+	},
+	"tickets": {
+		"title": "**Installatie (2/4) Tickets**",
+		"prompt": "Wil je tickets aanzetten?",
+		"configure": "Stel het ticketsysteem hieronder in. De staff rol en het transcriptkanaal zijn optioneel.",
+		"categoryPlaceholder": "Selecteer een ticketcategorie (verplicht)",
+		"staffPlaceholder": "Selecteer een staff rol (optioneel)",
+		"transcriptPlaceholder": "Selecteer een transcriptkanaal (optioneel)",
+		"categorySet": "Ticketcategorie ingesteld op <#{{channelId}}>.",
+		"staffSet": "Staff rol ingesteld op <@&{{roleId}}>.",
+		"transcriptSet": "Transcriptkanaal ingesteld op <#{{channelId}}>.",
+		"enabled": "**Tickets** aangezet",
+		"skipped": "**Tickets** overgeslagen"
+	},
+	"panel": {
+		"title": "**Installatie (2/4) Ticketpaneel**",
+		"prompt": "Wil je het paneel voor het aanmaken van tickets in een kanaal plaatsen?",
+		"explain": "Leden klikken op een knop in dat kanaal om een ticket te openen.",
+		"select": "Selecteer het kanaal waarin het paneel voor het aanmaken van tickets moet worden geplaatst.",
+		"clickSend": "Klik op **Paneel versturen** wanneer je klaar bent.",
+		"set": "Het paneel wordt verstuurd in <#{{channelId}}>. Klik op **Paneel versturen** om het te posten.",
+		"message": "**Maak een ticket door op de knop hieronder te klikken!**"
+	},
+	"logging": {
+		"title": "**Installatie (3/4) Logging**",
+		"prompt": "Zou je server events (bans, kicks, verwijderde berichten, etc.) willen loggen in een kanaal?",
+		"select": "Selecteer het kanaal waar server events worden gelogd.",
+		"set": "Logkanaal ingesteld op <#{{channelId}}>. Klik op **Volgende** om door te gaan.",
+		"enabled": "**Logging** aangezet, kanaal: <#{{channelId}}>",
+		"skipped": "**Logging** overgeslagen"
+	},
+	"confessions": {
+		"title": "**Installatie (4/4) Confessies**",
+		"prompt": "Zou je confessies willen aanzetten?",
+		"select": "Selecteer een kanaal waar anonieme confessies worden gepost.",
+		"set": "Confessiekanaal ingesteld op <#{{channelId}}>. Klik op **Volgende** om door te gaan.",
+		"enabled": "**Confessies** aangezet, kanaal: <#{{channelId}}>",
+		"skipped": "**Confessies** overgeslagen"
+	},
+	"summary": {
+		"title": "**Dit is ingesteld:**",
+		"next": "**Wat nu?**",
+		"automod": "Gebruik `/automod add` om woorden te blokkeren in je server.",
+		"autorole": "Gebruik `/autorole add` om rollen automatisch te geven aan nieuwe leden.",
+		"settings": "Gebruik `/settings` om dit op elk moment aan te passen."
+	}
+}

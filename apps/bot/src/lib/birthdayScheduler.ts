@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import type { Client, Guild } from 'discord.js';
+import { t } from '#lib/i18n.js';
 import { getChannel } from '#utils/getChannel.js';
 import { getShardInfo, type ShardInfo } from '#utils/sharding.js';
 import { getAnnouncingGuilds, getBirthdaysOn } from './birthdays.js';
@@ -46,7 +47,7 @@ async function announceInGuilds(client: Client, shard: ShardInfo, day: number, m
 		for (const userId of memberIds) {
 			await channel
 				.send({
-					content: `🎂 Happy birthday <@${userId}>!`,
+					content: t('lib/birthdays:channel', { userId }),
 					allowedMentions: { users: [userId] },
 				})
 				.catch((err) => logger.error(err));
@@ -70,6 +71,6 @@ async function dmBirthdayPeople(client: Client, shard: ShardInfo, day: number, m
 	for (const birthday of await getBirthdaysOn(day, month, shard)) {
 		const user = await client.users.fetch(birthday.userId).catch(() => null);
 
-		await user?.send({ content: '🎂 Happy birthday! Hope you have a great day.' }).catch(() => {});
+		await user?.send({ content: t('lib/birthdays:dm') }).catch(() => {});
 	}
 }

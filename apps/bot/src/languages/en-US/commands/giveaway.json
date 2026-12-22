@@ -1,0 +1,32 @@
+{
+	"view": {
+		"statusEnded": "**Status:** Ended <t:{{unix}}:R>",
+		"statusActive": "**Status:** Active, ends <t:{{unix}}:R>",
+		"channel": "**Channel:** <#{{channelId}}>",
+		"jump": "[Jump to giveaway]({{link}})",
+		"search_one": "**Search:** `{{query}}` ({{count}} match)",
+		"search_other": "**Search:** `{{query}}` ({{count}} matches)",
+		"members": "**Members**",
+		"noMatches": "No entries match that search.",
+		"noEntries": "No entries yet.",
+		"title": "Giveaway Details"
+	},
+	"searchModal": {
+		"title": "Search Entries",
+		"label": "Username, nickname or user ID",
+		"placeholder": "username or id"
+	},
+	"noPermission": "You do not have permission to manage giveaways.",
+	"tooLong": "Giveaway duration cannot exceed 30 days.",
+	"cannotPost": "I can't post a giveaway in this channel.",
+	"blocked": "That prize contains a word blocked by this server.",
+	"postFailed": "Failed to post the giveaway. Please try again.",
+	"started": "Giveaway started for **{{prize}}**!\nMessage ID: `{{messageId}}`",
+	"notFound": "No giveaway found for that message.",
+	"alreadyEnded": "That giveaway has already ended.",
+	"ended": "Giveaway for **{{prize}}** ended.\nWinner(s): {{winners}}",
+	"deleted": "Giveaway for **{{prize}}** has been deleted.",
+	"notEnded": "That giveaway hasn't ended yet.",
+	"noEligible": "There are no other eligible entries to reroll.",
+	"rerolled": "Giveaway for **{{prize}}** rerolled.\nNew winner(s): {{winners}}"
+}

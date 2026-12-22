@@ -14,6 +14,7 @@ import {
 	StringSelectMenuBuilder,
 	StringSelectMenuOptionBuilder,
 } from 'discord.js';
+import { t } from '#lib/i18n.js';
 import { logger } from '#lib/logger.js';
 import { logSettingsChange } from '#lib/logging.js';
 import { getSettings, updateSettings } from '#lib/settings.js';
@@ -38,24 +39,24 @@ function isStaleInteractionError(error: unknown): error is { code: number } {
 function renderHome() {
 	const serverPicker = new StringSelectMenuBuilder()
 		.setCustomId('settings:home:server')
-		.setPlaceholder('Choose a module to configure')
+		.setPlaceholder(t('commands/settings:serverPlaceholder'))
 		.addOptions(
 			ServerSettingsModules.map((module) =>
 				new StringSelectMenuOptionBuilder()
-					.setLabel(module.label)
-					.setDescription(module.description)
+					.setLabel(t(module.label))
+					.setDescription(t(module.description))
 					.setValue(module.id),
 			),
 		);
 
 	const personalPicker = new StringSelectMenuBuilder()
 		.setCustomId('settings:home:personal')
-		.setPlaceholder('Choose a setting to configure')
+		.setPlaceholder(t('commands/settings:personalPlaceholder'))
 		.addOptions(
 			PersonalSettingsModules.map((module) =>
 				new StringSelectMenuOptionBuilder()
-					.setLabel(module.label)
-					.setDescription(module.description)
+					.setLabel(t(module.label))
+					.setDescription(t(module.description))
 					.setValue(module.id),
 			),
 		);
@@ -63,10 +64,10 @@ function renderHome() {
 	return {
 		components: [
 			card([
-				heading('Server settings', 'Configure a module for this server.'),
+				heading(t('commands/settings:serverHeading'), t('commands/settings:serverDescription')),
 				new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(serverPicker),
 				divider(),
-				heading('Personal settings', 'Choose a setting to view or change for yourself.'),
+				heading(t('commands/settings:personalHeading'), t('commands/settings:personalDescription')),
 				new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(personalPicker),
 			]),
 		],
@@ -80,7 +81,7 @@ function renderModule(module: SettingsModule, ctx: ModuleContext) {
 		components: [
 			card(
 				[
-					heading(module.label, module.description),
+					heading(t(module.label), t(module.description)),
 					divider(),
 					...(content.length ? [...content, divider()] : []),
 					backRow('settings:back', ...(module.actions?.(ctx) ?? [])),
@@ -121,7 +122,7 @@ export class SettingsCommand extends Command {
 	public override async chatInputRun(interaction: Command.ChatInputCommandInteraction) {
 		if (!interaction.inCachedGuild()) {
 			await interaction.reply({
-				embeds: [errorEmbed(`This command can only be used in a server.`)],
+				embeds: [errorEmbed(t('common:serverOnly'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -212,7 +213,7 @@ export class SettingsCommand extends Command {
 				try {
 					const ctx = await context();
 					await respond(i, current ? renderModule(current, ctx) : renderHome());
-					await fail('Something went wrong. Please try again.');
+					await fail(t('common:genericError'));
 				} catch (renderError) {
 					logger.debug(renderError);
 				}
@@ -221,7 +222,7 @@ export class SettingsCommand extends Command {
 
 		collector.on('end', async () => {
 			try {
-				await interaction.editReply({ components: [note('Settings closed. Run `/settings` to open it again.')] });
+				await interaction.editReply({ components: [note(t('commands/settings:closed'))] });
 			} catch (error) {
 				if (!isStaleInteractionError(error)) logger.error(error);
 			}

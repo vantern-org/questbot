@@ -14,6 +14,7 @@ import {
 	PermissionsBitField,
 } from 'discord.js';
 import ms, { type StringValue } from 'ms';
+import { t } from '#lib/i18n.js';
 import { logger } from '#lib/logger.js';
 import { logEmbed, truncate } from '#lib/logging.js';
 import { createWarn } from '#lib/warns.js';
@@ -44,7 +45,7 @@ export class WarnCommand extends Command {
 	public override async chatInputRun(interaction: Command.ChatInputCommandInteraction) {
 		if (!interaction.inCachedGuild()) {
 			await interaction.reply({
-				embeds: [errorEmbed(`This command can only be used in a server.`)],
+				embeds: [errorEmbed(t('common:serverOnly'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -54,21 +55,21 @@ export class WarnCommand extends Command {
 
 		if (!member.permissions.has(PermissionsBitField.Flags.ModerateMembers)) {
 			await interaction.reply({
-				embeds: [errorEmbed(`You do not have permission to warn members.`)],
+				embeds: [errorEmbed(t('commands/warn:noPermission'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
 		}
 
 		const targetMember = interaction.options.getMember('member') as GuildMember;
-		const reason = interaction.options.getString('reason') ?? 'No reason provided';
+		const reason = interaction.options.getString('reason') ?? t('common:noReason');
 		const durationStr = interaction.options.getString('duration') as StringValue;
 		const duration = durationStr ? ms(durationStr) : null;
 		const expiresAt = duration ? new Date(Date.now() + duration) : null;
 
 		if (durationStr && (typeof duration !== 'number' || Number.isNaN(duration))) {
 			await interaction.reply({
-				embeds: [errorEmbed(`Invalid duration format.`)],
+				embeds: [errorEmbed(t('common:invalidDuration'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -76,7 +77,7 @@ export class WarnCommand extends Command {
 
 		if (!targetMember) {
 			await interaction.reply({
-				embeds: [errorEmbed(`That user is not in this server.`)],
+				embeds: [errorEmbed(t('common:notInServer'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -84,7 +85,7 @@ export class WarnCommand extends Command {
 
 		if (targetMember.id === interaction.user.id) {
 			await interaction.reply({
-				embeds: [errorEmbed(`You cannot warn yourself.`)],
+				embeds: [errorEmbed(t('commands/warn:self'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -92,7 +93,7 @@ export class WarnCommand extends Command {
 
 		if (targetMember.id === interaction.guild.ownerId) {
 			await interaction.reply({
-				embeds: [errorEmbed(`You cannot warn the server owner.`)],
+				embeds: [errorEmbed(t('commands/warn:owner'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -100,7 +101,7 @@ export class WarnCommand extends Command {
 
 		if (member.roles.highest.position <= targetMember.roles.highest.position) {
 			await interaction.reply({
-				embeds: [errorEmbed(`You cannot moderate someone with a higher or equal role.`)],
+				embeds: [errorEmbed(t('common:higherRole'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -108,18 +109,24 @@ export class WarnCommand extends Command {
 
 		if (!targetMember.moderatable) {
 			await interaction.reply({
-				embeds: [errorEmbed(`I cannot warn this user.`)],
+				embeds: [errorEmbed(t('commands/warn:notWarnable'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
 		}
 
-		const confirm = new ButtonBuilder().setCustomId('confirm').setLabel('Confirm Warn').setStyle(ButtonStyle.Danger);
-		const cancel = new ButtonBuilder().setCustomId('cancel').setLabel('Cancel').setStyle(ButtonStyle.Secondary);
+		const confirm = new ButtonBuilder()
+			.setCustomId('confirm')
+			.setLabel(t('commands/warn:confirmButton'))
+			.setStyle(ButtonStyle.Danger);
+		const cancel = new ButtonBuilder()
+			.setCustomId('cancel')
+			.setLabel(t('common:buttons.cancel'))
+			.setStyle(ButtonStyle.Secondary);
 		const row = new ActionRowBuilder<ButtonBuilder>().addComponents(cancel, confirm);
 
 		const response = await interaction.reply({
-			embeds: [infoEmbed(`Are you sure you want to warn <@${targetMember.user.id}> with reason: ${reason}?`)],
+			embeds: [infoEmbed(t('commands/warn:confirm', { userId: targetMember.user.id, reason }))],
 			allowedMentions: { parse: [], users: [targetMember.user.id] },
 			components: [row],
 			withResponse: true,
@@ -134,7 +141,7 @@ export class WarnCommand extends Command {
 
 			if (!confirmation) {
 				await interaction.editReply({
-					embeds: [errorEmbed(`No response within a minute or errored.`)],
+					embeds: [errorEmbed(t('common:noResponse'))],
 					components: [],
 				});
 				return;
@@ -155,23 +162,29 @@ export class WarnCommand extends Command {
 						);
 						await targetMember
 							.send(
-								`You have been warned in **${interaction.guild.name}**.\nReason: ${reason}${expiresAt ? `\nExpires: <t:${Math.floor(expiresAt.getTime() / 1000)}:R>` : ''}`,
+								expiresAt
+									? t('commands/warn:dmExpires', {
+											guild: interaction.guild.name,
+											reason,
+											unix: Math.floor(expiresAt.getTime() / 1000),
+										})
+									: t('commands/warn:dm', { guild: interaction.guild.name, reason }),
 							)
 							.catch(() => {});
 
 						const logEntry = new EmbedBuilder()
-							.setTitle('Member Warned')
+							.setTitle(t('logs:titles.memberWarned'))
 							.setColor(0xfac898)
 							.addFields(
-								{ name: 'Member', value: `<@${targetMember.id}>`, inline: true },
-								{ name: 'Moderator', value: `<@${interaction.user.id}>`, inline: true },
-								{ name: 'Reason', value: truncate(reason) || '-', inline: false },
+								{ name: t('logs:fields.member'), value: `<@${targetMember.id}>`, inline: true },
+								{ name: t('logs:fields.moderator'), value: `<@${interaction.user.id}>`, inline: true },
+								{ name: t('logs:fields.reason'), value: truncate(reason) || '-', inline: false },
 							)
 							.setTimestamp();
 
 						if (expiresAt) {
 							logEntry.addFields({
-								name: 'Expires',
+								name: t('logs:fields.expires'),
 								value: `<t:${Math.floor(expiresAt.getTime() / 1000)}:R>`,
 								inline: true,
 							});
@@ -180,18 +193,18 @@ export class WarnCommand extends Command {
 						await logEmbed(interaction.guild, logEntry);
 					},
 					{
-						success: successEmbed(`<@${targetMember.id}> has been warned with reason: ${reason}`),
-						error: errorEmbed(`Failed to warn <@${targetMember.id}>`),
+						success: successEmbed(t('commands/warn:success', { userId: targetMember.id, reason })),
+						error: errorEmbed(t('commands/warn:failed', { userId: targetMember.id })),
 						allowedMentions: { parse: [], users: [targetMember.user.id] },
 					},
 				);
 			} else if (confirmation.customId === 'cancel') {
-				await confirmation.update({ embeds: [infoEmbed(`Cancelled.`)], components: [] });
+				await confirmation.update({ embeds: [infoEmbed(t('common:cancelled'))], components: [] });
 			}
 		} catch (err) {
 			logger.error(err);
 			await interaction.editReply({
-				embeds: [errorEmbed(`No response within a minute or errored.`)],
+				embeds: [errorEmbed(t('common:noResponse'))],
 				components: [],
 			});
 		}

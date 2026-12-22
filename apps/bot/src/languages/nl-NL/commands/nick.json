@@ -1,0 +1,9 @@
+{
+	"noPermission": "Je hebt geen toestemming om nicknames te beheren.",
+	"owner": "Je kan de nickname van de server owner niet wijzigen.",
+	"notManageable": "Ik kan de nickname van dit lid niet wijzigen.",
+	"blocked": "Die nickname bevat een woord dat geblokkeerd is in deze server.",
+	"set": "De nickname van <@{{userId}}> is gewijzigd naar **{{nickname}}**.",
+	"reset": "De nickname van <@{{userId}}> is gereset.",
+	"failed": "De nickname van <@{{userId}}> kon niet worden gewijzigd."
+}

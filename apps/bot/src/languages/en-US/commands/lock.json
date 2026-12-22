@@ -1,0 +1,9 @@
+{
+	"cannotLock": "This channel cannot be locked.",
+	"noPermission": "You do not have permission to lock this channel.",
+	"lockedByLockdown": "This channel is already locked by the server wide lockdown.",
+	"alreadyLocked": "This channel is already locked.",
+	"auditReason": "Locked by {{tag}}",
+	"failed": "Failed to lock this channel.",
+	"success": "Channel locked."
+}
