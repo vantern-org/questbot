@@ -4,7 +4,6 @@
 
 import { ButtonBuilder, ButtonStyle } from 'discord.js';
 import { createHoneypot, deleteHoneypot } from '#lib/honeypot.js';
-import { t } from '#lib/i18n.js';
 import { logger } from '#lib/logger.js';
 import { channelExists } from '../shared.js';
 import { actionId, type SettingsModule } from '../types.js';
@@ -16,7 +15,7 @@ export const HoneypotModule: SettingsModule = {
 
 	active: ({ guild, settings }) => channelExists(guild, settings.honeypotChannelId),
 
-	actions: ({ guild, settings }) => [
+	actions: ({ guild, settings, t }) => [
 		channelExists(guild, settings.honeypotChannelId)
 			? new ButtonBuilder()
 					.setCustomId(actionId('honeypot', 'delete'))
@@ -33,7 +32,7 @@ export const HoneypotModule: SettingsModule = {
 			await i.deferUpdate();
 
 			if (channelExists(ctx.guild, ctx.settings.honeypotChannelId)) {
-				return { error: t('settingsModules:honeypot.errors.exists') };
+				return { error: ctx.t('settingsModules:honeypot.errors.exists') };
 			}
 
 			const channel = await createHoneypot(ctx.guild).catch((err) => {
@@ -42,7 +41,7 @@ export const HoneypotModule: SettingsModule = {
 			});
 
 			if (!channel) {
-				return { error: t('settingsModules:honeypot.errors.createFailed') };
+				return { error: ctx.t('settingsModules:honeypot.errors.createFailed') };
 			}
 
 			return { settings: await ctx.apply({ honeypotChannelId: channel.id }) };

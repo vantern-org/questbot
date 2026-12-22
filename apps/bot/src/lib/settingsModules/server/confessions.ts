@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { ActionRowBuilder, ChannelType, StringSelectMenuBuilder, StringSelectMenuOptionBuilder } from 'discord.js';
-import { t } from '#lib/i18n.js';
 import { channelPicker, text } from '#utils/panels.js';
 import { toggleModule } from '../shared.js';
 import { actionId, type SettingsModule } from '../types.js';
@@ -41,7 +40,7 @@ export const ConfessionsModule: SettingsModule = {
 	...ConfessionsBase,
 
 	body: (ctx) => {
-		const { guild, settings } = ctx;
+		const { guild, settings, t } = ctx;
 
 		return [
 			...(ConfessionsBase.body?.(ctx) ?? []),

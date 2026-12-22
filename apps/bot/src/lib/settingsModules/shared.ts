@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { ChannelType, type Guild } from 'discord.js';
-import { t } from '#lib/i18n.js';
 import type { ServerSettings } from '#lib/settings.js';
 import { channelPicker, text, toggleButton } from '#utils/panels.js';
 import { actionId, type SettingsModule } from './types.js';
@@ -41,11 +40,15 @@ export function toggleModule(options: ToggleModuleOptions): SettingsModule {
 
 		active: ({ settings }) => Boolean(settings[enabledKey]),
 
-		actions: ({ settings }) => [
-			toggleButton({ enable: actionId(id, 'enable'), disable: actionId(id, 'disable') }, Boolean(settings[enabledKey])),
+		actions: ({ settings, t }) => [
+			toggleButton(
+				t,
+				{ enable: actionId(id, 'enable'), disable: actionId(id, 'disable') },
+				Boolean(settings[enabledKey]),
+			),
 		],
 
-		body: ({ guild, settings }) => {
+		body: ({ guild, settings, t }) => {
 			if (!channel) return [];
 
 			return [

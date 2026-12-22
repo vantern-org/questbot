@@ -11,14 +11,21 @@ import {
 	type MessageComponentInteraction,
 	MessageFlags,
 	PermissionFlagsBits,
+	type PermissionsBitField,
 	StringSelectMenuBuilder,
 	StringSelectMenuOptionBuilder,
 } from 'discord.js';
-import { t } from '#lib/i18n.js';
+import { type Translator, userTranslator } from '#lib/i18n.js';
 import { logger } from '#lib/logger.js';
 import { logSettingsChange } from '#lib/logging.js';
-import { getSettings, updateSettings } from '#lib/settings.js';
-import { getSettingsModule, PersonalSettingsModules, ServerSettingsModules } from '#lib/settingsModules/index.js';
+import { getPersonalSettings, type PersonalSettings, updatePersonalSettings } from '#lib/personalSettings.js';
+import { getSettings, type ServerSettings, updateSettings } from '#lib/settings.js';
+import {
+	getPersonalModule,
+	getServerModule,
+	PersonalSettingsModules,
+	ServerSettingsModules,
+} from '#lib/settingsModules/index.js';
 import type { ModuleContext, SettingsModule } from '#lib/settingsModules/types.js';
 import { createSessionCollector } from '#utils/collectors.js';
 import { Colors, errorEmbed } from '#utils/embeds.js';
@@ -36,7 +43,16 @@ function isStaleInteractionError(error: unknown): error is { code: number } {
 	);
 }
 
-function renderHome() {
+interface SettingsStore<S> {
+	read(): Promise<S>;
+	write(before: S, patch: Partial<S>): Promise<S>;
+}
+
+function isAdmin(interaction: { memberPermissions: Readonly<PermissionsBitField> | null }) {
+	return interaction.memberPermissions?.has(PermissionFlagsBits.Administrator) ?? false;
+}
+
+function renderHome(t: Translator, admin: boolean) {
 	const serverPicker = new StringSelectMenuBuilder()
 		.setCustomId('settings:home:server')
 		.setPlaceholder(t('commands/settings:serverPlaceholder'))
@@ -64,9 +80,13 @@ function renderHome() {
 	return {
 		components: [
 			card([
-				heading(t('commands/settings:serverHeading'), t('commands/settings:serverDescription')),
-				new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(serverPicker),
-				divider(),
+				...(admin
+					? [
+							heading(t('commands/settings:serverHeading'), t('commands/settings:serverDescription')),
+							new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(serverPicker),
+							divider(),
+						]
+					: []),
 				heading(t('commands/settings:personalHeading'), t('commands/settings:personalDescription')),
 				new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(personalPicker),
 			]),
@@ -74,7 +94,8 @@ function renderHome() {
 	};
 }
 
-function renderModule(module: SettingsModule, ctx: ModuleContext) {
+function renderModule<S>(module: SettingsModule<S>, ctx: ModuleContext<S>) {
+	const { t } = ctx;
 	const content = module.body?.(ctx) ?? [];
 
 	return {
@@ -84,7 +105,7 @@ function renderModule(module: SettingsModule, ctx: ModuleContext) {
 					heading(t(module.label), t(module.description)),
 					divider(),
 					...(content.length ? [...content, divider()] : []),
-					backRow('settings:back', ...(module.actions?.(ctx) ?? [])),
+					backRow(t, 'settings:back', ...(module.actions?.(ctx) ?? [])),
 				],
 				module.active(ctx) ? Colors.success : undefined,
 			),
@@ -114,12 +135,13 @@ export class SettingsCommand extends Command {
 			builder
 				.setName('settings')
 				.setDescription("Configure the bot's settings.")
-				.setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
 				.setContexts(InteractionContextType.Guild),
 		);
 	}
 
 	public override async chatInputRun(interaction: Command.ChatInputCommandInteraction) {
+		let t = await userTranslator(interaction);
+
 		if (!interaction.inCachedGuild()) {
 			await interaction.reply({
 				embeds: [errorEmbed(t('common:serverOnly'))],
@@ -128,10 +150,11 @@ export class SettingsCommand extends Command {
 			return;
 		}
 
-		const { guild, guildId } = interaction;
+		const { guild, guildId, user } = interaction;
+		let admin = isAdmin(interaction);
 
 		const response = await interaction.reply({
-			...renderHome(),
+			...renderHome(t, admin),
 			flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2,
 			withResponse: true,
 		});
@@ -139,17 +162,31 @@ export class SettingsCommand extends Command {
 		const message = response.resource?.message;
 		if (!message) return;
 
-		const collector = createSessionCollector(
-			message,
-			(i) =>
-				i.user.id === interaction.user.id && (i.memberPermissions?.has(PermissionFlagsBits.Administrator) ?? false),
-		);
+		const collector = createSessionCollector(message, (i) => i.user.id === user.id);
 
-		let current: SettingsModule | null = null;
+		const serverStore: SettingsStore<ServerSettings> = {
+			read: () => getSettings(guildId),
+			write: async (before, patch) => {
+				const next = await updateSettings(guildId, guild.name, patch);
+				await logSettingsChange(guild, user, before, next);
+				return next;
+			},
+		};
 
-		const context = async (): Promise<ModuleContext> => ({ guild, settings: await getSettings(guildId) });
+		const personalStore: SettingsStore<PersonalSettings> = {
+			read: () => getPersonalSettings(user.id),
+			write: (_before, patch) => updatePersonalSettings(user.id, patch),
+		};
 
-		const respond = async (i: MessageComponentInteraction, payload: ReturnType<typeof renderModule>) => {
+		const home = async () => renderHome(t, admin);
+		const page =
+			<S>(module: SettingsModule<S>, store: SettingsStore<S>) =>
+			async () =>
+				renderModule(module, { guild, settings: await store.read(), t });
+
+		let render: () => Promise<ReturnType<typeof renderHome>> = home;
+
+		const respond = async (i: MessageComponentInteraction, payload: ReturnType<typeof renderHome>) => {
 			if (i.replied || i.deferred) await interaction.editReply(payload);
 			else await i.update(payload);
 		};
@@ -161,46 +198,55 @@ export class SettingsCommand extends Command {
 			});
 		};
 
-		const route = async (i: MessageComponentInteraction) => {
-			if (i.customId === 'settings:back') {
-				current = null;
-				await i.update(renderHome());
-				return;
-			}
-
-			if (i.customId.startsWith('settings:home:') && i.isStringSelectMenu()) {
-				current = getSettingsModule(i.values[0]) ?? null;
-				const ctx = await context();
-				await i.update(current ? renderModule(current, ctx) : renderHome());
-				return;
-			}
-
-			const [, moduleId, action] = i.customId.split(':');
-			const module = getSettingsModule(moduleId);
-
-			if (!module || !action) {
-				await i.deferUpdate();
-				return;
-			}
-
-			current = module;
-			const ctx = await context();
+		const run = async <S>(
+			i: MessageComponentInteraction,
+			action: string,
+			module: SettingsModule<S>,
+			store: SettingsStore<S>,
+		) => {
+			render = page(module, store);
+			const settings = await store.read();
 
 			const result = await module.handle(i, action, {
-				...ctx,
-				apply: async (patch) => {
-					const next = await updateSettings(guildId, guild.name, patch);
-
-					await logSettingsChange(guild, i.user, ctx.settings, next);
-
-					return next;
-				},
+				guild,
+				settings,
+				t,
+				apply: (patch) => store.write(settings, patch),
 			});
 
 			if (!result) return;
 
-			await respond(i, renderModule(module, { guild, settings: result.settings ?? ctx.settings }));
+			t = await userTranslator(interaction); // they might have just changed their language
+			await respond(i, renderModule(module, { guild, settings: result.settings ?? settings, t }));
 			if (result.error) await fail(result.error);
+		};
+
+		const route = async (i: MessageComponentInteraction) => {
+			admin = isAdmin(i);
+
+			if (i.customId === 'settings:back') {
+				render = home;
+				await i.update(await render());
+				return;
+			}
+
+			const picked = i.customId.startsWith('settings:home:') && i.isStringSelectMenu() ? i.values[0] : null;
+			const [, moduleId, action] = i.customId.split(':');
+
+			const serverModule = admin ? getServerModule(picked ?? moduleId) : undefined;
+			const personalModule = getPersonalModule(picked ?? moduleId);
+
+			if (!picked && action) {
+				if (serverModule) return run(i, action, serverModule, serverStore);
+				if (personalModule) return run(i, action, personalModule, personalStore);
+			}
+
+			// goes home if they lost admin while it was open
+			if (serverModule) render = page(serverModule, serverStore);
+			else if (personalModule) render = page(personalModule, personalStore);
+			else render = home;
+
+			await i.update(await render());
 		};
 
 		collector.on('collect', async (i) => {
@@ -211,8 +257,7 @@ export class SettingsCommand extends Command {
 				logger.error(error);
 
 				try {
-					const ctx = await context();
-					await respond(i, current ? renderModule(current, ctx) : renderHome());
+					await respond(i, await render());
 					await fail(t('common:genericError'));
 				} catch (renderError) {
 					logger.debug(renderError);
@@ -228,6 +273,6 @@ export class SettingsCommand extends Command {
 			}
 		});
 
-		await normalizeTicketSettings(guild);
+		if (admin) await normalizeTicketSettings(guild);
 	}
 }

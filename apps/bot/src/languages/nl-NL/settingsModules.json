@@ -1,5 +1,13 @@
 {
 	"channelHeading": "**Kanaal**",
+	"personalLanguage": {
+		"label": "Taal",
+		"description": "Kies de taal die ik gebruik voor DM's en privéberichten.",
+		"automatic": {
+			"label": "Automatisch",
+			"description": "Je Discord taal."
+		}
+	},
 	"haiku": {
 		"label": "Haiku",
 		"description": "Reageer wanneer een bericht een haiku vormt."

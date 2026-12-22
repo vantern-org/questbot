@@ -3,8 +3,46 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { container } from '@sapphire/framework';
+import { logger } from './logger.js';
+import { getPersonalSettings } from './personalSettings.js';
 
 export const DEFAULT_LOCALE = 'en-US';
+
+// names are shown in their own langauge so they can easily find their own
+export const LANGUAGES = {
+	'en-US': 'English',
+	'nl-NL': 'Nederlands',
+} as const;
+
+export type Language = keyof typeof LANGUAGES;
+
+export type Translator = (key: string, vars?: Record<string, unknown>) => string;
+
+// discord has its own locale codes
+const DISCORD_LOCALES: Record<string, Language> = {
+	'en-US': 'en-US',
+	'en-GB': 'en-US',
+	nl: 'nl-NL',
+};
+
+export function isLanguage(value: unknown): value is Language {
+	return typeof value === 'string' && Object.hasOwn(LANGUAGES, value);
+}
+
+// for stuff everyone sees
+export function translator(language: Language): Translator {
+	return (key, vars = {}) => container.i18n.format(language, key, undefined, vars);
+}
+
+// for stuff only the user sees
+export async function userTranslator(interaction: { user: { id: string }; locale: string }): Promise<Translator> {
+	const settings = await getPersonalSettings(interaction.user.id).catch((err) => {
+		logger.error(err);
+		return null;
+	});
+
+	return translator(settings?.language ?? DISCORD_LOCALES[interaction.locale] ?? DEFAULT_LOCALE);
+}
 
 export function t(key: string, vars: Record<string, unknown> = {}): string {
 	return container.i18n.format(DEFAULT_LOCALE, key, undefined, vars);

@@ -95,6 +95,15 @@ model Server {
   @@map("server")
 }
 
+model UserSettings {
+  id        String   @id // discord user id
+  settings  Json     @default("{}")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("user_settings")
+}
+
 model Warn {
   id          String    @id @default(cuid())
   guildId     String

@@ -29,14 +29,14 @@ export const TicketsModule: SettingsModule = {
 
 	active: configured,
 
-	actions: () => [
+	actions: ({ t }) => [
 		new ButtonBuilder()
 			.setCustomId(actionId('tickets', 'sendPanel'))
 			.setLabel(t('settingsModules:tickets.sendPanel'))
 			.setStyle(ButtonStyle.Primary),
 	],
 
-	body: ({ guild, settings }) => [
+	body: ({ guild, settings, t }) => [
 		text(t('settingsModules:tickets.categoryHeading')),
 		channelPicker(
 			actionId('tickets', 'category'),
@@ -78,11 +78,11 @@ export const TicketsModule: SettingsModule = {
 			await i.showModal(
 				new ModalBuilder()
 					.setCustomId(modalId)
-					.setTitle(t('settingsModules:tickets.panelModal.title'))
+					.setTitle(ctx.t('settingsModules:tickets.panelModal.title'))
 					.addLabelComponents(
 						new LabelBuilder()
-							.setLabel(t('settingsModules:tickets.panelModal.channel'))
-							.setDescription(t('settingsModules:tickets.panelModal.channelDescription'))
+							.setLabel(ctx.t('settingsModules:tickets.panelModal.channel'))
+							.setDescription(ctx.t('settingsModules:tickets.panelModal.channelDescription'))
 							.setChannelSelectMenuComponent(
 								new ChannelSelectMenuBuilder()
 									.setCustomId('channel')
@@ -111,9 +111,10 @@ export const TicketsModule: SettingsModule = {
 				!me ||
 				!channel.permissionsFor(me).has([PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages])
 			) {
-				return { error: t('settingsModules:tickets.cannotSend') };
+				return { error: ctx.t('settingsModules:tickets.cannotSend') };
 			}
 
+			// everyone sees this so it doesn't use their personal language
 			await channel.send({
 				flags: MessageFlags.IsComponentsV2,
 				components: [
@@ -134,7 +135,7 @@ export const TicketsModule: SettingsModule = {
 			});
 
 			await submitted.followUp({
-				embeds: [successEmbed(t('settingsModules:tickets.panelSent', { channel: `${channel}` }))],
+				embeds: [successEmbed(ctx.t('settingsModules:tickets.panelSent', { channel: `${channel}` }))],
 				flags: MessageFlags.Ephemeral,
 			});
 

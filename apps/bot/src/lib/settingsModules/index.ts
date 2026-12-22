@@ -2,6 +2,8 @@
 // Copyright(C) 2026 Vantern
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import type { PersonalSettings } from '#lib/personalSettings.js';
+import { PersonalLanguageModule } from './personal/language.js';
 import { AutoPublisherModule } from './server/autoPublisher.js';
 import { BirthdaysModule } from './server/birthdays.js';
 import { ConfessionsModule } from './server/confessions.js';
@@ -27,8 +29,12 @@ export const ServerSettingsModules: SettingsModule[] = [
 ];
 
 // order of settings in dropdown
-export const PersonalSettingsModules: SettingsModule[] = [];
+export const PersonalSettingsModules: SettingsModule<PersonalSettings>[] = [PersonalLanguageModule];
 
-export function getSettingsModule(id: string | undefined) {
-	return [...ServerSettingsModules, ...PersonalSettingsModules].find((module) => module.id === id);
+export function getServerModule(id: string | undefined) {
+	return ServerSettingsModules.find((module) => module.id === id);
+}
+
+export function getPersonalModule(id: string | undefined) {
+	return PersonalSettingsModules.find((module) => module.id === id);
 }

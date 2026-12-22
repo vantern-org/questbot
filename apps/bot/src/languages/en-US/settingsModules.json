@@ -1,5 +1,13 @@
 {
 	"channelHeading": "**Channel**",
+	"personalLanguage": {
+		"label": "Language",
+		"description": "Choose the language I use for DMs and private replies.",
+		"automatic": {
+			"label": "Automatic",
+			"description": "Your Discord language."
+		}
+	},
 	"haiku": {
 		"label": "Haiku",
 		"description": "Reply when a message forms a haiku."
