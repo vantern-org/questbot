@@ -1,0 +1,4 @@
+{
+	"set": "Ahora estás AFK.",
+	"setWithMessage": "Ahora estás AFK: {{message}}"
+}

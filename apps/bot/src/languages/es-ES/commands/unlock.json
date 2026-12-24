@@ -1,0 +1,9 @@
+{
+	"cannotUnlock": "Este canal no se puede desbloquear.",
+	"noPermission": "No tienes permiso para desbloquear este canal.",
+	"lockedByLockdown": "Este canal está bloqueado por el bloqueo de todo el servidor. Usa `/unlockdown` para desbloquear el servidor entero.",
+	"notLocked": "Este canal no está bloqueado.",
+	"auditReason": "Desbloqueado por {{tag}}",
+	"failed": "No se ha podido desbloquear este canal.",
+	"success": "Canal desbloqueado."
+}

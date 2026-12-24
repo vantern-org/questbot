@@ -1,0 +1,4 @@
+{
+	"message": "¡Te damos la bienvenida a **{{guild}}**, <@{{userId}}>!",
+	"missingPermissions": "No he podido enviar un mensaje de bienvenida en **{{guild}}** porque me faltan permisos en <#{{channelId}}>. ¡Asegúrate de que tengo permiso para enviar mensajes ahí!"
+}

@@ -1,0 +1,11 @@
+{
+	"noDns": "No hay registros DNS para {{hostname}}",
+	"blockedRange": "Rango de direcciones bloqueado para {{hostname}}",
+	"timeout": "Se ha agotado el tiempo de la solicitud.",
+	"requestFailed": "La solicitud ha fallado.",
+	"httpsRequired": "Se requiere HTTPS.",
+	"portNotAllowed": "Solo se permite el puerto 443.",
+	"tooLarge": "La respuesta supera el tamaño máximo.",
+	"invalidUrl": "URL no válida.",
+	"tooManyRedirects": "Demasiadas redirecciones."
+}

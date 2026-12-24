@@ -1,0 +1,14 @@
+{
+	"noPermission": "No tienes permiso para silenciar miembros.",
+	"durationTooLong": "La duración del silencio no puede superar los 180 días.",
+	"self": "No puedes silenciarte.",
+	"owner": "No puedes silenciar al propietario del servidor.",
+	"notMutable": "No puedo silenciar a este usuario.",
+	"confirmButton": "Confirmar silencio",
+	"confirm": "¿Seguro que quieres silenciar a <@{{userId}}> con el motivo: {{reason}}?",
+	"dm": "Se te ha silenciado en **{{guild}}**.\nMotivo: {{reason}}",
+	"dmExpires": "Se te ha silenciado en **{{guild}}**.\nMotivo: {{reason}}\nCaduca: <t:{{unix}}:R>",
+	"success": "Se ha silenciado a <@{{userId}}> con el motivo: {{reason}}",
+	"successExpires": "Se ha silenciado a <@{{userId}}> con el motivo: {{reason}}\nCaduca: <t:{{unix}}:R>",
+	"failed": "No se ha podido silenciar a <@{{userId}}> con el motivo: {{reason}}"
+}

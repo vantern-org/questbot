@@ -1,0 +1,14 @@
+{
+	"rolesNone": "Ninguno",
+	"rolesMore": "{{roles}} +{{remaining}} más",
+	"fetchFailed": "No se ha podido obtener ese usuario, inténtalo de nuevo.",
+	"noBanner": "¡**{{name}}** no tiene banner!",
+	"info": {
+		"username": "**Nombre de usuario:** {{username}}",
+		"usernameBot": "**Nombre de usuario:** {{username}} (bot)",
+		"created": "**Cuenta creada:** <t:{{created}}:D> (<t:{{created}}:R>)",
+		"nickname": "**Apodo:** {{nickname}}",
+		"joined": "**Se unió:** <t:{{joined}}:D> (<t:{{joined}}:R>)",
+		"roles": "**Roles:**\n{{roles}}"
+	}
+}

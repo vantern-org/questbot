@@ -1,0 +1,10 @@
+{
+	"noAccess": "No puedo acceder a los mensajes del canal.",
+	"noPermission": "No tienes permiso para gestionar mensajes.",
+	"conflictingFilters": "Los filtros bots y users no se pueden activar a la vez.",
+	"purging": "Eliminando {{amount}} mensajes...",
+	"progress": "{{deleted}}/{{amount}} mensajes eliminados.",
+	"logTitle": "Mensajes eliminados",
+	"success": "Se han eliminado {{deleted}} mensajes correctamente.",
+	"failed": "Se ha producido un error al eliminar los mensajes."
+}

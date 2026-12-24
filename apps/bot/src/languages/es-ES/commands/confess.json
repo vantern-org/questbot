@@ -1,0 +1,13 @@
+{
+	"disabled": "Las confesiones están desactivadas en este servidor.",
+	"notConfigured": "Las confesiones no están configuradas en este servidor.",
+	"blacklisted": "No puedes enviar confesiones porque estás en la lista negra.",
+	"blacklistedReason": "No puedes enviar confesiones porque estás en la lista negra. Motivo: {{reason}}.",
+	"modal": {
+		"title": "Crear confesión",
+		"label": "Confesión"
+	},
+	"blocked": "Tu confesión contiene una palabra bloqueada por este servidor.",
+	"submitted": "Confesión enviada para su aprobación.",
+	"sent": "Confesión enviada."
+}

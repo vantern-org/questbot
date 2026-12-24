@@ -1,0 +1,32 @@
+{
+	"view": {
+		"statusEnded": "**Estado:** Terminado <t:{{unix}}:R>",
+		"statusActive": "**Estado:** Activo, termina <t:{{unix}}:R>",
+		"channel": "**Canal:** <#{{channelId}}>",
+		"jump": "[Ir al sorteo]({{link}})",
+		"search_one": "**Búsqueda:** `{{query}}` ({{count}} resultado)",
+		"search_other": "**Búsqueda:** `{{query}}` ({{count}} resultados)",
+		"members": "**Participantes**",
+		"noMatches": "Ningún participante coincide con esa búsqueda.",
+		"noEntries": "Aún no hay participantes.",
+		"title": "Detalles del sorteo"
+	},
+	"searchModal": {
+		"title": "Buscar participantes",
+		"label": "Nombre de usuario, apodo o ID de usuario",
+		"placeholder": "nombre de usuario o id"
+	},
+	"noPermission": "No tienes permiso para gestionar sorteos.",
+	"tooLong": "El sorteo no puede durar más de 30 días.",
+	"cannotPost": "No puedo publicar un sorteo en este canal.",
+	"blocked": "Ese premio contiene una palabra bloqueada por este servidor.",
+	"postFailed": "No se ha podido publicar el sorteo. Inténtalo de nuevo.",
+	"started": "¡Ha empezado el sorteo de **{{prize}}**!\nID del mensaje: `{{messageId}}`",
+	"notFound": "No se ha encontrado ningún sorteo para ese mensaje.",
+	"alreadyEnded": "Ese sorteo ya ha terminado.",
+	"ended": "El sorteo de **{{prize}}** ha terminado.\nGanador(es): {{winners}}",
+	"deleted": "Se ha eliminado el sorteo de **{{prize}}**.",
+	"notEnded": "Ese sorteo aún no ha terminado.",
+	"noEligible": "No hay más participantes válidos para volver a sortear.",
+	"rerolled": "Se ha vuelto a sortear **{{prize}}**.\nNuevo(s) ganador(es): {{winners}}"
+}

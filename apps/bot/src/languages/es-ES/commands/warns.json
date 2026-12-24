@@ -1,0 +1,7 @@
+{
+	"noPermission": "No tienes permiso para ver las advertencias de otros miembros.",
+	"none": "<@{{userId}}> no tiene advertencias activas.",
+	"never": "Nunca",
+	"line": "**{{reason}}** por <@{{moderatorId}}>\n<t:{{created}}:R> Caduca: {{expires}} `{{warnId}}`",
+	"header": "{{count}} advertencia(s) activa(s) de <@{{userId}}>:\n{{lines}}"
+}

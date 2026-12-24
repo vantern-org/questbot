@@ -1,0 +1,7 @@
+{
+	"removed": "Se ha eliminado tu cumpleaños.",
+	"invalidDay": "El día {{day}} no existe en {{month}}.",
+	"noteEnabled": "Te felicitaré el cumpleaños en <#{{channelId}}> y por MD.",
+	"noteDisabled": "Los anuncios de cumpleaños están desactivados en este servidor, así que no se publicará nada aquí.\n...¡pero no te preocupes! Te felicitaré el cumpleaños por MD igualmente.",
+	"set": "Tu cumpleaños es el **{{date}}**.\n{{note}}"
+}

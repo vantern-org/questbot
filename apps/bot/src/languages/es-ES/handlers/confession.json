@@ -1,0 +1,33 @@
+{
+	"cannotReport": "Esta confesión no se puede denunciar en este momento.",
+	"unavailable": "Esta confesión ya no está disponible.",
+	"noModerators": "No hay moderadores del bot configurados.",
+	"reportModal": {
+		"title": "Denunciar confesión",
+		"reason": "Motivo"
+	},
+	"channelUnavailable": "El canal de confesiones (<#{{channelId}}>) ya no está disponible.",
+	"messageMissing": "Esa confesión ya no existe.",
+	"deleteButton": "Eliminar confesión",
+	"noContent": "No se ha encontrado el contenido de la confesión.",
+	"report": {
+		"title": "Confesión denunciada",
+		"guild": "Servidor",
+		"channel": "Canal",
+		"reportedBy": "Denunciada por",
+		"confessor": "Autor",
+		"reason": "Motivo",
+		"confession": "Confesión",
+		"link": "Enlace"
+	},
+	"noModeratorsReached": "No he podido contactar con ningún moderador configurado.",
+	"reportSent": "Tu denuncia se ha enviado a los moderadores del bot.",
+	"dmOnly": "Esta acción solo se puede usar desde el MD de un moderador.",
+	"notModerator": "No estás en la lista de moderadores del bot.",
+	"channelUnavailableCleaned": "El canal de confesiones (<#{{channelId}}>) ya no está disponible, pero la confesión se ha eliminado de los registros.",
+	"messageMissingCleaned": "Esa confesión ya no existe, pero se ha eliminado de los registros.",
+	"deletedDescription": "Los moderadores globales han eliminado esta confesión.",
+	"deletedThreadName": "confesión-eliminada",
+	"cannotUpdate": "No he podido actualizar el mensaje de la confesión.",
+	"markedDeleted": "Confesión marcada como eliminada."
+}

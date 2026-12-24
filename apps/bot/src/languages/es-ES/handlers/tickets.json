@@ -1,0 +1,32 @@
+{
+	"createFailed": "No se ha podido crear el ticket.",
+	"removeFailed": "No se ha podido eliminar el ticket.",
+	"createModal": {
+		"title": "Crear ticket",
+		"reason": "Motivo"
+	},
+	"limit": "Solo puedes tener 3 tickets abiertos a la vez.",
+	"created": "¡Ticket <#{{channelId}}> creado!",
+	"closeButton": "Cerrar ticket",
+	"opened": "{{staffMention}}<@{{userId}}>, ¡se ha creado tu ticket!\n**Motivo:** {{reason}}",
+	"closeCancelled": "Cierre del ticket cancelado.",
+	"cannotDelete": "No puedo eliminar este canal.",
+	"confirmClose": "Confirmar cierre",
+	"confirmPrompt": "¿Seguro que quieres cerrar este ticket?",
+	"closeModal": {
+		"title": "Cerrar ticket",
+		"reason": "Motivo del cierre"
+	},
+	"closing": "Cerrando ticket...",
+	"closingNotice": "Este ticket se cerrará en breve.\n\n**Cerrado por:** <@{{userId}}>\n**Motivo:** {{reason}}",
+	"transcriptMessage": "📋 Transcripción del **ticket #{{number}}** - Cerrado por {{tag}}",
+	"auditReason": "Ticket cerrado por {{tag}}. Motivo: {{reason}}",
+	"transcript": {
+		"header": "Transcripción del ticket <{{number}}>-<@{{userId}}>",
+		"created": "Creado: {{date}}",
+		"user": "Usuario: <@{{userId}}>",
+		"reason": "Motivo: {{reason}}",
+		"noText": "[Sin contenido de texto]",
+		"attachments": "  Archivos adjuntos: {{urls}}"
+	}
+}

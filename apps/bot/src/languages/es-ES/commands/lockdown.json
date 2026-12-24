@@ -1,0 +1,9 @@
+{
+	"noPermission": "No tienes permiso para bloquear el servidor.",
+	"alreadyLocked": "El servidor ya está bloqueado.",
+	"auditReason": "Bloqueo del servidor por {{tag}}",
+	"success_one": "Se ha bloqueado {{count}} canal.",
+	"success_other": "Se han bloqueado {{count}} canales.",
+	"skipped": "Canales omitidos que no he podido bloquear: {{skipped}}.",
+	"failed": "No se ha podido bloquear este servidor."
+}

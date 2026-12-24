@@ -1,0 +1,11 @@
+{
+	"noPermission": "No tienes permiso para quitar advertencias.",
+	"notFound": "No se ha encontrado ninguna advertencia con ese ID en este servidor.",
+	"own": "No puedes quitar tus propias advertencias.",
+	"owner": "No puedes quitar las advertencias del propietario del servidor.",
+	"confirmButton": "Confirmar retirada",
+	"confirm": "¿Seguro que quieres quitar la advertencia a <@{{userId}}> con el motivo: {{reason}}?\nMotivo de la advertencia: {{warnReason}} <t:{{unix}}:R>",
+	"dm": "Se ha retirado tu advertencia por {{warnReason}} en **{{guild}}**.\nMotivo: {{reason}}",
+	"success": "Se ha quitado la advertencia `{{warnId}}` a <@{{userId}}>. Motivo: {{reason}}",
+	"failed": "No se ha podido quitar la advertencia `{{warnId}}` a <@{{userId}}>."
+}

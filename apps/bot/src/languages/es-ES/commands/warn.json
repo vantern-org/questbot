@@ -1,0 +1,12 @@
+{
+	"noPermission": "No tienes permiso para advertir miembros.",
+	"self": "No puedes advertirte.",
+	"owner": "No puedes advertir al propietario del servidor.",
+	"notWarnable": "No puedo advertir a este usuario.",
+	"confirmButton": "Confirmar advertencia",
+	"confirm": "¿Seguro que quieres advertir a <@{{userId}}> con el motivo: {{reason}}?",
+	"dm": "Se te ha advertido en **{{guild}}**.\nMotivo: {{reason}}",
+	"dmExpires": "Se te ha advertido en **{{guild}}**.\nMotivo: {{reason}}\nCaduca: <t:{{unix}}:R>",
+	"success": "Se ha advertido a <@{{userId}}> con el motivo: {{reason}}",
+	"failed": "No se ha podido advertir a <@{{userId}}>"
+}

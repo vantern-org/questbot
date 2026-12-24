@@ -3,6 +3,7 @@
 	"personalLanguage": {
 		"label": "Language",
 		"description": "Choose the language I use for DMs and private replies.",
+		"betaNote": "Some languages are in beta and may be translated with the assistance of AI.",
 		"automatic": {
 			"label": "Automatic",
 			"description": "Your Discord language."

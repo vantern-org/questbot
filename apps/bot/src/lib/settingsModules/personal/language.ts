@@ -6,6 +6,7 @@ import { ActionRowBuilder, StringSelectMenuBuilder, StringSelectMenuOptionBuilde
 import { isLanguage, LANGUAGES } from '#lib/i18n.js';
 import type { PersonalSettings } from '#lib/personalSettings.js';
 import { availableEmoji } from '#utils/emojis.js';
+import { note } from '#utils/panels.js';
 import { actionId, type SettingsModule } from '../types.js';
 
 export const PersonalLanguageModule: SettingsModule<PersonalSettings> = {
@@ -34,6 +35,7 @@ export const PersonalLanguageModule: SettingsModule<PersonalSettings> = {
 				}),
 			),
 		),
+		note(t('settingsModules:personalLanguage.betaNote')),
 	],
 
 	handle: async (i, action, ctx) => {

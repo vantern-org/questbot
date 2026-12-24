@@ -1,0 +1,9 @@
+{
+	"unsupported": "Este canal no admite el modo lento.",
+	"noPermission": "No tienes permiso para gestionar canales.",
+	"range": "El modo lento debe estar entre 0 segundos y 6 horas.",
+	"cleared": "Modo lento desactivado en <#{{channelId}}>.",
+	"set_one": "Modo lento establecido en {{count}} segundo en <#{{channelId}}>.",
+	"set_other": "Modo lento establecido en {{count}} segundos en <#{{channelId}}>.",
+	"failed": "No se ha podido actualizar el modo lento de este canal."
+}

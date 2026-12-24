@@ -1,0 +1,12 @@
+{
+	"noPermission": "No tienes permiso para banear miembros.",
+	"self": "No puedes banearte.",
+	"owner": "No puedes banear al propietario del servidor.",
+	"notBannable": "No puedo banear a este usuario.",
+	"confirmButton": "Confirmar baneo",
+	"confirm": "¿Seguro que quieres banear a <@{{userId}}> con el motivo: {{reason}}?",
+	"dm": "Se te ha baneado de **{{guild}}**.\nMotivo: {{reason}}",
+	"dmExpires": "Se te ha baneado de **{{guild}}**.\nMotivo: {{reason}}\nCaduca: <t:{{unix}}:R>",
+	"success": "Se ha baneado a <@{{userId}}> con el motivo: {{reason}}",
+	"failed": "No se ha podido banear a <@{{userId}}> con el motivo: {{reason}}"
+}

@@ -1,0 +1,10 @@
+{
+	"noIcon": "¡**{{guild}}** no tiene icono!",
+	"noBanner": "¡**{{guild}}** no tiene banner!",
+	"info": {
+		"owner": "**Propietario:** <@{{ownerId}}>",
+		"created": "**Creado:** <t:{{created}}:D> (<t:{{created}}:R>)",
+		"members": "**Miembros:** {{count}}",
+		"boosts": "**Mejoras:** {{count}} (nivel {{tier}})"
+	}
+}
