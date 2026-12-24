@@ -1,0 +1,12 @@
+{
+	"noPermission": "No tienes permiso para configurar los roles automáticos.",
+	"roleTooHigh": "Solo puedes configurar como automáticos los roles que estén por debajo de tu rol más alto.",
+	"added": "Rol automático {{role}} añadido (rol de bot: {{botRole}}).",
+	"duplicate": "Ese rol ya es un rol automático en este servidor.",
+	"notFound": "Ese rol automático ya no existe.",
+	"removed": "Rol automático <@&{{roleId}}> eliminado.",
+	"none": "No hay roles automáticos configurados en este servidor.",
+	"unknownRole": "Rol desconocido ({{roleId}})",
+	"botRoleSuffix": " (rol de bot)",
+	"listHeader": "**Roles automáticos** (página {{page}}/{{total}}):\n{{list}}"
+}

@@ -1,0 +1,4 @@
+{
+	"invalid": "`{{location}}` no es una zona horaria... o no la conozco. Prueba con otra cosa.",
+	"unknownOffset": "Diferencia horaria desconocida"
+}

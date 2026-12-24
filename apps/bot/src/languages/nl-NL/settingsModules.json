@@ -3,6 +3,7 @@
 	"personalLanguage": {
 		"label": "Taal",
 		"description": "Kies de taal die ik gebruik voor DM's en privéberichten.",
+		"betaNote": "Sommige talen zijn in bèta en kunnen met behulp van AI vertaald zijn.",
 		"automatic": {
 			"label": "Automatisch",
 			"description": "Je Discord taal."

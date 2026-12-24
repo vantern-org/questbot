@@ -1,0 +1,9 @@
+{
+	"invalidDuration": "La duración no es válida.",
+	"tooLong": "El recordatorio no puede superar 1 año.",
+	"blocked": "Ese recordatorio contiene una palabra bloqueada por este servidor.",
+	"set": "Recordatorio programado: <t:{{unix}}:R>. Mensaje: {{message}}\nID: `{{id}}`",
+	"notFound": "No se ha encontrado ningún recordatorio.",
+	"notYours": "No puedes eliminar los recordatorios de otras personas.",
+	"removed": "Recordatorio eliminado."
+}

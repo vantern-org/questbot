@@ -1,0 +1,10 @@
+{
+	"missingInput": "Indica la URL de una imagen o adjunta un archivo para convertir.",
+	"bothInputs": "Indica la URL de una imagen o adjunta un archivo, pero no ambos.",
+	"fetchFileFailed": "No se ha podido obtener el archivo.",
+	"fetchUrlFailed": "No se ha podido obtener la URL.",
+	"httpError": "No se ha podido obtener la imagen (HTTP {{status}}).",
+	"unsupportedType": "Solo se admiten imágenes PNG, JPEG y WEBP.",
+	"tooLarge": "La imagen supera el límite de 8 MB.",
+	"convertFailed": "No se ha podido convertir la imagen a GIF."
+}

@@ -1,0 +1,14 @@
+{
+	"missingPermission": "Necesitas el permiso **Gestionar mensajes** para revisar confesiones.",
+	"alreadyReviewed": "Esta confesión ya se ha revisado o ha caducado.",
+	"approvedTitle": "Confesión aprobada",
+	"deniedTitle": "Confesión rechazada",
+	"reviewedBy": "Revisada por",
+	"approved": "Confesión aprobada.",
+	"denied": "Confesión rechazada.",
+	"errors": {
+		"disabled": "Las confesiones están desactivadas o no tienen un canal configurado en este servidor.",
+		"authorMissing": "No se ha podido encontrar al autor de esta confesión.",
+		"cannotPost": "No puedo publicar la confesión. Revisa mis permisos en el canal de confesiones."
+	}
+}

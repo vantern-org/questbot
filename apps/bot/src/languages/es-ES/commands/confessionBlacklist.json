@@ -1,0 +1,8 @@
+{
+	"added": "Se ha añadido a {{user}} a la lista negra de confesiones.",
+	"addedWithReason": "Se ha añadido a {{user}} a la lista negra de confesiones (motivo: {{reason}}).",
+	"addFailed": "No se ha podido añadir a ese usuario a la lista negra.",
+	"removed": "Se ha quitado a {{user}} de la lista negra de confesiones.",
+	"isBlacklisted": "{{user}} está en la lista negra de confesiones.",
+	"notBlacklisted": "{{user}} no está en la lista negra."
+}

@@ -13,6 +13,7 @@ export const DEFAULT_LOCALE = 'en-US';
 export const LANGUAGES = {
 	'en-US': { name: 'English', flag: emojis.gb },
 	'nl-NL': { name: 'Nederlands', flag: emojis.nl },
+	'es-ES': { name: 'Español - BETA', flag: emojis.es },
 } as const;
 
 export type Language = keyof typeof LANGUAGES;
@@ -24,6 +25,8 @@ const DISCORD_LOCALES: Record<string, Language> = {
 	'en-US': 'en-US',
 	'en-GB': 'en-US',
 	nl: 'nl-NL',
+	'es-ES': 'es-ES',
+	'es-419': 'es-ES',
 };
 
 export function isLanguage(value: unknown): value is Language {

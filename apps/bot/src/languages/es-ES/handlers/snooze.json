@@ -1,0 +1,19 @@
+{
+	"presets": {
+		"5m": "5 minutos",
+		"15m": "15 minutos",
+		"1h": "1 hora",
+		"3h": "3 horas",
+		"1d": "1 día"
+	},
+	"notYours": "No puedes posponer los recordatorios de otras personas.",
+	"modal": {
+		"title": "Posponer recordatorio",
+		"snoozeFor": "Posponer durante",
+		"custom": "O una duración personalizada (máx. 7d)",
+		"customPlaceholder": "2.5h"
+	},
+	"invalidDuration": "Elige una opción o escribe una duración de hasta 7d.",
+	"expired": "Este recordatorio ya no se puede posponer.",
+	"snoozed": "{{content}}\n-# pospuesto, te lo recordaré de nuevo <t:{{unix}}:R>"
+}

@@ -1,0 +1,70 @@
+{
+	"buttons": {
+		"yes": "Sí, activar",
+		"skip": "Omitir",
+		"next": "Siguiente",
+		"skipFeature": "Omitir esta función",
+		"start": "Empezar",
+		"yesShort": "¡Sí!",
+		"sendPanel": "Enviar panel"
+	},
+	"intro": "**Configuración del servidor**\nEste asistente te guiará para configurar las funciones del bot.\nPuedes cambiar cualquier cosa más tarde con `/settings`.\n**¡Coloca el rol de Quest recién creado en lo más alto de la lista de roles!**",
+	"cancelled": "Configuración cancelada.",
+	"timedOut": "Se ha agotado el tiempo de la configuración.",
+	"clickNext": "Haz clic en **Siguiente** cuando quieras continuar.",
+	"selectChannel": "Selecciona un canal",
+	"selected": "seleccionado",
+	"welcome": {
+		"title": "**Configuración (1/4): Mensajes de bienvenida**",
+		"prompt": "¿Quieres enviar un mensaje de bienvenida cuando alguien se una?",
+		"select": "Selecciona el canal para los mensajes de bienvenida.",
+		"set": "Canal de bienvenida establecido en <#{{channelId}}>. Haz clic en **Siguiente** para continuar.",
+		"enabled": "**Mensajes de bienvenida** activados, canal: <#{{channelId}}>",
+		"skipped": "**Mensajes de bienvenida** omitidos"
+	},
+	"tickets": {
+		"title": "**Configuración (2/4): Tickets**",
+		"prompt": "¿Quieres activar los tickets?",
+		"configure": "Configura el sistema de tickets a continuación. El rol del staff y el canal de transcripciones son opcionales.",
+		"categoryPlaceholder": "Selecciona una categoría para los tickets (obligatorio)",
+		"staffPlaceholder": "Selecciona un rol del staff (opcional)",
+		"transcriptPlaceholder": "Selecciona un canal de transcripciones (opcional)",
+		"categorySet": "Categoría de tickets establecida en <#{{channelId}}>.",
+		"staffSet": "Rol del staff establecido en <@&{{roleId}}>.",
+		"transcriptSet": "Canal de transcripciones establecido en <#{{channelId}}>.",
+		"enabled": "**Tickets** activados",
+		"skipped": "**Tickets** omitidos"
+	},
+	"panel": {
+		"title": "**Configuración (2/4): Panel de tickets**",
+		"prompt": "¿Quieres publicar el panel para crear tickets en un canal?",
+		"explain": "Los miembros hacen clic en un botón de ese canal para abrir un ticket.",
+		"select": "Selecciona el canal donde publicar el panel para crear tickets.",
+		"clickSend": "Haz clic en **Enviar panel** cuando quieras continuar.",
+		"set": "El panel se enviará en <#{{channelId}}>. Haz clic en **Enviar panel** para publicarlo.",
+		"message": "**¡Crea un ticket haciendo clic en el botón de abajo!**"
+	},
+	"logging": {
+		"title": "**Configuración (3/4): Registros**",
+		"prompt": "¿Quieres registrar los eventos del servidor (baneos, expulsiones, mensajes eliminados, etc.) en un canal?",
+		"select": "Selecciona el canal donde se registrarán los eventos del servidor.",
+		"set": "Canal de registros establecido en <#{{channelId}}>. Haz clic en **Siguiente** para continuar.",
+		"enabled": "**Registros** activados, canal: <#{{channelId}}>",
+		"skipped": "**Registros** omitidos"
+	},
+	"confessions": {
+		"title": "**Configuración (4/4): Confesiones**",
+		"prompt": "¿Quieres activar las confesiones?",
+		"select": "Selecciona el canal donde se publicarán las confesiones anónimas.",
+		"set": "Canal de confesiones establecido en <#{{channelId}}>. Haz clic en **Siguiente** para continuar.",
+		"enabled": "**Confesiones** activadas, canal: <#{{channelId}}>",
+		"skipped": "**Confesiones** omitidas"
+	},
+	"summary": {
+		"title": "**Esto es lo que se ha configurado:**",
+		"next": "**¿Y ahora qué?**",
+		"automod": "Usa `/automod add` para bloquear palabras en tu servidor.",
+		"autorole": "Usa `/autorole add` para asignar roles automáticamente a los nuevos miembros.",
+		"settings": "Usa `/settings` para cambiar cualquiera de estos ajustes en cualquier momento."
+	}
+}

@@ -1,0 +1,6 @@
+{
+	"none": "No tienes recordatorios activos.",
+	"noneInServer": "No tienes recordatorios activos en este servidor.",
+	"line": "<t:{{unix}}:R> | {{message}}\n `{{id}}`",
+	"header": "Tus recordatorios:\n{{lines}}"
+}
