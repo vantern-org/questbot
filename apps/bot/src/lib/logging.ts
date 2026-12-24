@@ -3,13 +3,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { type AuditLogEvent, EmbedBuilder, type Guild, type User } from 'discord.js';
+import { t } from '#lib/i18n.js';
 import { logger } from '#lib/logger.js';
 import { getSettings, SETTING_LABELS, type ServerSettings } from '#lib/settings.js';
 
 // so we don't return the raw value (looks ugly)
 function formatSetting(key: keyof ServerSettings, value: ServerSettings[keyof ServerSettings]): string {
-	if (typeof value === 'boolean') return value ? 'Enabled' : 'Disabled';
-	if (value === null || value === undefined) return 'None';
+	if (typeof value === 'boolean') return value ? t('common:enabled') : t('common:disabled');
+	if (value === null || value === undefined) return t('common:none');
 	if (key.endsWith('ChannelId') || key.endsWith('CategoryId')) return `<#${value}>`;
 	if (key.endsWith('Role')) return `<@&${value}>`;
 
@@ -44,17 +45,17 @@ export async function logSettingsChange(guild: Guild, user: User, before: Server
 		const { category, name } = SETTING_LABELS[key];
 
 		const embed = new EmbedBuilder()
-			.setTitle('Setting Updated')
+			.setTitle(t('logs:titles.settingUpdated'))
 			.setColor(0xfac898)
 			.addFields(
 				// \u200b is a messy hack allowing for 2x2 format, discord is annoying.
-				{ name: 'Category', value: category, inline: true },
-				{ name: 'Setting', value: name, inline: true },
+				{ name: t('logs:fields.category'), value: t(category), inline: true },
+				{ name: t('logs:fields.setting'), value: t(name), inline: true },
 				{ name: '\u200b', value: '\u200b', inline: true },
-				{ name: 'Before', value: formatSetting(key, before[key]), inline: true },
-				{ name: 'After', value: formatSetting(key, after[key]), inline: true },
+				{ name: t('logs:fields.before'), value: formatSetting(key, before[key]), inline: true },
+				{ name: t('logs:fields.after'), value: formatSetting(key, after[key]), inline: true },
 				{ name: '\u200b', value: '\u200b', inline: true },
-				{ name: 'Moderator', value: `<@${user.id}>`, inline: false },
+				{ name: t('logs:fields.moderator'), value: `<@${user.id}>`, inline: false },
 			)
 			.setTimestamp();
 

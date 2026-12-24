@@ -1,0 +1,11 @@
+{
+	"noPermission": "No tienes permiso para expulsar miembros.",
+	"self": "No puedes expulsarte.",
+	"owner": "No puedes expulsar al propietario del servidor.",
+	"notKickable": "No puedo expulsar a este usuario.",
+	"confirmButton": "Confirmar expulsión",
+	"confirm": "¿Seguro que quieres expulsar a <@{{userId}}> con el motivo: {{reason}}?",
+	"dm": "Se te ha expulsado de **{{guild}}**.\nMotivo: {{reason}}",
+	"success": "Se ha expulsado a <@{{userId}}> con el motivo: {{reason}}",
+	"failed": "No se ha podido expulsar a <@{{userId}}> con el motivo: {{reason}}"
+}

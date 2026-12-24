@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { Command } from '@sapphire/framework';
+import { t } from '#lib/i18n.js';
 import { infoEmbed } from '#utils/embeds.js';
 
 export class VoteCommand extends Command {
@@ -18,7 +19,7 @@ export class VoteCommand extends Command {
 
 	public override async chatInputRun(interaction: Command.ChatInputCommandInteraction) {
 		await interaction.reply({
-			embeds: [infoEmbed(`https://top.gg/bot/1494686224508522579\n\nVoting is much appreciated! ❤️`)],
+			embeds: [infoEmbed(t('commands/vote:message'))],
 		});
 	}
 }

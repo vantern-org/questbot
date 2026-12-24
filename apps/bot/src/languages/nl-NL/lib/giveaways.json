@@ -1,0 +1,24 @@
+{
+	"errors": {
+		"alreadyEntered": "Je zit al in deze giveaway.",
+		"notEntered": "Je zit nog niet in deze giveaway.",
+		"full": "Deze giveaway zit vol, het maximale aantal deelnemers is bereikt."
+	},
+	"noValidEntries": "Geen geldige deelnemers.",
+	"embed": {
+		"title": "Giveaway",
+		"endedTitle": "Giveaway Afgelopen",
+		"prize": "**Prijs:** {{prize}}",
+		"winnersList": "**Winnaar(s):** {{winners}}",
+		"winnerCount": "**Winnaars:** {{count}}",
+		"ends": "**Eindigt:** <t:{{unix}}:R>",
+		"host": "**Gehost door:** <@{{hostId}}>",
+		"entries": "**Deelnemers:** {{entries}}",
+		"enterPrompt": "\nDruk op de knop hieronder om deel te nemen!"
+	},
+	"announce": {
+		"won": "Gefeliciteerd {{winners}}! **{{prize}}** is gewonnen!",
+		"noEntries": "De giveaway voor **{{prize}}** is afgelopen zonder deelnemers.",
+		"rerolled": "Nieuwe winnaar(s) voor **{{prize}}**: {{winners}}!"
+	}
+}

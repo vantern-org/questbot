@@ -1,0 +1,10 @@
+{
+	"added": {
+		"title": "¡Gracias por añadirme!",
+		"description": "¡Estoy aquí para sustituir a tus otros bots y ayudarte a mejorar tu servidor!\n\nPara empezar, puedes usar el comando `/setup` para configurar tu servidor.\nSi ya sabes cómo funciono y quieres configurarme, puedes usar `/help` para ver una lista de todos los comandos.\n\nSi tienes alguna pregunta o necesitas ayuda, únete al servidor de soporte con el comando `/discord`."
+	},
+	"removed": {
+		"title": "¡Sentimos que te vayas!",
+		"description": "Si has tenido algún problema o quieres darnos tu opinión, únete al servidor de soporte con el comando `/discord`.\n\nTambién te agradeceríamos que rellenaras nuestro formulario de opinión en https://vantern.org/feedback/deletion. ¡Gracias de antemano!"
+	}
+}

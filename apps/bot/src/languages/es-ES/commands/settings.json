@@ -1,0 +1,9 @@
+{
+	"serverPlaceholder": "Elige un módulo para configurar",
+	"personalPlaceholder": "Elige un ajuste para configurar",
+	"serverHeading": "Ajustes del servidor",
+	"serverDescription": "Configura un módulo para este servidor.",
+	"personalHeading": "Ajustes personales",
+	"personalDescription": "Elige un ajuste personal para verlo o cambiarlo.",
+	"closed": "Ajustes cerrados. Usa `/settings` para volver a abrirlos."
+}

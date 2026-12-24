@@ -1,0 +1,9 @@
+{
+	"unsupported": "Dit kanaal ondersteunt geen slowmode.",
+	"noPermission": "Je hebt geen toestemming om kanalen te beheren.",
+	"range": "Slowmode moet tussen de 0 seconden en 6 uur zijn.",
+	"cleared": "Slowmode gewist in <#{{channelId}}>.",
+	"set_one": "Slowmode ingesteld op {{count}} seconde in <#{{channelId}}>.",
+	"set_other": "Slowmode ingesteld op {{count}} seconden in <#{{channelId}}>.",
+	"failed": "De slowmode van dit kanaal kon niet worden gewijzigd."
+}

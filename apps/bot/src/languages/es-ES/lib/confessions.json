@@ -1,0 +1,8 @@
+{
+	"title": "Confesión",
+	"pendingTitle": "Confesión pendiente",
+	"expiredTitle": "Confesión caducada",
+	"anonymous": "Anónimo",
+	"threadFallback": "confesión",
+	"channelUnavailable": "El canal de confesiones configurado no está disponible."
+}

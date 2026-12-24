@@ -1,0 +1,11 @@
+{
+	"noPermission": "Je hebt geen toestemming om leden te kicken.",
+	"self": "Je kan jezelf niet kicken.",
+	"owner": "Je kan de server owner niet kicken.",
+	"notKickable": "Ik kan deze gebruiker niet kicken.",
+	"confirmButton": "Kick bevestigen",
+	"confirm": "Weet je zeker dat je <@{{userId}}> wilt kicken met reden: {{reason}}?",
+	"dm": "Je bent gekickt van **{{guild}}**.\nReden: {{reason}}",
+	"success": "<@{{userId}}> is gekickt met reden: {{reason}}",
+	"failed": "<@{{userId}}> kon niet worden gekickt met reden: {{reason}}"
+}

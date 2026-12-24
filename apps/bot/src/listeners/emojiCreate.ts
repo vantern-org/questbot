@@ -4,6 +4,7 @@
 
 import { Listener } from '@sapphire/framework';
 import { AuditLogEvent, EmbedBuilder, Events, type GuildEmoji } from 'discord.js';
+import { t } from '#lib/i18n.js';
 import { getRecentAuditLogEntry, logEmbed } from '#lib/logging.js';
 
 export class EmojiCreateListener extends Listener<typeof Events.GuildEmojiCreate> {
@@ -18,14 +19,14 @@ export class EmojiCreateListener extends Listener<typeof Events.GuildEmojiCreate
 		const auditEntry = await getRecentAuditLogEntry(emoji.guild, AuditLogEvent.EmojiCreate, emoji.id);
 
 		const embed = new EmbedBuilder()
-			.setTitle('Emoji Created')
+			.setTitle(t('logs:titles.emojiCreated'))
 			.setColor(0x77dd76)
-			.addFields({ name: 'Emoji', value: `${emoji} \`${emoji.name}\``, inline: true })
-			.setFooter({ text: `ID: ${emoji.id}` })
+			.addFields({ name: t('logs:fields.emoji'), value: `${emoji} \`${emoji.name}\``, inline: true })
+			.setFooter({ text: t('common:idFooter', { id: emoji.id }) })
 			.setTimestamp();
 
 		if (auditEntry?.executor) {
-			embed.addFields({ name: 'Moderator', value: `<@${auditEntry.executor.id}>`, inline: true });
+			embed.addFields({ name: t('logs:fields.moderator'), value: `<@${auditEntry.executor.id}>`, inline: true });
 		}
 
 		await logEmbed(emoji.guild, embed);

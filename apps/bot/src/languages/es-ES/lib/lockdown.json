@@ -1,0 +1,11 @@
+{
+	"channelLocked": {
+		"title": "Canal bloqueado",
+		"description": "Los administradores del servidor han bloqueado este canal."
+	},
+	"serverLocked": {
+		"title": "Servidor bloqueado",
+		"description": "Los administradores han bloqueado el servidor.",
+		"footer": "Esto afecta a todos los canales donde todo el mundo puede escribir."
+	}
+}

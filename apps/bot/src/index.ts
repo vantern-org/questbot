@@ -2,6 +2,7 @@
 // Copyright(C) 2026 Vantern
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import '@sapphire/plugin-i18next/register';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { ApplicationCommandRegistries, RegisterBehavior, SapphireClient } from '@sapphire/framework';
@@ -24,6 +25,9 @@ const client = new SapphireClient({
 		status: 'online',
 	},
 	baseUserDirectory: fileURLToPath(new URL('.', import.meta.url)),
+	i18n: {
+		fetchLanguage: () => 'en-US',
+	},
 });
 
 void client.login(process.env.DISCORD_TOKEN);

@@ -1,0 +1,27 @@
+{
+	"categories": {
+		"welcome": "Bienvenida",
+		"tickets": "Tickets",
+		"confessions": "Confesiones",
+		"logging": "Registros",
+		"haiku": "Haiku",
+		"autoPublisher": "Publicación automática",
+		"starboard": "Starboard",
+		"honeypot": "Honey Pot",
+		"automod": "Automod",
+		"birthdays": "Cumpleaños"
+	},
+	"names": {
+		"status": "Estado",
+		"channel": "Canal",
+		"category": "Categoría",
+		"transcriptChannel": "Canal de transcripciones",
+		"staffRole": "Rol del staff",
+		"anonymous": "Anónimo",
+		"requireApproval": "Requerir aprobación",
+		"approvalChannel": "Canal de aprobación",
+		"reactionsRequired": "Reacciones necesarias",
+		"emoji": "Emoji",
+		"exclusionRole": "Rol excluido"
+	}
+}

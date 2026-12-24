@@ -1,0 +1,9 @@
+{
+	"invalidDuration": "Ongeldige duur.",
+	"tooLong": "Reminder mag niet langer dan 1 jaar zijn.",
+	"blocked": "Die reminder bevat een woord dat geblokkeerd is door deze server.",
+	"set": "Reminder ingesteld, gaat af <t:{{unix}}:R>. Bericht: {{message}}\nID: `{{id}}`",
+	"notFound": "Geen reminder gevonden.",
+	"notYours": "Je kan de reminders van anderen niet verwijderen.",
+	"removed": "Reminder verwijderd."
+}

@@ -1,0 +1,9 @@
+{
+	"noPermission": "You do not have permission to unban members.",
+	"notBanned": "That user isn't banned.",
+	"confirmButton": "Confirm Unban",
+	"confirm": "Are you sure you want to unban <@{{userId}}> for reason: {{reason}}?",
+	"dm": "You have been unbanned in **{{guild}}**.\nReason: {{reason}}",
+	"success": "<@{{userId}}> has been unbanned with reason: {{reason}}",
+	"failed": "Failed to unban <@{{userId}}> with reason: {{reason}}"
+}

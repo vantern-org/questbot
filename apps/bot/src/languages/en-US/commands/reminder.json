@@ -1,0 +1,9 @@
+{
+	"invalidDuration": "Invalid duration.",
+	"tooLong": "Reminder cannot be longer than 1 year.",
+	"blocked": "That reminder contains a word blocked by this server.",
+	"set": "Reminder set to go off in <t:{{unix}}:R>. Message: {{message}}\nID: `{{id}}`",
+	"notFound": "No reminder found.",
+	"notYours": "You can't remove others' reminders.",
+	"removed": "Reminder removed."
+}

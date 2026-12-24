@@ -1,0 +1,27 @@
+{
+	"categories": {
+		"welcome": "Welkom",
+		"tickets": "Tickets",
+		"confessions": "Confessies",
+		"logging": "Logging",
+		"haiku": "Haiku",
+		"autoPublisher": "Auto Publisher",
+		"starboard": "Starboard",
+		"honeypot": "Honey Pot",
+		"automod": "Automod",
+		"birthdays": "Verjaardagen"
+	},
+	"names": {
+		"status": "Status",
+		"channel": "Kanaal",
+		"category": "Categorie",
+		"transcriptChannel": "Transcriptie Kanaal",
+		"staffRole": "Staff Rol",
+		"anonymous": "Anoniem",
+		"requireApproval": "Goedkeuring Verplicht",
+		"approvalChannel": "Goedkeuringskanaal",
+		"reactionsRequired": "Vereiste Reacties",
+		"emoji": "Emoji",
+		"exclusionRole": "Uitzondering Rol"
+	}
+}

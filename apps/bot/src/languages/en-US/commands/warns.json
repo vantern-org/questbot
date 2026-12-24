@@ -1,0 +1,7 @@
+{
+	"noPermission": "You do not have permission to view other members' warns.",
+	"none": "<@{{userId}}> has no active warns.",
+	"never": "Never",
+	"line": "**{{reason}}** by <@{{moderatorId}}>\n<t:{{created}}:R> Expires: {{expires}} `{{warnId}}`",
+	"header": "{{count}} active warn(s) for <@{{userId}}>:\n{{lines}}"
+}

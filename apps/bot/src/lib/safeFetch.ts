@@ -8,6 +8,7 @@ import type http from 'node:http';
 import https from 'node:https';
 import { Readable } from 'node:stream';
 import ipaddr from 'ipaddr.js';
+import { t } from '#lib/i18n.js';
 
 const MAX_REDIRECTS = 3;
 const TIMEOUT_MS = 10_000;
@@ -21,12 +22,12 @@ function safeLookup(hostname: string, options: LookupOptions, callback: LookupCa
 	lookup(hostname, { all: true })
 		.then((records) => {
 			if (records.length === 0) {
-				callback(new SafeFetchError(`No DNS records for ${hostname}`) as NodeJS.ErrnoException, '', 4);
+				callback(new SafeFetchError(t('lib/safeFetch:noDns', { hostname })) as NodeJS.ErrnoException, '', 4);
 				return;
 			}
 			for (const { address } of records) {
 				if (ipaddr.parse(address).range() !== 'unicast') {
-					callback(new SafeFetchError(`Blocked address range for ${hostname}`) as NodeJS.ErrnoException, '', 4);
+					callback(new SafeFetchError(t('lib/safeFetch:blockedRange', { hostname })) as NodeJS.ErrnoException, '', 4);
 					return;
 				}
 			}
@@ -66,15 +67,17 @@ function request(url: URL): Promise<http.IncomingMessage> {
 			},
 			resolve,
 		);
-		req.on('timeout', () => req.destroy(new SafeFetchError('Request timed out.')));
-		req.on('error', (error) => reject(error instanceof SafeFetchError ? error : new SafeFetchError('Request failed.')));
+		req.on('timeout', () => req.destroy(new SafeFetchError(t('lib/safeFetch:timeout'))));
+		req.on('error', (error) =>
+			reject(error instanceof SafeFetchError ? error : new SafeFetchError(t('lib/safeFetch:requestFailed'))),
+		);
 		req.end();
 	});
 }
 
 function validate(url: URL): void {
-	if (url.protocol !== 'https:') throw new SafeFetchError('HTTPS required.');
-	if (url.port && url.port !== '443') throw new SafeFetchError('Port 443 only.');
+	if (url.protocol !== 'https:') throw new SafeFetchError(t('lib/safeFetch:httpsRequired'));
+	if (url.port && url.port !== '443') throw new SafeFetchError(t('lib/safeFetch:portNotAllowed'));
 }
 
 export async function readLimited(response: Response, maxBytes: number): Promise<Buffer> {
@@ -91,7 +94,7 @@ export async function readLimited(response: Response, maxBytes: number): Promise
 		total += value.byteLength;
 		if (total > maxBytes) {
 			await reader.cancel();
-			throw new SafeFetchError('Response exceeds the max size.');
+			throw new SafeFetchError(t('lib/safeFetch:tooLarge'));
 		}
 
 		chunks.push(value);
@@ -105,7 +108,7 @@ export async function safeFetch(raw: string): Promise<Response> {
 	try {
 		url = new URL(raw);
 	} catch {
-		throw new SafeFetchError('Invalid URL.');
+		throw new SafeFetchError(t('lib/safeFetch:invalidUrl'));
 	}
 
 	for (let i = 0; i <= MAX_REDIRECTS; i++) {
@@ -124,5 +127,5 @@ export async function safeFetch(raw: string): Promise<Response> {
 		return toResponse(msg);
 	}
 
-	throw new SafeFetchError('Too many redirects.');
+	throw new SafeFetchError(t('lib/safeFetch:tooManyRedirects'));
 }

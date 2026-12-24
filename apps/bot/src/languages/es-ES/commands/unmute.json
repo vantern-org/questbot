@@ -1,0 +1,9 @@
+{
+	"noPermission": "No tienes permiso para quitar el silencio a miembros.",
+	"notUnmutable": "No puedo quitar el silencio a este usuario.",
+	"confirmButton": "Confirmar fin del silencio",
+	"confirm": "¿Seguro que quieres quitar el silencio a <@{{userId}}> con el motivo: {{reason}}?",
+	"dm": "Se te ha quitado el silencio en **{{guild}}**.\nMotivo: {{reason}}",
+	"success": "Se ha quitado el silencio a <@{{userId}}>. Motivo: {{reason}}",
+	"failed": "No se ha podido quitar el silencio a <@{{userId}}> con el motivo: {{reason}}"
+}

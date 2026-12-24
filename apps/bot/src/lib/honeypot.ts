@@ -12,6 +12,7 @@ import {
 	type Message,
 	PermissionFlagsBits,
 } from 'discord.js';
+import { t } from '#lib/i18n.js';
 import { logger } from '#lib/logger.js';
 import { logEmbed } from '#lib/logging.js';
 import type { ServerSettings } from '#lib/settings.js';
@@ -27,14 +28,14 @@ export async function createHoneypot(guild: Guild) {
 	});
 
 	const embed = new EmbedBuilder()
-		.setTitle('🍯 Honey Pot')
+		.setTitle(t('lib/honeypot:title'))
 		.setColor(0xffdc67)
-		.setDescription('**DO NOT SEND MESSAGES HERE**')
-		.setFooter({ text: 'You will be kicked if you send a message here.' });
+		.setDescription(t('lib/honeypot:description'))
+		.setFooter({ text: t('lib/honeypot:footer') });
 
 	const learnMore = new ButtonBuilder()
 		.setCustomId(HONEYPOT_LEARN_ID)
-		.setLabel('Learn More')
+		.setLabel(t('common:buttons.learnMore'))
 		.setStyle(ButtonStyle.Secondary);
 
 	await channel.send({
@@ -66,7 +67,7 @@ export async function enforceHoneypot(message: Message, settings: ServerSettings
 
 	await channel.bulkDelete(theirs, true).catch((err) => logger.error(err));
 
-	const REASON = `Honey Pot: ${message.author.tag} sent a message in #${channel.name}.`;
+	const REASON = t('lib/honeypot:auditReason', { tag: message.author.tag, channel: channel.name });
 	const kicked = message.member?.kickable
 		? await message.member
 				.kick(REASON)
@@ -78,12 +79,16 @@ export async function enforceHoneypot(message: Message, settings: ServerSettings
 		: false;
 
 	const embed = new EmbedBuilder()
-		.setTitle('Honey Pot')
+		.setTitle(t('logs:titles.honeypot'))
 		.setColor(0xffdc67)
 		.addFields(
-			{ name: 'Member', value: `${message.author.tag} (${message.author.id})`, inline: false },
-			{ name: 'Channel', value: `<#${message.channelId}>`, inline: true },
-			{ name: 'Action', value: kicked ? 'Kick + delete messages' : 'Delete messages', inline: true },
+			{ name: t('logs:fields.member'), value: `${message.author.tag} (${message.author.id})`, inline: false },
+			{ name: t('logs:fields.channel'), value: `<#${message.channelId}>`, inline: true },
+			{
+				name: t('logs:fields.action'),
+				value: kicked ? t('lib/honeypot:actionKick') : t('lib/honeypot:actionDelete'),
+				inline: true,
+			},
 		)
 		.setTimestamp();
 

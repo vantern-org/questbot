@@ -1,0 +1,12 @@
+{
+	"channelUnsupported": "Dit kanaal kan geen sticky bericht hebben.",
+	"noPermission": "Je hebt geen toestemming om dit kanaal te beheren.",
+	"cannotSend": "Ik kan hier geen berichten versturen.",
+	"empty": "Het sticky bericht mag niet leeg zijn.",
+	"blocked": "Dat bericht bevat een woord dat geblokkeerd is door deze server.",
+	"set": "Sticky bericht ingesteld voor dit kanaal.",
+	"setFailed": "Het sticky bericht kon niet worden ingesteld voor dit kanaal.",
+	"none": "Er is geen sticky bericht in dit kanaal.",
+	"removed": "Sticky bericht verwijderd uit dit kanaal.",
+	"removeFailed": "Het sticky bericht kon niet uit dit kanaal worden verwijderd."
+}

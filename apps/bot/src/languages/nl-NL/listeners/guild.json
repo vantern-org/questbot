@@ -1,0 +1,10 @@
+{
+	"added": {
+		"title": "Bedankt voor het toevoegen!",
+		"description": "Ik ben hier om je andere bots te vervangen en je server te helpen verbeteren!\n\nOm te beginnen kan je het `/setup` command gebruiken om je server in te stellen.\nAls je al weet hoe ik werk en me zelf wilt instellen, kan je `/help` gebruiken voor een lijst met alle commands.\n\nHeb je vragen of hulp nodig? Join dan gerust de supportserver met het `/discord` command."
+	},
+	"removed": {
+		"title": "Jammer dat je gaat!",
+		"description": "Als je problemen had of feedback hebt, join dan gerust de supportserver met het `/discord` command.\n\nWe zouden het ook fijn vinden als je ons feedbackformulier invult: https://vantern.org/feedback/deletion. Alvast bedankt!"
+	}
+}

@@ -1,0 +1,110 @@
+{
+	"channelHeading": "**Canal**",
+	"personalLanguage": {
+		"label": "Idioma",
+		"description": "Elige el idioma que uso en los MD y las respuestas privadas.",
+		"betaNote": "Algunos idiomas están en beta y pueden haberse traducido con ayuda de IA.",
+		"automatic": {
+			"label": "Automático",
+			"description": "El idioma de tu Discord."
+		}
+	},
+	"haiku": {
+		"label": "Haiku",
+		"description": "Responder cuando un mensaje forme un haiku."
+	},
+	"autoPublisher": {
+		"label": "Publicación automática",
+		"description": "Publicar automáticamente los mensajes de los canales de anuncios."
+	},
+	"birthdays": {
+		"label": "Cumpleaños",
+		"description": "Anunciar los cumpleaños en un canal.",
+		"placeholder": "Selecciona un canal para los cumpleaños"
+	},
+	"logging": {
+		"label": "Registros",
+		"description": "Registrar los eventos del servidor en un canal.",
+		"placeholder": "Selecciona un canal para los registros"
+	},
+	"welcome": {
+		"label": "Bienvenida",
+		"description": "Enviar un mensaje cuando alguien se una al servidor.",
+		"placeholder": "Selecciona un canal para los mensajes de bienvenida"
+	},
+	"honeypot": {
+		"label": "Honey Pot",
+		"description": "Atrapar bots con un canal que expulsa a cualquiera que escriba en él.",
+		"errors": {
+			"exists": "El canal honey pot ya existe.",
+			"createFailed": "No se ha podido crear el canal. Asegúrate de que tengo los permisos correctos."
+		}
+	},
+	"confessions": {
+		"label": "Confesiones",
+		"description": "Permitir que los miembros publiquen confesiones en un canal.",
+		"placeholder": "Selecciona un canal para las confesiones",
+		"authorHeading": "**Autor**",
+		"approvalHeading": "**Aprobación**",
+		"approvalChannelHeading": "**Canal de aprobación**",
+		"approvalChannelPlaceholder": "Selecciona un canal para aprobar confesiones",
+		"anonymous": {
+			"label": "Anónimo",
+			"description": "Ocultar quién ha escrito cada confesión."
+		},
+		"named": {
+			"label": "Mostrar autor",
+			"description": "Mostrar quién ha escrito cada confesión."
+		},
+		"required": {
+			"label": "Requerir aprobación",
+			"description": "El staff debe aprobar las confesiones antes de que se publiquen."
+		},
+		"direct": {
+			"label": "Publicar directamente",
+			"description": "Publicar las confesiones en cuanto se envíen."
+		}
+	},
+	"starboard": {
+		"label": "Starboard",
+		"description": "Publicar en un canal los mensajes que reciban suficientes reacciones.",
+		"placeholder": "Selecciona un canal para los mensajes destacados",
+		"reactionsNeeded": "Reacciones necesarias: **{{requirement}}**",
+		"emoji": "Emoji: {{emoji}}",
+		"countModal": {
+			"title": "Reacciones necesarias",
+			"label": "¿Cuántas reacciones se necesitan? (1-99)"
+		},
+		"emojiModal": {
+			"title": "Emoji del starboard",
+			"label": "¿Qué emoji quieres usar?"
+		},
+		"errors": {
+			"count": "Tiene que ser un número entero entre 1 y 99.",
+			"invalidEmoji": "Ese emoji no es válido.",
+			"foreignEmoji": "Ese emoji no es de este servidor."
+		}
+	},
+	"tickets": {
+		"label": "Tickets",
+		"description": "Elige dónde se crean los tickets y quién los atiende.",
+		"sendPanel": "Enviar panel",
+		"categoryHeading": "**Categoría**",
+		"staffRoleHeading": "**Rol del staff**",
+		"transcriptHeading": "**Canal de transcripciones**",
+		"categoryPlaceholder": "Selecciona una categoría para los tickets",
+		"staffRolePlaceholder": "Selecciona un rol del staff para los tickets",
+		"transcriptPlaceholder": "Selecciona un canal para las transcripciones",
+		"panelModal": {
+			"title": "Enviar panel de tickets",
+			"channel": "Canal",
+			"channelDescription": "¿Dónde quieres publicar el panel de tickets?"
+		},
+		"cannotSend": "No puedo enviar mensajes en ese canal.",
+		"panelSent": "Panel de tickets enviado en {{channel}}."
+	},
+	"ticketPanel": {
+		"title": "Ticket",
+		"description": "¿Necesitas ayuda con algo? Abre un ticket haciendo clic en el botón de abajo."
+	}
+}

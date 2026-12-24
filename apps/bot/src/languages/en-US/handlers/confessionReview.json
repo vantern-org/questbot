@@ -1,0 +1,14 @@
+{
+	"missingPermission": "You need the **Manage Messages** permission to review confessions.",
+	"alreadyReviewed": "This confession has already been reviewed or has expired.",
+	"approvedTitle": "Confession Approved",
+	"deniedTitle": "Confession Denied",
+	"reviewedBy": "Reviewed by",
+	"approved": "Confession approved.",
+	"denied": "Confession denied.",
+	"errors": {
+		"disabled": "Confessions are disabled or have no channel configured in this server.",
+		"authorMissing": "Failed to find the author of this confession.",
+		"cannotPost": "I can't post the confession. Check my permissions in the confession channel."
+	}
+}

@@ -1,0 +1,40 @@
+{
+	"actions": {
+		"delete": "Delete messages",
+		"kickDelete": "Kick + delete messages",
+		"banDelete": "Ban + delete messages"
+	},
+	"errors": {
+		"regexTooLong": "Regex patterns cannot be longer than 100 characters.",
+		"regexUnsafe": "That pattern could cause performance issues and is not allowed.",
+		"regexInvalid": "That is not a valid regex pattern.",
+		"ruleLimit": "A guild can only have up to {{max}} automod rules.",
+		"emptyPattern": "The word or pattern cannot be empty.",
+		"duplicateWord": "That word or pattern is already blocked in this server.",
+		"duplicateSpam": "2 spam rules already exists in this server. Remove one before adding another.",
+		"duplicateLinks": "A links rule already exists in this server. Remove it before adding another."
+	},
+	"describe": {
+		"word": "Block messages containing the word:  {{pattern}} ({{action}})",
+		"regex": "Block messages containing regex:  {{pattern}} ({{action}})",
+		"spamPerChannel": "Prevent spam per channel, message threshold {{threshold}} per 5s ({{action}})",
+		"spamAllChannels": "Prevent spam across all channels, message threshold {{threshold}} per 5s ({{action}})",
+		"links": "Block messages containing links ({{action}})"
+	},
+	"notices": {
+		"blocked": "<@{{userId}}>, {{reason}}",
+		"blockedWord": "that word or phrase is not allowed here!",
+		"blockedLink": "links are not allowed here!",
+		"spam": "<@{{userId}}>, slow down! Your recent messages have been deleted for spamming."
+	},
+	"logTitles": {
+		"spam": "Spam",
+		"blockedWord": "Blocked Word",
+		"blockedLink": "Blocked Link"
+	},
+	"auditReasons": {
+		"spam": "Automod: spam rule triggered.",
+		"blockedWord": "Automod: blocked word rule triggered.",
+		"blockedLink": "Automod: blocked link rule triggered."
+	}
+}

@@ -1,0 +1,14 @@
+{
+	"rolesNone": "None",
+	"rolesMore": "{{roles}} +{{remaining}} more",
+	"fetchFailed": "Couldn't fetch that user, please try again.",
+	"noBanner": "**{{name}}** doesn't have a banner!",
+	"info": {
+		"username": "**Username:** {{username}}",
+		"usernameBot": "**Username:** {{username}} (bot)",
+		"created": "**Created:** <t:{{created}}:D> (<t:{{created}}:R>)",
+		"nickname": "**Nickname:** {{nickname}}",
+		"joined": "**Joined:** <t:{{joined}}:D> (<t:{{joined}}:R>)",
+		"roles": "**Roles:**\n{{roles}}"
+	}
+}

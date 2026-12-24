@@ -5,6 +5,7 @@
 import { Listener } from '@sapphire/framework';
 import { type APIEmbedField, AuditLogEvent, type Channel, EmbedBuilder, Events } from 'discord.js';
 import { removeConfessionsByChannel, removePendingConfessionsByChannel } from '#lib/confessions.js';
+import { t } from '#lib/i18n.js';
 import { logger } from '#lib/logger.js';
 import { getRecentAuditLogEntry, isLoggingChannel, logEmbed } from '#lib/logging.js';
 import { getSettings, updateSettings } from '#lib/settings.js';
@@ -43,19 +44,23 @@ export class ChannelDeleteListener extends Listener<typeof Events.ChannelDelete>
 
 		if (await isLoggingChannel(channel.guild, channel.id)) return;
 
-		const channelLabel = channel.toString() || 'Unknown';
+		const channelLabel = channel.toString() || t('common:unknown');
 		const typeLabel = String(channel.type);
 		const fields: APIEmbedField[] = [
-			{ name: 'Channel', value: `${channelLabel} (${channel.id})`, inline: true },
-			{ name: 'Type', value: typeLabel, inline: true },
+			{ name: t('logs:fields.channel'), value: `${channelLabel} (${channel.id})`, inline: true },
+			{ name: t('logs:fields.type'), value: typeLabel, inline: true },
 		];
 
-		const embed = new EmbedBuilder().setTitle('Channel Deleted').setColor(0xff6962).addFields(fields).setTimestamp();
+		const embed = new EmbedBuilder()
+			.setTitle(t('logs:titles.channelDeleted'))
+			.setColor(0xff6962)
+			.addFields(fields)
+			.setTimestamp();
 
 		const auditEntry = await getRecentAuditLogEntry(channel.guild, AuditLogEvent.ChannelDelete, channel.id);
 
 		if (auditEntry?.executor) {
-			embed.addFields({ name: 'Moderator', value: `<@${auditEntry.executor.id}>`, inline: true });
+			embed.addFields({ name: t('logs:fields.moderator'), value: `<@${auditEntry.executor.id}>`, inline: true });
 		}
 
 		await logEmbed(channel.guild, embed);

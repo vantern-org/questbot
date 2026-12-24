@@ -1,0 +1,110 @@
+{
+	"channelHeading": "**Channel**",
+	"personalLanguage": {
+		"label": "Language",
+		"description": "Choose the language I use for DMs and private replies.",
+		"betaNote": "Some languages are in beta and may be translated with the assistance of AI.",
+		"automatic": {
+			"label": "Automatic",
+			"description": "Your Discord language."
+		}
+	},
+	"haiku": {
+		"label": "Haiku",
+		"description": "Reply when a message forms a haiku."
+	},
+	"autoPublisher": {
+		"label": "Auto Publisher",
+		"description": "Automatically publish messages posted in announcement channels."
+	},
+	"birthdays": {
+		"label": "Birthdays",
+		"description": "Announce birthdays in a channel.",
+		"placeholder": "Select a channel for birthdays"
+	},
+	"logging": {
+		"label": "Logging",
+		"description": "Log server events to a channel.",
+		"placeholder": "Select a channel for logs"
+	},
+	"welcome": {
+		"label": "Welcome",
+		"description": "Send a message when someone joins the server.",
+		"placeholder": "Select a channel for welcome messages"
+	},
+	"honeypot": {
+		"label": "Honey Pot",
+		"description": "Trap bots with a channel that kicks anyone who sends a message in it.",
+		"errors": {
+			"exists": "The honey pot channel already exists.",
+			"createFailed": "Failed to create the channel. Please make sure I have the correct permissions."
+		}
+	},
+	"confessions": {
+		"label": "Confessions",
+		"description": "Let members post confessions to a channel.",
+		"placeholder": "Select a channel for confessions",
+		"authorHeading": "**Author**",
+		"approvalHeading": "**Approval**",
+		"approvalChannelHeading": "**Approval channel**",
+		"approvalChannelPlaceholder": "Select a channel for confession approvals",
+		"anonymous": {
+			"label": "Anonymous",
+			"description": "Hide who wrote each confession."
+		},
+		"named": {
+			"label": "Show author",
+			"description": "Show who wrote each confession."
+		},
+		"required": {
+			"label": "Require approval",
+			"description": "Staff must approve confessions before they are posted."
+		},
+		"direct": {
+			"label": "Publish directly",
+			"description": "Post confessions as soon as they are submitted."
+		}
+	},
+	"starboard": {
+		"label": "Starboard",
+		"description": "Post to a channel once a message gets enough reactions.",
+		"placeholder": "Select a channel for starred messages",
+		"reactionsNeeded": "Reactions needed: **{{requirement}}**",
+		"emoji": "Emoji: {{emoji}}",
+		"countModal": {
+			"title": "Reactions Required",
+			"label": "How many reactions are required? (1-99)"
+		},
+		"emojiModal": {
+			"title": "Starboard Emoji",
+			"label": "Which emoji should be used?"
+		},
+		"errors": {
+			"count": "That must be a whole number between 1 and 99.",
+			"invalidEmoji": "That's not a valid emoji.",
+			"foreignEmoji": "That emoji is not from this server."
+		}
+	},
+	"tickets": {
+		"label": "Tickets",
+		"description": "Choose where tickets are created and who handles them.",
+		"sendPanel": "Send panel",
+		"categoryHeading": "**Category**",
+		"staffRoleHeading": "**Staff role**",
+		"transcriptHeading": "**Transcript channel**",
+		"categoryPlaceholder": "Select a category for tickets",
+		"staffRolePlaceholder": "Select a ticket staff role",
+		"transcriptPlaceholder": "Select a channel for ticket transcripts",
+		"panelModal": {
+			"title": "Send Ticket Panel",
+			"channel": "Channel",
+			"channelDescription": "Where should the ticket panel be posted?"
+		},
+		"cannotSend": "I can't send messages in that channel.",
+		"panelSent": "Ticket panel sent in {{channel}}."
+	},
+	"ticketPanel": {
+		"title": "Ticket",
+		"description": "Need help with something? Open a ticket by clicking the button below."
+	}
+}

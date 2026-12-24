@@ -1,0 +1,8 @@
+{
+	"added": "Blacklisted {{user}} from confessions.",
+	"addedWithReason": "Blacklisted {{user}} from confessions (reason: {{reason}}).",
+	"addFailed": "Failed to blacklist that user.",
+	"removed": "Removed {{user}} from the confession blacklist.",
+	"isBlacklisted": "{{user}} is blacklisted from confessions.",
+	"notBlacklisted": "{{user}} is not blacklisted."
+}

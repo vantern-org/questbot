@@ -1,0 +1,9 @@
+{
+	"noPermission": "No tienes permiso para gestionar apodos.",
+	"owner": "No puedes cambiar el apodo del propietario del servidor.",
+	"notManageable": "No puedo gestionar el apodo de este miembro.",
+	"blocked": "Ese apodo contiene una palabra bloqueada por este servidor.",
+	"set": "El apodo de <@{{userId}}> ahora es **{{nickname}}**.",
+	"reset": "Se ha restablecido el apodo de <@{{userId}}>.",
+	"failed": "No se ha podido actualizar el apodo de <@{{userId}}>."
+}

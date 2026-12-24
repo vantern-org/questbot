@@ -3,8 +3,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { Command } from '@sapphire/framework';
+import { t } from '#lib/i18n.js';
 import { infoEmbed } from '#utils/embeds.js';
-import { emojis } from "#utils/emojis.js";
+import { emojis } from '#utils/emojis.js';
 
 export class PingCommand extends Command {
 	public constructor(context: Command.LoaderContext, options: Command.Options) {
@@ -26,7 +27,14 @@ export class PingCommand extends Command {
 		await interaction.editReply({
 			embeds: [
 				infoEmbed(
-					`${emojis.server} Client: ${ping}ms\n${emojis.arrowRightLeft} Websocket: ${interaction.client.ws.ping}ms\n${emojis.stone} Shard: #${typeof shardId === 'number' ? shardId : 'N/A'}`,
+					t('commands/ping:stats', {
+						serverEmoji: emojis.server,
+						ping,
+						wsEmoji: emojis.arrowRightLeft,
+						wsPing: interaction.client.ws.ping,
+						shardEmoji: emojis.stone,
+						shard: typeof shardId === 'number' ? shardId : t('commands/ping:notAvailable'),
+					}),
 				),
 			],
 		});

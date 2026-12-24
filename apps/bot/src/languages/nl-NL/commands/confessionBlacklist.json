@@ -1,0 +1,8 @@
+{
+	"added": "{{user}} is nu gebannen van confessies.",
+	"addedWithReason": "{{user}} is nu gebannen van confessies (reden: {{reason}}).",
+	"addFailed": "Die gebruiker kon niet worden gebannen van confessies.",
+	"removed": "De ban van {{user}} voor confessies is opgeheven.",
+	"isBlacklisted": "{{user}} is gebannen van confessies.",
+	"notBlacklisted": "{{user}} is niet gebannen van confessies."
+}

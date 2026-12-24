@@ -1,0 +1,33 @@
+{
+	"cannotReport": "This confession cannot be reported right now.",
+	"unavailable": "This confession is no longer available.",
+	"noModerators": "No bot moderators are configured.",
+	"reportModal": {
+		"title": "Report Confession",
+		"reason": "Reason"
+	},
+	"channelUnavailable": "The confession channel (<#{{channelId}}>) is no longer available.",
+	"messageMissing": "That confession no longer exists.",
+	"deleteButton": "Delete Confession",
+	"noContent": "No confession content was found.",
+	"report": {
+		"title": "Confession Reported",
+		"guild": "Guild",
+		"channel": "Channel",
+		"reportedBy": "Reported by",
+		"confessor": "Confessor",
+		"reason": "Reason",
+		"confession": "Confession",
+		"link": "Link"
+	},
+	"noModeratorsReached": "I could not contact any configured moderators.",
+	"reportSent": "Your report was sent to the bot moderators.",
+	"dmOnly": "This action can only be used from a moderator DM.",
+	"notModerator": "You are not configured as a bot moderator.",
+	"channelUnavailableCleaned": "The confession channel (<#{{channelId}}>) is no longer available, but the confession has been removed from records.",
+	"messageMissingCleaned": "That confession no longer exists, but the record has been cleaned up.",
+	"deletedDescription": "This confession was deleted by global moderators.",
+	"deletedThreadName": "confession-deleted",
+	"cannotUpdate": "I could not update the confession message.",
+	"markedDeleted": "Confession marked as deleted."
+}

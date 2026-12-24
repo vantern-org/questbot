@@ -1,0 +1,9 @@
+{
+	"cannotLock": "Este canal no se puede bloquear.",
+	"noPermission": "No tienes permiso para bloquear este canal.",
+	"lockedByLockdown": "Este canal ya está bloqueado por el bloqueo de todo el servidor.",
+	"alreadyLocked": "Este canal ya está bloqueado.",
+	"auditReason": "Bloqueado por {{tag}}",
+	"failed": "No se ha podido bloquear este canal.",
+	"success": "Canal bloqueado."
+}

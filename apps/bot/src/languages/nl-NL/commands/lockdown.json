@@ -1,0 +1,9 @@
+{
+	"noPermission": "Je hebt geen toestemming om deze server te sluiten.",
+	"alreadyLocked": "De server is al gesloten.",
+	"auditReason": "Lockdown door {{tag}}",
+	"success_one": "{{count}} kanaal gesloten.",
+	"success_other": "{{count}} kanalen gesloten.",
+	"skipped": "{{skipped}} kanalen overgeslagen die ik niet kon sluiten.",
+	"failed": "De server kon niet worden gesloten."
+}

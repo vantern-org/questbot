@@ -1,0 +1,6 @@
+{
+	"title": "Comandos",
+	"links": "Enlaces",
+	"linksValue": "Estado: https://status.vantern.org/\nServidor oficial de Discord: https://discord.gg/F4HYE8frK2\nDocumentación: https://docs.vantern.org/",
+	"line": "`/{{name}}` - {{description}}"
+}

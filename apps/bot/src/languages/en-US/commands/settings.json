@@ -1,0 +1,9 @@
+{
+	"serverPlaceholder": "Choose a module to configure",
+	"personalPlaceholder": "Choose a setting to configure",
+	"serverHeading": "Server settings",
+	"serverDescription": "Configure a module for this server.",
+	"personalHeading": "Personal settings",
+	"personalDescription": "Choose a setting to view or change for yourself.",
+	"closed": "Settings closed. Run `/settings` to open it again."
+}

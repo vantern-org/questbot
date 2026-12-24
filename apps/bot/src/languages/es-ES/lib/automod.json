@@ -1,0 +1,40 @@
+{
+	"actions": {
+		"delete": "Eliminar mensajes",
+		"kickDelete": "Expulsar + eliminar mensajes",
+		"banDelete": "Banear + eliminar mensajes"
+	},
+	"errors": {
+		"regexTooLong": "Los patrones regex no pueden tener más de 100 caracteres.",
+		"regexUnsafe": "Ese patrón podría causar problemas de rendimiento y no está permitido.",
+		"regexInvalid": "Ese patrón regex no es válido.",
+		"ruleLimit": "Un servidor solo puede tener {{max}} reglas de automod como máximo.",
+		"emptyPattern": "La palabra o el patrón no puede estar vacío.",
+		"duplicateWord": "Esa palabra o patrón ya está bloqueado en este servidor.",
+		"duplicateSpam": "Ya existen 2 reglas de spam en este servidor. Elimina una antes de añadir otra.",
+		"duplicateLinks": "Ya existe una regla de enlaces en este servidor. Elimínala antes de añadir otra."
+	},
+	"describe": {
+		"word": "Bloquear mensajes que contengan la palabra:  {{pattern}} ({{action}})",
+		"regex": "Bloquear mensajes que coincidan con el regex:  {{pattern}} ({{action}})",
+		"spamPerChannel": "Evitar el spam por canal, umbral de {{threshold}} mensajes cada 5 s ({{action}})",
+		"spamAllChannels": "Evitar el spam en todos los canales, umbral de {{threshold}} mensajes cada 5 s ({{action}})",
+		"links": "Bloquear mensajes que contengan enlaces ({{action}})"
+	},
+	"notices": {
+		"blocked": "<@{{userId}}>, {{reason}}",
+		"blockedWord": "¡esa palabra o frase no está permitida aquí!",
+		"blockedLink": "¡los enlaces no están permitidos aquí!",
+		"spam": "<@{{userId}}>, ¡más despacio! Tus mensajes recientes se han eliminado por spam."
+	},
+	"logTitles": {
+		"spam": "Spam",
+		"blockedWord": "Palabra bloqueada",
+		"blockedLink": "Enlace bloqueado"
+	},
+	"auditReasons": {
+		"spam": "Automod: regla de spam activada.",
+		"blockedWord": "Automod: regla de palabras bloqueadas activada.",
+		"blockedLink": "Automod: regla de enlaces bloqueados activada."
+	}
+}

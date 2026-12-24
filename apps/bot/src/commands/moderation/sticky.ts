@@ -13,6 +13,7 @@ import {
 	type SlashCommandSubcommandBuilder,
 } from 'discord.js';
 import { containsBlockedWord } from '#lib/automod.js';
+import { t } from '#lib/i18n.js';
 import { logger } from '#lib/logger.js';
 import { logEmbed, truncate } from '#lib/logging.js';
 import { getSticky, removeSticky, repostSticky, setSticky } from '#lib/sticky.js';
@@ -50,7 +51,7 @@ export class StickyCommand extends Command {
 	public override async chatInputRun(interaction: Command.ChatInputCommandInteraction) {
 		if (!interaction.inCachedGuild()) {
 			await interaction.reply({
-				embeds: [errorEmbed(`This command can only be used in a server.`)],
+				embeds: [errorEmbed(t('common:serverOnly'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -60,7 +61,7 @@ export class StickyCommand extends Command {
 
 		if (!channel?.isTextBased()) {
 			await interaction.reply({
-				embeds: [errorEmbed(`This channel cannot have a sticky message.`)],
+				embeds: [errorEmbed(t('commands/sticky:channelUnsupported'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -68,7 +69,7 @@ export class StickyCommand extends Command {
 
 		if (!channel.permissionsFor(interaction.member)?.has(PermissionsBitField.Flags.ManageChannels)) {
 			await interaction.reply({
-				embeds: [errorEmbed(`You do not have permission to manage this channel.`)],
+				embeds: [errorEmbed(t('commands/sticky:noPermission'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -87,7 +88,7 @@ export class StickyCommand extends Command {
 
 		if (!me || !channel.permissionsFor(me).has(PermissionsBitField.Flags.SendMessages)) {
 			await interaction.reply({
-				embeds: [errorEmbed(`I cannot send messages here.`)],
+				embeds: [errorEmbed(t('commands/sticky:cannotSend'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -97,7 +98,7 @@ export class StickyCommand extends Command {
 
 		if (!content) {
 			await interaction.reply({
-				embeds: [errorEmbed(`The sticky message cannot be empty.`)],
+				embeds: [errorEmbed(t('commands/sticky:empty'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -105,7 +106,7 @@ export class StickyCommand extends Command {
 
 		if (await containsBlockedWord(interaction.guildId, content)) {
 			await interaction.reply({
-				embeds: [errorEmbed(`That message contains a word blocked by this server.`)],
+				embeds: [errorEmbed(t('commands/sticky:blocked'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -116,25 +117,25 @@ export class StickyCommand extends Command {
 			await repostSticky(channel, sticky, true);
 
 			const logEntry = new EmbedBuilder()
-				.setTitle('Sticky Message Set')
+				.setTitle(t('logs:titles.stickySet'))
 				.setColor(0x77dd76)
 				.addFields(
-					{ name: 'Moderator', value: `<@${interaction.user.id}>`, inline: true },
-					{ name: 'Channel', value: channel.toString(), inline: true },
-					{ name: 'Message', value: truncate(content) || '-', inline: false }, // if this actually shows up as '-' then my security researcher would probably kill me and send me questbot's gh advisories
+					{ name: t('logs:fields.moderator'), value: `<@${interaction.user.id}>`, inline: true },
+					{ name: t('logs:fields.channel'), value: channel.toString(), inline: true },
+					{ name: t('logs:fields.message'), value: truncate(content) || '-', inline: false }, // if this actually shows up as '-' then my security researcher would probably kill me and send me questbot's gh advisories
 				)
 				.setTimestamp();
 
 			await logEmbed(interaction.guild, logEntry);
 
 			await interaction.reply({
-				embeds: [successEmbed(`Sticky message set for this channel.`)],
+				embeds: [successEmbed(t('commands/sticky:set'))],
 				flags: MessageFlags.Ephemeral,
 			});
 		} catch (error) {
 			logger.error(error);
 			await interaction.reply({
-				embeds: [errorEmbed(`Failed to set the sticky message for this channel.`)],
+				embeds: [errorEmbed(t('commands/sticky:setFailed'))],
 				flags: MessageFlags.Ephemeral,
 			});
 		}
@@ -147,7 +148,7 @@ export class StickyCommand extends Command {
 
 			if (!removed) {
 				await interaction.reply({
-					embeds: [infoEmbed(`There is no sticky message in this channel.`)],
+					embeds: [infoEmbed(t('commands/sticky:none'))],
 					flags: MessageFlags.Ephemeral,
 				});
 				return;
@@ -158,25 +159,25 @@ export class StickyCommand extends Command {
 			}
 
 			const logEntry = new EmbedBuilder()
-				.setTitle('Sticky Message Removed')
+				.setTitle(t('logs:titles.stickyRemoved'))
 				.setColor(0xff6962)
 				.addFields(
-					{ name: 'Moderator', value: `<@${interaction.user.id}>`, inline: true },
-					{ name: 'Channel', value: channel.toString(), inline: true },
-					{ name: 'Message', value: truncate(sticky?.stickyContent) || '-', inline: false },
+					{ name: t('logs:fields.moderator'), value: `<@${interaction.user.id}>`, inline: true },
+					{ name: t('logs:fields.channel'), value: channel.toString(), inline: true },
+					{ name: t('logs:fields.message'), value: truncate(sticky?.stickyContent) || '-', inline: false },
 				)
 				.setTimestamp();
 
 			await logEmbed(interaction.guild, logEntry);
 
 			await interaction.reply({
-				embeds: [successEmbed(`Sticky message removed from this channel.`)],
+				embeds: [successEmbed(t('commands/sticky:removed'))],
 				flags: MessageFlags.Ephemeral,
 			});
 		} catch (error) {
 			logger.error(error);
 			await interaction.reply({
-				embeds: [errorEmbed(`Failed to remove the sticky message from this channel.`)],
+				embeds: [errorEmbed(t('commands/sticky:removeFailed'))],
 				flags: MessageFlags.Ephemeral,
 			});
 		}

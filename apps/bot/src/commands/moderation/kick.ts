@@ -14,6 +14,7 @@ import {
 	type SlashCommandStringOption,
 	type SlashCommandUserOption,
 } from 'discord.js';
+import { t } from '#lib/i18n.js';
 import { logger } from '#lib/logger.js';
 import { runConfirmedAction } from '#utils/collectors.js';
 import { errorEmbed, infoEmbed, successEmbed } from '#utils/embeds.js';
@@ -41,7 +42,7 @@ export class KickCommand extends Command {
 	public override async chatInputRun(interaction: Command.ChatInputCommandInteraction) {
 		if (!interaction.inCachedGuild()) {
 			await interaction.reply({
-				embeds: [errorEmbed(`This command can only be used in a server.`)],
+				embeds: [errorEmbed(t('common:serverOnly'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -51,18 +52,18 @@ export class KickCommand extends Command {
 
 		if (!member.permissions.has(PermissionsBitField.Flags.KickMembers)) {
 			await interaction.reply({
-				embeds: [errorEmbed(`You do not have permission to kick members.`)],
+				embeds: [errorEmbed(t('commands/kick:noPermission'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
 		}
 
 		const targetMember = interaction.options.getMember('member');
-		const reason = interaction.options.getString('reason') ?? 'No reason provided';
+		const reason = interaction.options.getString('reason') ?? t('common:noReason');
 
 		if (!targetMember) {
 			await interaction.reply({
-				embeds: [errorEmbed(`That user is not in this server.`)],
+				embeds: [errorEmbed(t('common:notInServer'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -70,7 +71,7 @@ export class KickCommand extends Command {
 
 		if (targetMember.id === interaction.user.id) {
 			await interaction.reply({
-				embeds: [errorEmbed(`You cannot kick yourself.`)],
+				embeds: [errorEmbed(t('commands/kick:self'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -78,7 +79,7 @@ export class KickCommand extends Command {
 
 		if (targetMember.id === interaction.guild.ownerId) {
 			await interaction.reply({
-				embeds: [errorEmbed(`You cannot kick the server owner.`)],
+				embeds: [errorEmbed(t('commands/kick:owner'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -86,7 +87,7 @@ export class KickCommand extends Command {
 
 		if (member.roles.highest.position <= targetMember.roles.highest.position) {
 			await interaction.reply({
-				embeds: [errorEmbed(`You cannot moderate someone with a higher or equal role.`)],
+				embeds: [errorEmbed(t('common:higherRole'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -94,18 +95,24 @@ export class KickCommand extends Command {
 
 		if (!targetMember.kickable) {
 			await interaction.reply({
-				embeds: [errorEmbed(`I cannot kick this user.`)],
+				embeds: [errorEmbed(t('commands/kick:notKickable'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
 		}
 
-		const confirm = new ButtonBuilder().setCustomId('confirm').setLabel('Confirm Kick').setStyle(ButtonStyle.Danger);
-		const cancel = new ButtonBuilder().setCustomId('cancel').setLabel('Cancel').setStyle(ButtonStyle.Secondary);
+		const confirm = new ButtonBuilder()
+			.setCustomId('confirm')
+			.setLabel(t('commands/kick:confirmButton'))
+			.setStyle(ButtonStyle.Danger);
+		const cancel = new ButtonBuilder()
+			.setCustomId('cancel')
+			.setLabel(t('common:buttons.cancel'))
+			.setStyle(ButtonStyle.Secondary);
 		const row = new ActionRowBuilder<ButtonBuilder>().addComponents(cancel, confirm);
 
 		const response = await interaction.reply({
-			embeds: [infoEmbed(`Are you sure you want to kick <@${targetMember.user.id}> with reason: ${reason}?`)],
+			embeds: [infoEmbed(t('commands/kick:confirm', { userId: targetMember.user.id, reason }))],
 			allowedMentions: { parse: [], users: [targetMember.user.id] },
 			components: [row],
 			withResponse: true,
@@ -120,7 +127,7 @@ export class KickCommand extends Command {
 
 			if (!confirmation) {
 				await interaction.editReply({
-					embeds: [errorEmbed(`No response within a minute or errored.`)],
+					embeds: [errorEmbed(t('common:noResponse'))],
 					components: [],
 				});
 				return;
@@ -132,30 +139,24 @@ export class KickCommand extends Command {
 					interaction,
 					async () => {
 						await interaction.guild.members.kick(targetMember);
-						await targetMember
-							.send(`You have been kicked from **${interaction.guild.name}**.\nReason: ${reason}`)
-							.catch(() => {});
+						await targetMember.send(t('commands/kick:dm', { guild: interaction.guild.name, reason })).catch(() => {});
 					},
 					{
-						success: successEmbed(
-							`<@${targetMember.user.id}> has been kicked with reason: ${reason}\nYou must have had a real ick towards that person.`,
-						),
-						error: errorEmbed(
-							`Failed to kick <@${targetMember.user.id}> with reason: ${reason}\nYou must have had a real ick towards that person.`,
-						),
+						success: successEmbed(t('commands/kick:success', { userId: targetMember.user.id, reason })),
+						error: errorEmbed(t('commands/kick:failed', { userId: targetMember.user.id, reason })),
 						allowedMentions: { parse: [], users: [targetMember.user.id] },
 					},
 				);
 			} else if (confirmation.customId === 'cancel') {
 				await confirmation.update({
-					embeds: [infoEmbed(`Cancelled.`)],
+					embeds: [infoEmbed(t('common:cancelled'))],
 					components: [],
 				});
 			}
 		} catch (err) {
 			logger.error(err);
 			await interaction.editReply({
-				embeds: [errorEmbed(`No response within a minute or errored.`)],
+				embeds: [errorEmbed(t('common:noResponse'))],
 				components: [],
 			});
 		}

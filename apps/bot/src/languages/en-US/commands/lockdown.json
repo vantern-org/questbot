@@ -1,0 +1,9 @@
+{
+	"noPermission": "You do not have permission to lock down the server.",
+	"alreadyLocked": "The server is already locked down.",
+	"auditReason": "Lockdown by {{tag}}",
+	"success_one": "Locked {{count}} channel.",
+	"success_other": "Locked {{count}} channels.",
+	"skipped": "Skipped {{skipped}} I could not lock.",
+	"failed": "Failed to lock down this server."
+}

@@ -4,6 +4,7 @@
 
 import { Prisma, prisma } from '@questbot/database';
 import type { Client } from 'discord.js';
+import { t } from '#lib/i18n.js';
 import { getChannel } from '#utils/getChannel.js';
 import { getShardInfo, type ShardInfo, shardOwns } from '#utils/sharding.js';
 import {
@@ -85,8 +86,8 @@ export async function endGiveaway(client: Client, giveawayId: string): Promise<F
 
 	const ended = result.giveaway;
 	const content = ended.winnerIds.length
-		? `Congratulations ${formatWinnersLine(ended.winnerIds)}! You've won **${ended.prize}**!`
-		: `The giveaway for **${ended.prize}** ended with no entries.`;
+		? t('lib/giveaways:announce.won', { winners: formatWinnersLine(ended.winnerIds), prize: ended.prize })
+		: t('lib/giveaways:announce.noEntries', { prize: ended.prize });
 
 	await announceGiveawayOutcome(client, ended, content, ended.winnerIds);
 
@@ -102,7 +103,10 @@ export async function rerollGiveaway(
 	if (result.status !== 'rerolled') return result;
 
 	const giveaway = result.giveaway;
-	const content = `New winner(s) for **${giveaway.prize}**: ${formatWinnersLine(giveaway.winnerIds)}!`;
+	const content = t('lib/giveaways:announce.rerolled', {
+		prize: giveaway.prize,
+		winners: formatWinnersLine(giveaway.winnerIds),
+	});
 
 	await announceGiveawayOutcome(client, giveaway, content, giveaway.winnerIds);
 

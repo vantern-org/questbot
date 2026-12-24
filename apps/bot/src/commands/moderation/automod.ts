@@ -24,6 +24,7 @@ import {
 	AUTOMOD_ACTIONS,
 	type AutoModAction,
 	type AutoModRuleRow,
+	autoModActionLabel,
 	autoModDescription,
 	createLinksRule,
 	createSpamRule,
@@ -34,6 +35,7 @@ import {
 	InvalidRegexError,
 	removeAutoModRule,
 } from '#lib/automod.js';
+import { t } from '#lib/i18n.js';
 import { LimitError } from '#lib/limits.js';
 import { logger } from '#lib/logger.js';
 import { getSettings, updateSettings } from '#lib/settings.js';
@@ -42,17 +44,17 @@ import { errorEmbed, infoEmbed, successEmbed } from '#utils/embeds.js';
 import { promptForModalInput } from '#utils/modals.js';
 
 function timedOutEmbed() {
-	return errorEmbed(`Timed out waiting for a response.\n-#Run the command again.`);
+	return errorEmbed(t('common:timedOut'));
 }
 
 function cancelledEmbed() {
-	return infoEmbed(`Cancelled.`);
+	return infoEmbed(t('common:cancelled'));
 }
 
 async function promptForChoice(interaction: RepliableInteraction, menu: StringSelectMenuBuilder, promptText: string) {
 	const cancelButton = new ButtonBuilder()
 		.setCustomId('automodCancel')
-		.setLabel('Cancel')
+		.setLabel(t('common:buttons.cancel'))
 		.setStyle(ButtonStyle.Secondary);
 
 	const payload = {
@@ -89,18 +91,14 @@ async function promptForChoice(interaction: RepliableInteraction, menu: StringSe
 async function promptForAction(interaction: RepliableInteraction) {
 	const actionMenu = new StringSelectMenuBuilder()
 		.setCustomId('automodAction')
-		.setPlaceholder('Choose an action')
+		.setPlaceholder(t('commands/automod:actionPlaceholder'))
 		.addOptions(
-			Object.entries(AUTOMOD_ACTIONS).map(([action, label]) =>
-				new StringSelectMenuOptionBuilder().setLabel(label).setValue(action),
+			AUTOMOD_ACTIONS.map((action) =>
+				new StringSelectMenuOptionBuilder().setLabel(autoModActionLabel(action)).setValue(action),
 			),
 		);
 
-	const choice = await promptForChoice(
-		interaction,
-		actionMenu,
-		`Choose an action to take when this rule is triggered:`,
-	);
+	const choice = await promptForChoice(interaction, actionMenu, t('commands/automod:actionPrompt'));
 
 	if (!choice) return null;
 
@@ -191,7 +189,7 @@ export class AutoModCommand extends Command {
 	public override async chatInputRun(interaction: Command.ChatInputCommandInteraction) {
 		if (!interaction.inCachedGuild()) {
 			await interaction.reply({
-				embeds: [errorEmbed(`This command can only be used in a server.`)],
+				embeds: [errorEmbed(t('common:serverOnly'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -199,7 +197,7 @@ export class AutoModCommand extends Command {
 
 		if (!interaction.member.permissions.has(PermissionsBitField.Flags.ManageGuild)) {
 			await interaction.reply({
-				embeds: [errorEmbed(`You do not have permission to manage automod.`)],
+				embeds: [errorEmbed(t('commands/automod:noPermission'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -257,23 +255,19 @@ export class AutoModCommand extends Command {
 	private async handleAddWord(interaction: Command.ChatInputCommandInteraction<'cached'>) {
 		const methodMenu = new StringSelectMenuBuilder()
 			.setCustomId('automodWordMethod')
-			.setPlaceholder('Choose a filtering method')
+			.setPlaceholder(t('commands/automod:method.placeholder'))
 			.addOptions(
 				new StringSelectMenuOptionBuilder()
-					.setLabel('Word')
-					.setDescription('Block an exact word or phrase (recommended)')
+					.setLabel(t('commands/automod:method.word.label'))
+					.setDescription(t('commands/automod:method.word.description'))
 					.setValue('WORD'),
 				new StringSelectMenuOptionBuilder()
-					.setLabel('Regex')
-					.setDescription('Block messages matching a regex pattern')
+					.setLabel(t('commands/automod:method.regex.label'))
+					.setDescription(t('commands/automod:method.regex.description'))
 					.setValue('REGEX'),
 			);
 
-		const methodChoice = await promptForChoice(
-			interaction,
-			methodMenu,
-			`Choose a filtering method for this word rule:`,
-		);
+		const methodChoice = await promptForChoice(interaction, methodMenu, t('commands/automod:method.prompt'));
 
 		if (!methodChoice) return;
 
@@ -282,14 +276,18 @@ export class AutoModCommand extends Command {
 		const submitted = await promptForModalInput(
 			methodChoice,
 			'automodWordPatternModal',
-			method === 'REGEX' ? 'Regex Pattern' : 'Blocked Word',
-			method === 'REGEX' ? 'Which regex pattern should be blocked?' : 'Which word or phrase should be blocked?',
+			method === 'REGEX' ? t('commands/automod:wordModal.regexTitle') : t('commands/automod:wordModal.wordTitle'),
+			method === 'REGEX' ? t('commands/automod:wordModal.regexLabel') : t('commands/automod:wordModal.wordLabel'),
 			new TextInputBuilder()
 				.setCustomId('value')
 				.setStyle(TextInputStyle.Short)
 				.setRequired(true)
 				.setMaxLength(100)
-				.setPlaceholder(method === 'REGEX' ? 'regex pattern' : 'badword'),
+				.setPlaceholder(
+					method === 'REGEX'
+						? t('commands/automod:wordModal.regexPlaceholder')
+						: t('commands/automod:wordModal.wordPlaceholder'),
+				),
 		);
 
 		if (!submitted) {
@@ -301,7 +299,7 @@ export class AutoModCommand extends Command {
 
 		if (!pattern) {
 			await submitted.editReply({
-				embeds: [errorEmbed(`That can't be empty, try again.`)],
+				embeds: [errorEmbed(t('common:emptyInput'))],
 				components: [],
 			});
 			return;
@@ -328,19 +326,19 @@ export class AutoModCommand extends Command {
 	private async handleAddSpam(interaction: Command.ChatInputCommandInteraction<'cached'>) {
 		const rangeMenu = new StringSelectMenuBuilder()
 			.setCustomId('automodSpamRange')
-			.setPlaceholder('Choose a range')
+			.setPlaceholder(t('commands/automod:range.placeholder'))
 			.addOptions(
 				new StringSelectMenuOptionBuilder()
-					.setLabel('All Channels')
-					.setDescription('Count messages across all channels')
+					.setLabel(t('commands/automod:range.all.label'))
+					.setDescription(t('commands/automod:range.all.description'))
 					.setValue('ALL_CHANNELS'),
 				new StringSelectMenuOptionBuilder()
-					.setLabel('Per Channel')
-					.setDescription('Only count messages within a single channel')
+					.setLabel(t('commands/automod:range.perChannel.label'))
+					.setDescription(t('commands/automod:range.perChannel.description'))
 					.setValue('PER_CHANNEL'),
 			);
 
-		const rangeChoice = await promptForChoice(interaction, rangeMenu, `Choose a range for this spam rule:`);
+		const rangeChoice = await promptForChoice(interaction, rangeMenu, t('commands/automod:range.prompt'));
 
 		if (!rangeChoice) return;
 
@@ -349,14 +347,14 @@ export class AutoModCommand extends Command {
 		const submitted = await promptForModalInput(
 			rangeChoice,
 			'automodSpamThresholdModal',
-			'Message Threshold',
-			'How many messages every 5s triggers this?',
+			t('commands/automod:thresholdModal.title'),
+			t('commands/automod:thresholdModal.label'),
 			new TextInputBuilder()
 				.setCustomId('value')
 				.setStyle(TextInputStyle.Short)
 				.setRequired(true)
 				.setMaxLength(2)
-				.setPlaceholder('3-10'),
+				.setPlaceholder(t('commands/automod:thresholdModal.placeholder')),
 		);
 
 		if (!submitted) {
@@ -368,7 +366,7 @@ export class AutoModCommand extends Command {
 
 		if (!Number.isInteger(threshold) || threshold < 3 || threshold > 10) {
 			await submitted.editReply({
-				embeds: [errorEmbed(`That needs to be a whole number between 3 and 10, try again.`)],
+				embeds: [errorEmbed(t('commands/automod:thresholdInvalid'))],
 				components: [],
 			});
 			return;
@@ -405,7 +403,9 @@ export class AutoModCommand extends Command {
 		const description = autoModDescription(rule);
 		await this.sendResult(
 			interaction,
-			successEmbed(`Automod will now **${description[0].toLowerCase()}${description.slice(1)}**`), // we store the rule descriptions with a capital char so we just remove it here, looks better
+			successEmbed(
+				t('commands/automod:added', { description: `${description[0].toLowerCase()}${description.slice(1)}` }),
+			), // we store the rule descriptions with a capital char so we just remove it here, looks better
 		);
 	}
 
@@ -416,7 +416,7 @@ export class AutoModCommand extends Command {
 		}
 
 		logger.error(err);
-		await this.sendResult(interaction, errorEmbed(`Failed to add that automod rule.`));
+		await this.sendResult(interaction, errorEmbed(t('commands/automod:addFailed')));
 	}
 
 	private async handleList(interaction: Command.ChatInputCommandInteraction<'cached'>) {
@@ -426,12 +426,12 @@ export class AutoModCommand extends Command {
 		]);
 
 		const exclusionLine = settings.automodExemptRoleId
-			? `**Exclusion role:** <@&${settings.automodExemptRoleId}>\n\n`
+			? t('commands/automod:exclusionLine', { roleId: settings.automodExemptRoleId })
 			: '';
 
 		if (rules.length === 0) {
 			await interaction.reply({
-				embeds: [infoEmbed(`${exclusionLine}No automod rules yet, add one with \`/automod add\`!`)],
+				embeds: [infoEmbed(t('commands/automod:noRules', { exclusionLine }))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -443,8 +443,10 @@ export class AutoModCommand extends Command {
 		const buildEmbed = (page: number) => {
 			const slice = rules.slice(page * 5, (page + 1) * 5);
 			const ruleList = slice.map((rule) => `${autoModDescription(rule)}`).join('\n');
-			const embed = infoEmbed(`${exclusionLine}${ruleList}`).setTitle('Automod Rules');
-			return totalPages > 1 ? embed.setFooter({ text: `Page ${page + 1} of ${totalPages}` }) : embed;
+			const embed = infoEmbed(`${exclusionLine}${ruleList}`).setTitle(t('commands/automod:listTitle'));
+			return totalPages > 1
+				? embed.setFooter({ text: t('common:page', { page: page + 1, total: totalPages }) })
+				: embed;
 		};
 
 		const buildRow = (page: number) =>
@@ -500,7 +502,7 @@ export class AutoModCommand extends Command {
 
 		if (!rule || rule.guildId !== interaction.guildId) {
 			await interaction.reply({
-				embeds: [errorEmbed(`That automod rule doesn't exist.`)],
+				embeds: [errorEmbed(t('commands/automod:notFound'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -511,7 +513,7 @@ export class AutoModCommand extends Command {
 		await interaction.reply({
 			embeds: [
 				successEmbed(
-					`Automod will no longer **${description[0].toLowerCase()}${description.slice(1)}**`, // we store the rule descriptions with a capital char so we just remove it here, looks better
+					t('commands/automod:removed', { description: `${description[0].toLowerCase()}${description.slice(1)}` }), // we store the rule descriptions with a capital char so we just remove it here, looks better
 				),
 			],
 			flags: MessageFlags.Ephemeral,
@@ -526,7 +528,7 @@ export class AutoModCommand extends Command {
 		if (!role) {
 			if (!settings.automodExemptRoleId) {
 				await interaction.reply({
-					embeds: [infoEmbed(`There is no automod exclusion role set.`)],
+					embeds: [infoEmbed(t('commands/automod:noExclusion'))],
 					flags: MessageFlags.Ephemeral,
 				});
 				return;
@@ -534,7 +536,7 @@ export class AutoModCommand extends Command {
 
 			await updateSettings(interaction.guildId, interaction.guild.name, { automodExemptRoleId: null });
 			await interaction.reply({
-				embeds: [successEmbed(`Automod exclusion role cleared.`)],
+				embeds: [successEmbed(t('commands/automod:exclusionCleared'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -548,7 +550,9 @@ export class AutoModCommand extends Command {
 		await interaction.reply({
 			embeds: [
 				successEmbed(
-					`<@&${role.id}> is ${clearing ? 'no longer excluded from automod' : 'now excluded from all automod rules'}.`,
+					clearing
+						? t('commands/automod:exclusionRemoved', { roleId: role.id })
+						: t('commands/automod:exclusionSet', { roleId: role.id }),
 				),
 			],
 			flags: MessageFlags.Ephemeral,

@@ -1,0 +1,11 @@
+{
+	"channelLocked": {
+		"title": "Channel Locked",
+		"description": "This channel has been locked by server administrators."
+	},
+	"serverLocked": {
+		"title": "Lockdown",
+		"description": "The server has been locked by server administrators.",
+		"footer": "This affects all channels everyone can speak in."
+	}
+}

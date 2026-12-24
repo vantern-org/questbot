@@ -13,16 +13,15 @@ import {
 	TextInputStyle,
 } from 'discord.js';
 import ms, { type StringValue } from 'ms';
+import { t } from '#lib/i18n.js';
 import { scheduleReminder } from '#lib/reminderScheduler.js';
 import { snoozeReminder } from '#lib/reminders.js';
 
-const SNOOZE_PRESETS = [
-	{ label: '5 minutes', value: '5m' },
-	{ label: '15 minutes', value: '15m' },
-	{ label: '1 hour', value: '1h' },
-	{ label: '3 hours', value: '3h' },
-	{ label: '1 day', value: '1d' },
-];
+const SNOOZE_PRESETS = ['5m', '15m', '1h', '3h', '1d'] as const;
+
+function snoozePresets() {
+	return SNOOZE_PRESETS.map((value) => ({ label: t(`handlers/snooze:presets.${value}`), value }));
+}
 
 interface SnoozeTarget {
 	reminderId: string;
@@ -47,7 +46,7 @@ export class ReminderSnoozeHandler extends InteractionHandler {
 	public async run(interaction: ButtonInteraction, { reminderId, userId }: SnoozeTarget) {
 		if (interaction.user.id !== userId) {
 			await interaction.reply({
-				content: `You can't snooze others' reminders.`,
+				content: t('handlers/snooze:notYours'),
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -57,20 +56,20 @@ export class ReminderSnoozeHandler extends InteractionHandler {
 		await interaction.showModal(
 			new ModalBuilder()
 				.setCustomId(modalId)
-				.setTitle('Snooze reminder')
+				.setTitle(t('handlers/snooze:modal.title'))
 				.addLabelComponents(
 					new LabelBuilder()
-						.setLabel('Snooze for')
+						.setLabel(t('handlers/snooze:modal.snoozeFor'))
 						.setStringSelectMenuComponent(
-							new StringSelectMenuBuilder().setCustomId('duration').setRequired(false).addOptions(SNOOZE_PRESETS),
+							new StringSelectMenuBuilder().setCustomId('duration').setRequired(false).addOptions(snoozePresets()),
 						),
 					new LabelBuilder()
-						.setLabel('Or a custom duration (max 7d)')
+						.setLabel(t('handlers/snooze:modal.custom'))
 						.setTextInputComponent(
 							new TextInputBuilder()
 								.setCustomId('custom')
 								.setStyle(TextInputStyle.Short)
-								.setPlaceholder('2.5h')
+								.setPlaceholder(t('handlers/snooze:modal.customPlaceholder'))
 								.setMaxLength(20)
 								.setRequired(false),
 						),
@@ -90,7 +89,7 @@ export class ReminderSnoozeHandler extends InteractionHandler {
 		// 7d max duration
 		if (!duration || duration < 0 || duration > 604_800_000) {
 			await submitted.reply({
-				content: `Pick a preset or enter a duration up to 7d.`,
+				content: t('handlers/snooze:invalidDuration'),
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -101,7 +100,7 @@ export class ReminderSnoozeHandler extends InteractionHandler {
 		if (!reminder) {
 			await submitted.update({ components: [] });
 			await submitted.followUp({
-				content: `This reminder can no longer be snoozed.`,
+				content: t('handlers/snooze:expired'),
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -111,7 +110,7 @@ export class ReminderSnoozeHandler extends InteractionHandler {
 
 		const unix = Math.floor(remindAt.getTime() / 1000);
 		await submitted.update({
-			content: `${submitted.message.content}\n-# snoozed, reminding you again <t:${unix}:R>`,
+			content: t('handlers/snooze:snoozed', { content: submitted.message.content, unix }),
 			components: [],
 		});
 	}

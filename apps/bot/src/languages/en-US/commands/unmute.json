@@ -1,0 +1,9 @@
+{
+	"noPermission": "You do not have permission to unmute members.",
+	"notUnmutable": "I cannot unmute this user.",
+	"confirmButton": "Confirm Unmute",
+	"confirm": "Are you sure you want to unmute <@{{userId}}> with reason: {{reason}}?",
+	"dm": "You have been unmuted in **{{guild}}**.\nReason: {{reason}}",
+	"success": "<@{{userId}}> has been unmuted. Reason: {{reason}}",
+	"failed": "Failed to unmute <@{{userId}}> with reason: {{reason}}"
+}

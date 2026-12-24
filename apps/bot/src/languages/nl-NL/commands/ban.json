@@ -1,0 +1,12 @@
+{
+	"noPermission": "Je hebt geen toestemming om leden te bannen.",
+	"self": "Je kan jezelf niet bannen.",
+	"owner": "Je kan de server owner niet bannen.",
+	"notBannable": "Ik kan deze gebruiker niet bannen.",
+	"confirmButton": "Ban bevestigen",
+	"confirm": "Weet je zeker dat je <@{{userId}}> wilt bannen met reden: {{reason}}?",
+	"dm": "Je bent gebannen van **{{guild}}**.\nReden: {{reason}}",
+	"dmExpires": "Je bent gebannen van **{{guild}}**.\nReden: {{reason}}\nVerloopt: <t:{{unix}}:R>",
+	"success": "<@{{userId}}> is gebannen met reden: {{reason}}",
+	"failed": "<@{{userId}}> kon niet worden gebannen met reden: {{reason}}"
+}

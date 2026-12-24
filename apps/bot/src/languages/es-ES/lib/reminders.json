@@ -1,0 +1,4 @@
+{
+	"limit": "Solo puedes tener 5 recordatorios como máximo.",
+	"fired": "<@{{userId}}> recordatorio:\n{{message}}"
+}

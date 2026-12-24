@@ -1,0 +1,8 @@
+{
+	"title": "🍯 Honey Pot",
+	"description": "**NO ENVÍES MENSAJES AQUÍ**",
+	"footer": "Se te expulsará si envías un mensaje aquí.",
+	"auditReason": "Honey Pot: {{tag}} ha enviado un mensaje en #{{channel}}.",
+	"actionKick": "Expulsar + eliminar mensajes",
+	"actionDelete": "Eliminar mensajes"
+}

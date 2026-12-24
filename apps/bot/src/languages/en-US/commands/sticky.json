@@ -1,0 +1,12 @@
+{
+	"channelUnsupported": "This channel cannot have a sticky message.",
+	"noPermission": "You do not have permission to manage this channel.",
+	"cannotSend": "I cannot send messages here.",
+	"empty": "The sticky message cannot be empty.",
+	"blocked": "That message contains a word blocked by this server.",
+	"set": "Sticky message set for this channel.",
+	"setFailed": "Failed to set the sticky message for this channel.",
+	"none": "There is no sticky message in this channel.",
+	"removed": "Sticky message removed from this channel.",
+	"removeFailed": "Failed to remove the sticky message from this channel."
+}

@@ -1,0 +1,9 @@
+{
+	"cannotUnlock": "Dit kanaal kan niet worden geopend.",
+	"noPermission": "Je hebt geen toestemming om dit kanaal te openen.",
+	"lockedByLockdown": "Dit kanaal is gesloten door de serverbrede lockdown. Gebruik `/unlockdown` om de server uit lockdown te halen.",
+	"notLocked": "Dit kanaal is niet gesloten.",
+	"auditReason": "Geopend door {{tag}}",
+	"failed": "Dit kanaal kon niet worden geopend.",
+	"success": "Kanaal geopend."
+}

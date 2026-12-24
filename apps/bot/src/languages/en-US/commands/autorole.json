@@ -1,0 +1,12 @@
+{
+	"noPermission": "You do not have permission to configure auto roles.",
+	"roleTooHigh": "You can only configure auto roles for roles below your highest role.",
+	"added": "Added auto role {{role}} (Bot Role: {{botRole}}).",
+	"duplicate": "That role is already an auto role in this server.",
+	"notFound": "That auto role no longer exists.",
+	"removed": "Removed auto role for <@&{{roleId}}>.",
+	"none": "There are no auto roles set up in this server.",
+	"unknownRole": "Unknown Role ({{roleId}})",
+	"botRoleSuffix": " (Bot Role)",
+	"listHeader": "**Auto Roles** (Page {{page}}/{{total}}):\n{{list}}"
+}

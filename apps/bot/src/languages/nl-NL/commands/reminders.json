@@ -1,0 +1,6 @@
+{
+	"none": "Je hebt geen actieve reminders.",
+	"noneInServer": "Je hebt geen actieve reminders in deze server.",
+	"line": "<t:{{unix}}:R> | {{message}}\n `{{id}}`",
+	"header": "Je reminders:\n{{lines}}"
+}

@@ -13,6 +13,7 @@ import {
 	type TextChannel,
 	type User,
 } from 'discord.js';
+import { t } from '#lib/i18n.js';
 import { Colors } from '#utils/embeds.js';
 import { type ShardInfo, shardOwns } from '#utils/sharding.js';
 
@@ -95,7 +96,7 @@ export type PendingConfession = Prisma.PendingConfessionModel;
 type ConfessionInput = { content: string; creator: User; anonymous: boolean };
 
 export async function publishConfession(channel: TextChannel, options: ConfessionInput): Promise<Message<true>> {
-	const embed = new EmbedBuilder().setTitle('Confession').setDescription(options.content).setTimestamp();
+	const embed = new EmbedBuilder().setTitle(t('lib/confessions:title')).setDescription(options.content).setTimestamp();
 
 	if (!options.anonymous) {
 		embed.setAuthor({ name: options.creator.displayName, iconURL: options.creator.displayAvatarURL() });
@@ -106,7 +107,8 @@ export async function publishConfession(channel: TextChannel, options: Confessio
 	let thread: PublicThreadChannel<false>;
 
 	try {
-		const threadName = options.content.replace(/\s+/g, ' ').slice(0, 20).toLowerCase() || 'confession';
+		const threadName =
+			options.content.replace(/\s+/g, ' ').slice(0, 20).toLowerCase() || t('lib/confessions:threadFallback');
 		thread = await message.startThread({ name: threadName });
 	} catch (error) {
 		await message.delete().catch(() => null);
@@ -115,7 +117,7 @@ export async function publishConfession(channel: TextChannel, options: Confessio
 
 	const reportButton = new ButtonBuilder()
 		.setCustomId(`report-confession:${message.id}`)
-		.setLabel('Report')
+		.setLabel(t('common:buttons.report'))
 		.setStyle(ButtonStyle.Danger);
 
 	try {
@@ -139,18 +141,21 @@ export async function publishConfession(channel: TextChannel, options: Confessio
 
 export async function submitConfessionForApproval(channel: TextChannel, options: ConfessionInput) {
 	const embed = new EmbedBuilder()
-		.setTitle('Pending Confession')
+		.setTitle(t('lib/confessions:pendingTitle'))
 		.setDescription(options.content)
 		.addFields({
-			name: 'Author',
-			value: options.anonymous ? 'Anonymous' : `<@${options.creator.id}> (${options.creator.id})`,
+			name: t('logs:fields.author'),
+			value: options.anonymous ? t('lib/confessions:anonymous') : `<@${options.creator.id}> (${options.creator.id})`,
 		})
 		.setColor(Colors.info)
 		.setTimestamp();
 
 	const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
-		new ButtonBuilder().setCustomId('approve-confession').setLabel('Approve').setStyle(ButtonStyle.Success),
-		new ButtonBuilder().setCustomId('deny-confession').setLabel('Deny').setStyle(ButtonStyle.Danger),
+		new ButtonBuilder()
+			.setCustomId('approve-confession')
+			.setLabel(t('common:buttons.approve'))
+			.setStyle(ButtonStyle.Success),
+		new ButtonBuilder().setCustomId('deny-confession').setLabel(t('common:buttons.deny')).setStyle(ButtonStyle.Danger),
 	);
 
 	const message = await channel.send({ embeds: [embed], components: [row] });

@@ -1,0 +1,12 @@
+{
+	"noPermission": "Je hebt geen toestemming om auto rollen in te stellen.",
+	"roleTooHigh": "Je kan alleen auto rollen instellen voor rollen onder je hoogste rol.",
+	"added": "Auto rol {{role}} toegevoegd (Bot Rol: {{botRole}}).",
+	"duplicate": "Die rol is al een auto rol in deze server.",
+	"notFound": "Die auto rol bestaat niet meer.",
+	"removed": "Auto rol verwijderd voor <@&{{roleId}}>.",
+	"none": "Er zijn nog geen auto rollen ingesteld in deze server.",
+	"unknownRole": "Onbekende rol ({{roleId}})",
+	"botRoleSuffix": " (Bot Rol)",
+	"listHeader": "**Auto Rollen** (Pagina {{page}}/{{total}}):\n{{list}}"
+}

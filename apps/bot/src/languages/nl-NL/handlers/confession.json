@@ -1,0 +1,33 @@
+{
+	"cannotReport": "Deze confessie kan nu niet worden gerapporteerd.",
+	"unavailable": "Deze confessie is niet meer beschikbaar.",
+	"noModerators": "Er zijn geen botmoderators ingesteld.",
+	"reportModal": {
+		"title": "Confessie rapporteren",
+		"reason": "Reden"
+	},
+	"channelUnavailable": "Het confessiekanaal (<#{{channelId}}>) is niet meer beschikbaar.",
+	"messageMissing": "Die confessie bestaat niet meer.",
+	"deleteButton": "Confessie verwijderen",
+	"noContent": "Er is geen inhoud van de confessie gevonden.",
+	"report": {
+		"title": "Confessie gerapporteerd",
+		"guild": "Server",
+		"channel": "Kanaal",
+		"reportedBy": "Gerapporteerd door",
+		"confessor": "Auteur",
+		"reason": "Reden",
+		"confession": "Confessie",
+		"link": "Link"
+	},
+	"noModeratorsReached": "Ik kon geen van de ingestelde moderators bereiken.",
+	"reportSent": "Jouw rapport is verstuurd aan de botmoderators.",
+	"dmOnly": "Deze actie kan alleen worden gebruikt in een moderator-DM.",
+	"notModerator": "Jij bent niet ingesteld als botmoderator.",
+	"channelUnavailableCleaned": "Het confessiekanaal (<#{{channelId}}>) is niet meer beschikbaar, maar ik heb de confessie intern verwijderd.",
+	"messageMissingCleaned": "Die confessie bestaat niet meer, maar ik heb de confessie intern verwijderd.",
+	"deletedDescription": "Deze confessie is verwijderd door globale moderators.",
+	"deletedThreadName": "confessie-verwijderd",
+	"cannotUpdate": "Ik kon het confessiebericht niet bijwerken.",
+	"markedDeleted": "Confessie gemarkeerd als verwijderd."
+}

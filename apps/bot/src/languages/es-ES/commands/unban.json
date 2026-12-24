@@ -1,0 +1,9 @@
+{
+	"noPermission": "No tienes permiso para desbanear miembros.",
+	"notBanned": "Ese usuario no está baneado.",
+	"confirmButton": "Confirmar desbaneo",
+	"confirm": "¿Seguro que quieres desbanear a <@{{userId}}> con el motivo: {{reason}}?",
+	"dm": "Se te ha desbaneado de **{{guild}}**.\nMotivo: {{reason}}",
+	"success": "Se ha desbaneado a <@{{userId}}> con el motivo: {{reason}}",
+	"failed": "No se ha podido desbanear a <@{{userId}}> con el motivo: {{reason}}"
+}

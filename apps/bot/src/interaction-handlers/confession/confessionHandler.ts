@@ -17,6 +17,7 @@ import {
 	TextInputStyle,
 } from 'discord.js';
 import { getConfession, getModeratorIds, removeConfession } from '#lib/confessions.js';
+import { t } from '#lib/i18n.js';
 import { logger } from '#lib/logger.js';
 
 interface ParsedConfessionButton {
@@ -110,7 +111,7 @@ export class ConfessionButtonHandler extends InteractionHandler {
 	private async handleReportConfession(interaction: ButtonInteraction, parsed: ParsedConfessionButton) {
 		if (!interaction.inGuild() || !interaction.guild || !parsed.messageId) {
 			await interaction.reply({
-				content: `This confession cannot be reported right now.`,
+				content: t('handlers/confession:cannotReport'),
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -120,7 +121,7 @@ export class ConfessionButtonHandler extends InteractionHandler {
 
 		if (!context) {
 			await interaction.reply({
-				content: `This confession is no longer available.`,
+				content: t('handlers/confession:unavailable'),
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -130,7 +131,7 @@ export class ConfessionButtonHandler extends InteractionHandler {
 
 		if (moderators.length === 0) {
 			await interaction.reply({
-				content: `No bot moderators are configured.`,
+				content: t('handlers/confession:noModerators'),
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -138,9 +139,9 @@ export class ConfessionButtonHandler extends InteractionHandler {
 
 		const modal = createTextInputModal(
 			`report-confession-modal:${parsed.messageId}`,
-			'Report Confession',
+			t('handlers/confession:reportModal.title'),
 			'confession-report-reason',
-			'Reason',
+			t('handlers/confession:reportModal.reason'),
 		);
 
 		await interaction.showModal(modal);
@@ -165,7 +166,7 @@ export class ConfessionButtonHandler extends InteractionHandler {
 		if (!channel) {
 			logger.error('Confession channel fetch failed', { channelId: context.channelId, context });
 			await modalSubmit.editReply({
-				content: `The confession channel (<#${context.channelId}>) is no longer available.`,
+				content: t('handlers/confession:channelUnavailable', { channelId: context.channelId }),
 			});
 			return;
 		}
@@ -174,35 +175,35 @@ export class ConfessionButtonHandler extends InteractionHandler {
 
 		if (!message) {
 			await modalSubmit.editReply({
-				content: `That confession no longer exists.`,
+				content: t('handlers/confession:messageMissing'),
 			});
 			return;
 		}
 
 		const deleteButton = new ButtonBuilder()
 			.setCustomId(`delete-confession:${context.guildId}:${context.channelId}:${context.messageId}`)
-			.setLabel('Delete Confession')
+			.setLabel(t('handlers/confession:deleteButton'))
 			.setStyle(ButtonStyle.Danger);
 
-		const confessionText = message.embeds[0]?.description ?? 'No confession content was found.';
+		const confessionText = message.embeds[0]?.description ?? t('handlers/confession:noContent');
 		const link = `https://discord.com/channels/${context.guildId}/${context.channelId}/${context.messageId}`;
 
-		let confessorDisplay = 'Unknown';
+		let confessorDisplay = t('common:unknown');
 		if (context.creatorId) {
 			const confessorUser = await interaction.client.users.fetch(context.creatorId).catch(() => null);
 			confessorDisplay = confessorUser ? `${confessorUser.tag} (${confessorUser.id})` : context.creatorId;
 		}
 
 		const reportEmbed = new EmbedBuilder()
-			.setTitle('Confession Reported')
+			.setTitle(t('handlers/confession:report.title'))
 			.addFields(
-				{ name: 'Guild', value: `${interaction.guild.name} (${interaction.guild.id})` },
-				{ name: 'Channel', value: `<#${context.channelId}>` },
-				{ name: 'Reported by', value: `${modalSubmit.user.tag} (${modalSubmit.user.id})` },
-				{ name: 'Confessor', value: confessorDisplay },
-				{ name: 'Reason', value: reason },
-				{ name: 'Confession', value: confessionText.slice(0, 1024) },
-				{ name: 'Link', value: link },
+				{ name: t('handlers/confession:report.guild'), value: `${interaction.guild.name} (${interaction.guild.id})` },
+				{ name: t('handlers/confession:report.channel'), value: `<#${context.channelId}>` },
+				{ name: t('handlers/confession:report.reportedBy'), value: `${modalSubmit.user.tag} (${modalSubmit.user.id})` },
+				{ name: t('handlers/confession:report.confessor'), value: confessorDisplay },
+				{ name: t('handlers/confession:report.reason'), value: reason },
+				{ name: t('handlers/confession:report.confession'), value: confessionText.slice(0, 1024) },
+				{ name: t('handlers/confession:report.link'), value: link },
 			)
 			.setTimestamp();
 
@@ -214,13 +215,13 @@ export class ConfessionButtonHandler extends InteractionHandler {
 
 		if (!delivered) {
 			await modalSubmit.editReply({
-				content: `I could not contact any configured moderators.`,
+				content: t('handlers/confession:noModeratorsReached'),
 			});
 			return;
 		}
 
 		await modalSubmit.editReply({
-			content: `Your report was sent to the bot moderators.`,
+			content: t('handlers/confession:reportSent'),
 		});
 	}
 
@@ -238,7 +239,7 @@ export class ConfessionButtonHandler extends InteractionHandler {
 	private async handleDeleteConfession(interaction: ButtonInteraction, parsed: ParsedConfessionButton) {
 		if (interaction.inGuild() || !parsed.messageId) {
 			await interaction.reply({
-				content: `This action can only be used from a moderator DM.`,
+				content: t('handlers/confession:dmOnly'),
 			});
 			return;
 		}
@@ -247,7 +248,7 @@ export class ConfessionButtonHandler extends InteractionHandler {
 
 		if (!moderatorIds.includes(interaction.user.id)) {
 			await interaction.reply({
-				content: `You are not configured as a bot moderator.`,
+				content: t('handlers/confession:notModerator'),
 			});
 			return;
 		}
@@ -270,7 +271,7 @@ export class ConfessionButtonHandler extends InteractionHandler {
 
 		if (!context) {
 			await interaction.editReply({
-				content: `This confession is no longer available.`,
+				content: t('handlers/confession:unavailable'),
 			});
 			return;
 		}
@@ -287,7 +288,7 @@ export class ConfessionButtonHandler extends InteractionHandler {
 			await removeConfession(context.messageId);
 
 			await interaction.editReply({
-				content: `The confession channel (<#${context.channelId}>) is no longer available, but the confession has been removed from records.`,
+				content: t('handlers/confession:channelUnavailableCleaned', { channelId: context.channelId }),
 			});
 			return;
 		}
@@ -298,14 +299,14 @@ export class ConfessionButtonHandler extends InteractionHandler {
 			await removeConfession(context.messageId);
 
 			await interaction.editReply({
-				content: `That confession no longer exists, but the record has been cleaned up.`,
+				content: t('handlers/confession:messageMissingCleaned'),
 			});
 			return;
 		}
 
 		const deletedEmbed = new EmbedBuilder()
-			.setTitle('Confession')
-			.setDescription('This confession was deleted by global moderators.')
+			.setTitle(t('lib/confessions:title'))
+			.setDescription(t('handlers/confession:deletedDescription'))
 			.setColor(0xed4245)
 			.setTimestamp();
 
@@ -313,7 +314,7 @@ export class ConfessionButtonHandler extends InteractionHandler {
 			await message.edit({ embeds: [deletedEmbed], components: [] });
 		} catch {
 			await interaction.editReply({
-				content: `I could not update the confession message.`,
+				content: t('handlers/confession:cannotUpdate'),
 			});
 			return;
 		}
@@ -322,7 +323,7 @@ export class ConfessionButtonHandler extends InteractionHandler {
 			if (context.threadId) {
 				const thread = await interaction.client.channels.fetch(context.threadId).catch(() => null);
 				if (thread?.isThread()) {
-					await thread.setName('confession-deleted').catch(() => null);
+					await thread.setName(t('handlers/confession:deletedThreadName')).catch(() => null);
 				}
 			}
 		} catch (error) {
@@ -332,7 +333,7 @@ export class ConfessionButtonHandler extends InteractionHandler {
 		await removeConfession(context.messageId);
 
 		await interaction.editReply({
-			content: `Confession marked as deleted.`,
+			content: t('handlers/confession:markedDeleted'),
 		});
 	}
 }

@@ -40,20 +40,24 @@ export function toggleModule(options: ToggleModuleOptions): SettingsModule {
 
 		active: ({ settings }) => Boolean(settings[enabledKey]),
 
-		actions: ({ settings }) => [
-			toggleButton({ enable: actionId(id, 'enable'), disable: actionId(id, 'disable') }, Boolean(settings[enabledKey])),
+		actions: ({ settings, t }) => [
+			toggleButton(
+				t,
+				{ enable: actionId(id, 'enable'), disable: actionId(id, 'disable') },
+				Boolean(settings[enabledKey]),
+			),
 		],
 
-		body: ({ guild, settings }) => {
+		body: ({ guild, settings, t }) => {
 			if (!channel) return [];
 
 			return [
-				text('**Channel**'),
+				text(t('settingsModules:channelHeading')),
 				channelPicker(
 					actionId(id, 'channel'),
 					guild,
 					settings[channel.key] as string | null | undefined,
-					channel.placeholder,
+					t(channel.placeholder),
 					[ChannelType.GuildText],
 				),
 			];

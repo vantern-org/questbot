@@ -5,6 +5,7 @@
 import { Command } from '@sapphire/framework';
 import { AttachmentBuilder, type SlashCommandAttachmentOption, type SlashCommandStringOption } from 'discord.js';
 import sharp from 'sharp';
+import { t } from '#lib/i18n.js';
 import { readLimited, SafeFetchError, safeFetch } from '#lib/safeFetch.js';
 import { errorEmbed } from '#utils/embeds.js';
 
@@ -39,7 +40,7 @@ export class ToGifCommand extends Command {
 
 		if (!url && !file) {
 			await interaction.reply({
-				embeds: [errorEmbed(`Provide either an image URL or a file to convert.`)],
+				embeds: [errorEmbed(t('commands/toGif:missingInput'))],
 				ephemeral: true,
 			});
 			return;
@@ -47,7 +48,7 @@ export class ToGifCommand extends Command {
 
 		if (url && file) {
 			await interaction.reply({
-				embeds: [errorEmbed(`Provide either an image URL or file, not both.`)],
+				embeds: [errorEmbed(t('commands/toGif:bothInputs'))],
 				ephemeral: true,
 			});
 			return;
@@ -61,14 +62,19 @@ export class ToGifCommand extends Command {
 		try {
 			response = await safeFetch(sourceUrl);
 		} catch (err) {
-			const msg = err instanceof SafeFetchError ? err.message : `Failed to fetch the ${file ? 'file' : 'URL'}.`;
+			const msg =
+				err instanceof SafeFetchError
+					? err.message
+					: file
+						? t('commands/toGif:fetchFileFailed')
+						: t('commands/toGif:fetchUrlFailed');
 			await interaction.editReply({ embeds: [errorEmbed(msg)] });
 			return;
 		}
 
 		if (!response.ok) {
 			await interaction.editReply({
-				embeds: [errorEmbed(`Could not retrieve the image (HTTP ${response.status}).`)],
+				embeds: [errorEmbed(t('commands/toGif:httpError', { status: response.status }))],
 			});
 			return;
 		}
@@ -76,7 +82,7 @@ export class ToGifCommand extends Command {
 		const contentType = response.headers.get('content-type')?.split(';')[0].trim() ?? '';
 		if (!ALLOWED_TYPES.has(contentType)) {
 			await interaction.editReply({
-				embeds: [errorEmbed(`Only PNG, JPEG, and WEBP images are supported.`)],
+				embeds: [errorEmbed(t('commands/toGif:unsupportedType'))],
 			});
 			return;
 		}
@@ -84,7 +90,7 @@ export class ToGifCommand extends Command {
 		const contentLength = response.headers.get('content-length');
 		if (contentLength && parseInt(contentLength, 10) > MAX_SIZE) {
 			await interaction.editReply({
-				embeds: [errorEmbed(`Image exceeds the 8 MB size limit.`)],
+				embeds: [errorEmbed(t('commands/toGif:tooLarge'))],
 			});
 			return;
 		}
@@ -94,7 +100,7 @@ export class ToGifCommand extends Command {
 			inputBuffer = await readLimited(response, MAX_SIZE);
 		} catch {
 			await interaction.editReply({
-				embeds: [errorEmbed(`Image exceeds the 8 MB size limit.`)],
+				embeds: [errorEmbed(t('commands/toGif:tooLarge'))],
 			});
 			return;
 		}
@@ -107,7 +113,7 @@ export class ToGifCommand extends Command {
 				.toBuffer();
 		} catch {
 			await interaction.editReply({
-				embeds: [errorEmbed(`Failed to convert the image to GIF.`)],
+				embeds: [errorEmbed(t('commands/toGif:convertFailed'))],
 			});
 			return;
 		}

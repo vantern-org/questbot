@@ -9,6 +9,7 @@ import {
 	type ChatInputCommandInteraction,
 	EmbedBuilder,
 } from 'discord.js';
+import { t } from '#lib/i18n.js';
 import { Colors, errorEmbed } from '#utils/embeds.js';
 
 export const ASSET_SIZE = 4096; //* global size for fetching an asset from a user or server
@@ -27,10 +28,10 @@ export function assetMessage(name: string, id: string, url: string): AssetMessag
 		.setColor(Colors.info)
 		.setTitle(name)
 		.setImage(url)
-		.setFooter({ text: `ID: ${id}` });
+		.setFooter({ text: t('common:idFooter', { id }) });
 
 	const downloadRow = new ActionRowBuilder<ButtonBuilder>().addComponents(
-		new ButtonBuilder().setLabel('Download').setStyle(ButtonStyle.Link).setURL(url),
+		new ButtonBuilder().setLabel(t('common:buttons.download')).setStyle(ButtonStyle.Link).setURL(url),
 	);
 
 	return { embeds: [embed], components: [downloadRow] };

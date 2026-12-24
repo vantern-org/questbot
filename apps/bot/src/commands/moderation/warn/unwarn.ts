@@ -13,6 +13,7 @@ import {
 	PermissionsBitField,
 	type SlashCommandStringOption,
 } from 'discord.js';
+import { t } from '#lib/i18n.js';
 import { logger } from '#lib/logger.js';
 import { getWarn, removeWarn } from '#lib/warns.js';
 import { runConfirmedAction } from '#utils/collectors.js';
@@ -41,7 +42,7 @@ export class UnwarnCommand extends Command {
 	public override async chatInputRun(interaction: Command.ChatInputCommandInteraction) {
 		if (!interaction.inCachedGuild()) {
 			await interaction.reply({
-				embeds: [errorEmbed(`This command can only be used in a server.`)],
+				embeds: [errorEmbed(t('common:serverOnly'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -51,20 +52,20 @@ export class UnwarnCommand extends Command {
 
 		if (!member.permissions.has(PermissionsBitField.Flags.ModerateMembers)) {
 			await interaction.reply({
-				embeds: [errorEmbed(`You do not have permission to remove warns.`)],
+				embeds: [errorEmbed(t('commands/unwarn:noPermission'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
 		}
 
 		const warnId = interaction.options.getString('id', true);
-		const reason = interaction.options.getString('reason') ?? 'No reason provided';
+		const reason = interaction.options.getString('reason') ?? t('common:noReason');
 
 		const warn = await getWarn(warnId, interaction.guild.id);
 
 		if (!warn) {
 			await interaction.reply({
-				embeds: [errorEmbed(`No warn found with that ID in this server.`)],
+				embeds: [errorEmbed(t('commands/unwarn:notFound'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -72,7 +73,7 @@ export class UnwarnCommand extends Command {
 
 		if (warn.userId === interaction.user.id) {
 			await interaction.reply({
-				embeds: [errorEmbed(`You cannot remove your own warns.`)],
+				embeds: [errorEmbed(t('commands/unwarn:own'))],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
@@ -85,7 +86,7 @@ export class UnwarnCommand extends Command {
 		if (targetMember) {
 			if (targetMember.id === interaction.guild.ownerId) {
 				await interaction.reply({
-					embeds: [errorEmbed(`You cannot remove the server owner's warns.`)],
+					embeds: [errorEmbed(t('commands/unwarn:owner'))],
 					flags: MessageFlags.Ephemeral,
 				});
 				return;
@@ -93,21 +94,32 @@ export class UnwarnCommand extends Command {
 
 			if (member.roles.highest.position <= targetMember.roles.highest.position) {
 				await interaction.reply({
-					embeds: [errorEmbed(`You cannot moderate someone with a higher or equal role.`)],
+					embeds: [errorEmbed(t('common:higherRole'))],
 					flags: MessageFlags.Ephemeral,
 				});
 				return;
 			}
 		}
 
-		const confirm = new ButtonBuilder().setCustomId('confirm').setLabel('Confirm Unwarn').setStyle(ButtonStyle.Danger);
-		const cancel = new ButtonBuilder().setCustomId('cancel').setLabel('Cancel').setStyle(ButtonStyle.Secondary);
+		const confirm = new ButtonBuilder()
+			.setCustomId('confirm')
+			.setLabel(t('commands/unwarn:confirmButton'))
+			.setStyle(ButtonStyle.Danger);
+		const cancel = new ButtonBuilder()
+			.setCustomId('cancel')
+			.setLabel(t('common:buttons.cancel'))
+			.setStyle(ButtonStyle.Secondary);
 		const row = new ActionRowBuilder<ButtonBuilder>().addComponents(cancel, confirm);
 
 		const response = await interaction.reply({
 			embeds: [
 				infoEmbed(
-					`Are you sure you want to unwarn <@${warn.userId}> with reason: ${reason}?\nThey were warned for: ${warn.reason} <t:${Math.floor(warn.createdAt.getTime() / 1000)}:R>`,
+					t('commands/unwarn:confirm', {
+						userId: warn.userId,
+						reason,
+						warnReason: warn.reason,
+						unix: Math.floor(warn.createdAt.getTime() / 1000),
+					}),
 				),
 			],
 			allowedMentions: { parse: [], users: [warn.userId] },
@@ -124,7 +136,7 @@ export class UnwarnCommand extends Command {
 
 			if (!confirmation) {
 				await interaction.editReply({
-					embeds: [errorEmbed(`No response within a minute or errored.`)],
+					embeds: [errorEmbed(t('common:noResponse'))],
 					components: [],
 				});
 				return;
@@ -138,27 +150,25 @@ export class UnwarnCommand extends Command {
 						await removeWarn(warn.id);
 						const user = await interaction.client.users.fetch(warn.userId);
 						await user
-							.send(
-								`Your warn for ${warn.reason} in **${interaction.guild.name}** has been removed.\nReason: ${reason}`,
-							)
+							.send(t('commands/unwarn:dm', { warnReason: warn.reason, guild: interaction.guild.name, reason }))
 							.catch(() => {});
 					},
 					{
-						success: successEmbed(`\`${warn.id}\` has been removed from <@${warn.userId}>. Reason: ${reason}`),
-						error: errorEmbed(`Failed to remove warn \`${warn.id}\` from <@${warn.userId}>.`),
+						success: successEmbed(t('commands/unwarn:success', { warnId: warn.id, userId: warn.userId, reason })),
+						error: errorEmbed(t('commands/unwarn:failed', { warnId: warn.id, userId: warn.userId })),
 						allowedMentions: { parse: [], users: [warn.userId] },
 					},
 					(err) => logger.error(`Failed to remove warn ${warn.id}:`, err),
 				);
 			} else if (confirmation.customId === 'cancel') {
 				await confirmation.update({
-					embeds: [infoEmbed(`Cancelled.`)],
+					embeds: [infoEmbed(t('common:cancelled'))],
 					components: [],
 				});
 			}
 		} catch {
 			await interaction.editReply({
-				embeds: [errorEmbed(`No response within a minute or errored.`)],
+				embeds: [errorEmbed(t('common:noResponse'))],
 				components: [],
 			});
 		}

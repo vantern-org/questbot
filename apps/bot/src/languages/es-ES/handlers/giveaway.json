@@ -1,0 +1,5 @@
+{
+	"ended": "Este sorteo ha terminado.",
+	"entered": "¡Ya participas en el sorteo de **{{prize}}**!",
+	"left": "Has salido del sorteo de **{{prize}}**."
+}

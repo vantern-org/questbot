@@ -1,0 +1,12 @@
+{
+	"channelUnsupported": "Este canal no puede tener un mensaje fijo.",
+	"noPermission": "No tienes permiso para gestionar este canal.",
+	"cannotSend": "No puedo enviar mensajes aquí.",
+	"empty": "El mensaje fijo no puede estar vacío.",
+	"blocked": "Ese mensaje contiene una palabra bloqueada por este servidor.",
+	"set": "Mensaje fijo establecido en este canal.",
+	"setFailed": "No se ha podido establecer el mensaje fijo en este canal.",
+	"none": "No hay ningún mensaje fijo en este canal.",
+	"removed": "Mensaje fijo eliminado de este canal.",
+	"removeFailed": "No se ha podido eliminar el mensaje fijo de este canal."
+}

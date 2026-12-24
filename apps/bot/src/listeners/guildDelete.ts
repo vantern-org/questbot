@@ -5,6 +5,7 @@
 import { Listener } from '@sapphire/framework';
 import { EmbedBuilder, Events, type Guild } from 'discord.js';
 import { forgetAutoModRules } from '#lib/automod.js';
+import { t } from '#lib/i18n.js';
 import { softDeleteServer } from '#lib/servers.js';
 import { forgetSettings } from '#lib/settings.js';
 import { forgetStickies } from '#lib/sticky.js';
@@ -16,7 +17,7 @@ export class GuildDeleteListener extends Listener<typeof Events.GuildDelete> {
 
 	public async run(guild: Guild) {
 		await softDeleteServer(guild.id);
-		forgetSettings(guild.id);
+		await forgetSettings(guild.id);
 		forgetAutoModRules(guild.id);
 		forgetStickies(guild.id);
 
@@ -25,10 +26,8 @@ export class GuildDeleteListener extends Listener<typeof Events.GuildDelete> {
 
 		const embed = new EmbedBuilder()
 			.setColor(0xffffff)
-			.setTitle('Sorry to see you go!')
-			.setDescription(
-				`If you had any issues or have feedback, feel free to join the support server by using the \`/discord\` command.\n\nWe'd also appreciate it if you could fill out our feedback form at https://vantern.org/feedback/deletion. Thank you in advance!`,
-			);
+			.setTitle(t('listeners/guild:removed.title'))
+			.setDescription(t('listeners/guild:removed.description'));
 
 		await owner.send({ embeds: [embed] }).catch(() => null);
 	}

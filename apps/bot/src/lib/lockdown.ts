@@ -15,6 +15,7 @@ import {
 	type Role,
 	type ThreadChannel,
 } from 'discord.js';
+import { t } from '#lib/i18n.js';
 import { logger } from '#lib/logger.js';
 import { getSettings } from '#lib/settings.js';
 
@@ -63,7 +64,7 @@ function snapshotOverwrites(channel: LockdownChannel, everyone: Role): Overwrite
 
 //NOTE: we deliberately overwrite the permissions even if they are changed during lockdown
 function restoreValues(snapshot: Prisma.JsonValue | null): Partial<OverwriteValues> {
-    // rows locked before snapshots existed only touched send perms so leave thread perms alone
+	// rows locked before snapshots existed only touched send perms so leave thread perms alone
 	if (!snapshot || typeof snapshot !== 'object' || Array.isArray(snapshot)) {
 		return { SendMessages: null, SendMessagesInThreads: null };
 	}
@@ -118,9 +119,9 @@ export async function lockChannel(channel: LockableChannel, reason: string): Pro
 	}
 
 	const notice = new EmbedBuilder()
-		.setTitle('Channel Locked')
+		.setTitle(t('lib/lockdown:channelLocked.title'))
 		.setColor(0xff6962)
-		.setDescription('This channel has been locked by server administrators.');
+		.setDescription(t('lib/lockdown:channelLocked.description'));
 
 	const message = await channel.send({ embeds: [notice] }).catch((err) => {
 		logger.error(err);
@@ -185,10 +186,10 @@ export async function lockdownServer(guild: Guild, reason: string): Promise<Lock
 	});
 
 	const notice = new EmbedBuilder()
-		.setTitle('Lockdown')
+		.setTitle(t('lib/lockdown:serverLocked.title'))
 		.setColor(0xff6962)
-		.setDescription('The server has been locked by server administrators.')
-		.setFooter({ text: 'This affects all channels everyone can speak in.' });
+		.setDescription(t('lib/lockdown:serverLocked.description'))
+		.setFooter({ text: t('lib/lockdown:serverLocked.footer') });
 
 	const channels = await guild.channels.fetch();
 

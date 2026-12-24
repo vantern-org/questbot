@@ -12,6 +12,7 @@ import {
 	type SlashCommandUserOption,
 	type User,
 } from 'discord.js';
+import { t } from '#lib/i18n.js';
 import { Colors, errorEmbed } from '#utils/embeds.js';
 import { ASSET_SIZE, assetMessage, replyWithAsset, toUnix } from '#utils/profile.js';
 
@@ -26,12 +27,12 @@ function formatRoles(member: GuildMember): string {
 		.filter((role) => role.id !== member.guild.id)
 		.sorted((a, b) => b.position - a.position);
 
-	if (roles.size === 0) return 'None';
+	if (roles.size === 0) return t('commands/user:rolesNone');
 
 	const shown = [...roles.values()].slice(0, 15).map((role) => role.toString());
 	const remaining = roles.size - shown.length;
 
-	return remaining > 0 ? `${shown.join(' ')} +${remaining} more` : shown.join(' ');
+	return remaining > 0 ? t('commands/user:rolesMore', { roles: shown.join(' '), remaining }) : shown.join(' ');
 }
 
 export class UserCommand extends Command {
@@ -108,7 +109,7 @@ export class UserCommand extends Command {
 
 		if (!fetched) {
 			await interaction.editReply({
-				embeds: [errorEmbed(`Couldn't fetch that user, please try again.`)],
+				embeds: [errorEmbed(t('commands/user:fetchFailed'))],
 			});
 			return;
 		}
@@ -120,7 +121,7 @@ export class UserCommand extends Command {
 			fetched.displayName,
 			fetched.id,
 			bannerUrl,
-			`**${fetched.displayName}** doesn't have a banner!`,
+			t('commands/user:noBanner', { name: fetched.displayName }),
 		);
 	}
 
@@ -131,21 +132,23 @@ export class UserCommand extends Command {
 
 		const created = toUnix(user.createdTimestamp);
 		const lines = [
-			`**Username:** ${user.username}${user.bot ? ' (bot)' : ''}`,
-			`**Created:** <t:${created}:D> (<t:${created}:R>)`,
+			user.bot
+				? t('commands/user:info.usernameBot', { username: user.username })
+				: t('commands/user:info.username', { username: user.username }),
+			t('commands/user:info.created', { created }),
 		];
 
 		if (member?.nickname) {
-			lines.push(`**Nickname:** ${member.nickname}`);
+			lines.push(t('commands/user:info.nickname', { nickname: member.nickname }));
 		}
 
 		if (member?.joinedTimestamp) {
 			const joined = toUnix(member.joinedTimestamp);
-			lines.push(`**Joined:** <t:${joined}:D> (<t:${joined}:R>)`);
+			lines.push(t('commands/user:info.joined', { joined }));
 		}
 
 		if (member) {
-			lines.push(`**Roles:**\n${formatRoles(member)}`);
+			lines.push(t('commands/user:info.roles', { roles: formatRoles(member) }));
 		}
 
 		const embed = new EmbedBuilder()
@@ -153,7 +156,7 @@ export class UserCommand extends Command {
 			.setTitle(`${user.displayName}`)
 			.setThumbnail(user.displayAvatarURL({ size: ASSET_SIZE }))
 			.setDescription(lines.join('\n'))
-			.setFooter({ text: `ID: ${user.id}` });
+			.setFooter({ text: t('common:idFooter', { id: user.id }) });
 
 		await interaction.editReply({ embeds: [embed] });
 	}

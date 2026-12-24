@@ -1,0 +1,24 @@
+{
+	"errors": {
+		"alreadyEntered": "Ya participas en este sorteo.",
+		"notEntered": "No participas en este sorteo.",
+		"full": "Este sorteo está completo, ha alcanzado el máximo de participantes."
+	},
+	"noValidEntries": "No hay participantes válidos.",
+	"embed": {
+		"title": "Sorteo",
+		"endedTitle": "Sorteo terminado",
+		"prize": "**Premio:** {{prize}}",
+		"winnersList": "**Ganador(es):** {{winners}}",
+		"winnerCount": "**Ganadores:** {{count}}",
+		"ends": "**Termina:** <t:{{unix}}:R>",
+		"host": "**Organizado por:** <@{{hostId}}>",
+		"entries": "**Participantes:** {{entries}}",
+		"enterPrompt": "\n¡Haz clic en el botón de abajo para participar!"
+	},
+	"announce": {
+		"won": "¡Enhorabuena, {{winners}}! Premio: **{{prize}}**",
+		"noEntries": "El sorteo de **{{prize}}** ha terminado sin participantes.",
+		"rerolled": "Nuevo(s) ganador(es) de **{{prize}}**: ¡{{winners}}!"
+	}
+}

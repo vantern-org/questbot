@@ -1,0 +1,4 @@
+{
+	"invalid": "`{{location}}` is geen tijdzone... of ik ken hem niet. Probeer iets anders.",
+	"unknownOffset": "Onbekende tijdsverschuiving"
+}
