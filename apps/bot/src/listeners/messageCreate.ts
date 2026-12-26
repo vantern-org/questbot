@@ -10,6 +10,7 @@ import { isHaiku } from '#lib/haiku.js';
 import { enforceHoneypot } from '#lib/honeypot.js';
 import { t } from '#lib/i18n.js';
 import { logger } from '#lib/logger.js';
+import { storeMessage } from '#lib/messageStore.js';
 import { getSettings } from '#lib/settings.js';
 
 export class MessageCreateListener extends Listener<typeof Events.MessageCreate> {
@@ -26,6 +27,8 @@ export class MessageCreateListener extends Listener<typeof Events.MessageCreate>
 		// by doing this you ALLOW it to reply to bots haiku's such as ai bots writing one :D
 		const content = message.content.toLowerCase();
 		const settings = await getSettings(message.guild.id);
+
+		void storeMessage(message, settings); // settings is passed so it knows to store it or not
 
 		// nothing below will trigger as the message gets deleted
 		if (await enforceHoneypot(message, settings)) return;
