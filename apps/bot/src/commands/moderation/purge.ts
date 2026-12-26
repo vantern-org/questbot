@@ -3,10 +3,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { Command } from '@sapphire/framework';
-import { EmbedBuilder, MessageFlags, PermissionsBitField } from 'discord.js';
+import { AttachmentBuilder, EmbedBuilder, type Message, MessageFlags, PermissionsBitField } from 'discord.js';
 import { t } from '#lib/i18n.js';
 import { logger } from '#lib/logger.js';
 import { logEmbed } from '#lib/logging.js';
+import { formatTranscript } from '#lib/transcripts.js';
 import { errorEmbed, infoEmbed, successEmbed } from '#utils/embeds.js';
 
 export class PurgeCommand extends Command {
@@ -95,11 +96,13 @@ export class PurgeCommand extends Command {
 		await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 		await interaction.editReply({ embeds: [infoEmbed(t('commands/purge:purging', { amount }))] });
 
+		const deletedMessages: Message[] = [];
+		let failed = false;
+
 		try {
-			let deletedCount = 0;
 			let before: string | undefined;
 
-			while (deletedCount < amount) {
+			while (deletedMessages.length < amount) {
 				const messages = await channel.messages.fetch({
 					limit: 100,
 					...(before && { before }),
@@ -117,14 +120,14 @@ export class PurgeCommand extends Command {
 							(!user || message.author.id === user.id) &&
 							(!role || message.member?.roles.cache.has(role.id) === true),
 					)
-					.first(amount - deletedCount);
+					.first(amount - deletedMessages.length);
 
 				if (matches.length > 0) {
 					const deleted = await channel.bulkDelete(matches, true);
-					deletedCount += deleted.size;
+					deletedMessages.push(...matches.filter((message) => deleted.has(message.id)));
 
 					await interaction.editReply({
-						embeds: [infoEmbed(t('commands/purge:progress', { deleted: deletedCount, amount }))],
+						embeds: [infoEmbed(t('commands/purge:progress', { deleted: deletedMessages.length, amount }))],
 					});
 
 					if (deleted.size < matches.length) break;
@@ -132,27 +135,47 @@ export class PurgeCommand extends Command {
 
 				if (messages.size < 100) break;
 			}
+		} catch (err) {
+			logger.error(err);
+			failed = true;
+		}
 
+		if (!failed || deletedMessages.length > 0) {
 			const logEntry = new EmbedBuilder()
 				.setTitle(t('commands/purge:logTitle'))
 				.setColor(0xff6962)
 				.addFields(
 					{ name: t('logs:fields.moderator'), value: `<@${interaction.user.id}>`, inline: true },
 					{ name: t('logs:fields.channel'), value: channel.toString(), inline: true },
-					{ name: t('logs:fields.count'), value: `${deletedCount}`, inline: true },
+					{ name: t('logs:fields.count'), value: `${deletedMessages.length}`, inline: true },
 				)
 				.setTimestamp();
 
-			await logEmbed(interaction.guild, logEntry);
+			const files: AttachmentBuilder[] = [];
 
-			await interaction.editReply({
-				embeds: [successEmbed(t('commands/purge:success', { deleted: deletedCount }))],
-			});
-		} catch (err) {
-			logger.error(err);
-			await interaction.editReply({
-				embeds: [errorEmbed(t('commands/purge:failed'))],
-			});
+			if (deletedMessages.length > 0) {
+				const transcript = formatTranscript(
+					[
+						t('commands/purge:transcript.header', { channel: channel.name }),
+						t('commands/purge:transcript.purged', { date: new Date().toLocaleString() }),
+						t('commands/purge:transcript.moderator', { userId: interaction.user.id }),
+						t('commands/purge:transcript.count', { count: deletedMessages.length }),
+					],
+					deletedMessages.reverse(), // most recent message first
+				);
+
+				files.push(new AttachmentBuilder(Buffer.from(transcript), { name: `purge-${channel.name}-transcript.txt` }));
+			}
+
+			await logEmbed(interaction.guild, logEntry, files);
 		}
+
+		await interaction.editReply({
+			embeds: [
+				failed
+					? errorEmbed(t('commands/purge:failed'))
+					: successEmbed(t('commands/purge:success', { deleted: deletedMessages.length })),
+			],
+		});
 	}
 }

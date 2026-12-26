@@ -6,5 +6,11 @@
 	"progress": "{{deleted}}/{{amount}} mensajes eliminados.",
 	"logTitle": "Mensajes eliminados",
 	"success": "Se han eliminado {{deleted}} mensajes correctamente.",
-	"failed": "Se ha producido un error al eliminar los mensajes."
+	"failed": "Se ha producido un error al eliminar los mensajes.",
+	"transcript": {
+		"header": "Transcripción de la eliminación en #{{channel}}",
+		"purged": "Eliminados: {{date}}",
+		"moderator": "Moderador: <@{{userId}}>",
+		"count": "Mensajes: {{count}}"
+	}
 }
