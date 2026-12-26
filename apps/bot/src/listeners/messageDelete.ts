@@ -8,6 +8,7 @@ import { removeConfession, removePendingConfessions } from '#lib/confessions.js'
 import { deleteGiveawayByMessageId } from '#lib/giveaways.js';
 import { t } from '#lib/i18n.js';
 import { isLoggingChannel, logEmbed, truncate } from '#lib/logging.js';
+import { deleteStoredMessages, getImageUrls, getStoredMessage } from '#lib/messageStore.js';
 import { removeStarboardPostsByMessages } from '#lib/starboard.js';
 
 export class MessageDeleteListener extends Listener<typeof Events.MessageDelete> {
@@ -20,12 +21,15 @@ export class MessageDeleteListener extends Listener<typeof Events.MessageDelete>
 		if (!guild) return;
 		if (await isLoggingChannel(guild, message.channel?.id)) return;
 
-		const content = message instanceof Object ? (message as Message).content : undefined;
-		const imageUrls = [...message.attachments.values()]
-			.filter((attachment) => attachment.contentType?.startsWith('image/'))
-			.map((attachment) => attachment.url);
-		const contentParts = [content, ...imageUrls].filter(Boolean) as string[];
-		const contentValue = truncate(contentParts.join('\n'), 1024) || '-';
+		const stored = message.partial ? await getStoredMessage(message.id) : null;
+		await deleteStoredMessages([message.id]);
+
+		const authorId = message.author?.id ?? stored?.authorId;
+		const contentParts = [message.content ?? stored?.content, ...(stored?.imageUrls ?? getImageUrls(message))];
+		const contentValue =
+			message.partial && !stored
+				? t('logs:contentUnavailable')
+				: truncate(contentParts.filter(Boolean).join('\n'), 1024) || '-';
 
 		const embed = new EmbedBuilder()
 			.setTitle(t('logs:titles.messageDeleted'))
@@ -34,7 +38,7 @@ export class MessageDeleteListener extends Listener<typeof Events.MessageDelete>
 				{ name: t('logs:fields.channel'), value: message.channel?.toString() ?? t('common:unknown'), inline: true },
 				{
 					name: t('logs:fields.author'),
-					value: message.author ? `<@${message.author.id}>` : t('common:unknown'),
+					value: authorId ? `<@${authorId}>` : t('common:unknown'),
 					inline: true,
 				},
 				{ name: t('logs:fields.content'), value: contentValue },

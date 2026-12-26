@@ -24,6 +24,7 @@
 		"stickySet": "Sticky Bericht Geplaatst",
 		"stickyRemoved": "Sticky Bericht Verwijderd"
 	},
+	"contentUnavailable": "Inhoud niet beschikbaar",
 	"fields": {
 		"channel": "Kanaal",
 		"type": "Type",

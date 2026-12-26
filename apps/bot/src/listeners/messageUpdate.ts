@@ -5,7 +5,10 @@
 import { Listener } from '@sapphire/framework';
 import { EmbedBuilder, Events, type Message, type PartialMessage } from 'discord.js';
 import { t } from '#lib/i18n.js';
-import { isLoggingChannel, logEmbed, truncate } from '#lib/logging.js';
+import { logger } from '#lib/logger.js';
+import { logEmbed, truncate } from '#lib/logging.js';
+import { getImageUrls, getStoredMessage, storeMessage } from '#lib/messageStore.js';
+import { getSettings } from '#lib/settings.js';
 
 export class MessageUpdateListener extends Listener {
 	public constructor(context: Listener.LoaderContext, options: Listener.Options) {
@@ -22,24 +25,29 @@ export class MessageUpdateListener extends Listener {
 		// discord also sends out updates for embeds (and pins) so this will filter out those
 		if (!newMsg.editedTimestamp) return;
 
-		if (await isLoggingChannel(guild, newMsg.channel?.id ?? oldMsg?.channel?.id)) return;
+		const settings = await getSettings(guild.id).catch((err) => {
+			logger.error(err);
+			return null;
+		});
+		if (!settings?.loggingEnabled || newMsg.channelId === settings.loggingChannelId) return;
 
-		const oldContent = oldMsg?.content ?? '';
+		const stored = oldMsg.partial ? await getStoredMessage(newMsg.id) : null;
+		const isUnknown = oldMsg.partial && !stored;
+
+		// old message isn't in cache or store and the last edit was more than 30s ago
+		if (isUnknown && Date.now() - newMsg.editedTimestamp > 30_000) return;
+
+		const oldContent = oldMsg.content ?? stored?.content ?? '';
 		const newContent = newMsg.content ?? '';
 
-		if (oldContent === newContent) return;
+		if (!isUnknown && oldContent === newContent) return;
 
-		const oldImageUrls = [...(oldMsg?.attachments.values() ?? [])]
-			.filter((attachment) => attachment.contentType?.startsWith('image/'))
-			.map((attachment) => attachment.url);
-		const newImageUrls = [...newMsg.attachments.values()]
-			.filter((attachment) => attachment.contentType?.startsWith('image/'))
-			.map((attachment) => attachment.url);
+		await storeMessage(newMsg, settings);
 
-		const beforeParts = [oldMsg?.content, ...oldImageUrls].filter(Boolean) as string[];
-		const afterParts = [newMsg.content, ...newImageUrls].filter(Boolean) as string[];
+		const beforeParts = [oldContent, ...(stored?.imageUrls ?? getImageUrls(oldMsg))].filter(Boolean);
+		const afterParts = [newContent, ...getImageUrls(newMsg)].filter(Boolean);
 
-		const beforeValue = truncate(beforeParts.join('\n'), 1024) || '-';
+		const beforeValue = isUnknown ? t('logs:contentUnavailable') : truncate(beforeParts.join('\n'), 1024) || '-';
 		const afterValue = truncate(afterParts.join('\n'), 1024) || '-';
 		const authorId = newMsg.author?.id ?? oldMsg?.author?.id;
 

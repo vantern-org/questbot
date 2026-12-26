@@ -24,6 +24,7 @@
 		"stickySet": "Sticky Message Set",
 		"stickyRemoved": "Sticky Message Removed"
 	},
+	"contentUnavailable": "Content unavailable",
 	"fields": {
 		"channel": "Channel",
 		"type": "Type",

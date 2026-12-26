@@ -24,6 +24,7 @@
 		"stickySet": "Mensaje fijo establecido",
 		"stickyRemoved": "Mensaje fijo eliminado"
 	},
+	"contentUnavailable": "Contenido no disponible",
 	"fields": {
 		"channel": "Canal",
 		"type": "Tipo",

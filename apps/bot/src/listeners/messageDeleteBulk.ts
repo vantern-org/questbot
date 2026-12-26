@@ -8,6 +8,7 @@ import { removeConfessions, removePendingConfessions } from '#lib/confessions.js
 import { deleteGiveawaysByMessageIds } from '#lib/giveaways.js';
 import { t } from '#lib/i18n.js';
 import { isLoggingChannel, logEmbed } from '#lib/logging.js';
+import { deleteStoredMessages } from '#lib/messageStore.js';
 import { removeStarboardPostsByMessages } from '#lib/starboard.js';
 
 export class MessageDeleteBulkListener extends Listener {
@@ -32,6 +33,7 @@ export class MessageDeleteBulkListener extends Listener {
 			)
 			.setTimestamp();
 
+		await deleteStoredMessages([...messages.keys()]);
 		await removeConfessions([...messages.keys()]).catch(() => null);
 		await removePendingConfessions([...messages.keys()]).catch(() => null);
 		await deleteGiveawaysByMessageIds([...messages.keys()]).catch(() => null);
