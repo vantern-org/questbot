@@ -2,7 +2,7 @@
 // Copyright(C) 2026 Vantern
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { type AuditLogEvent, EmbedBuilder, type Guild, type User } from 'discord.js';
+import { type AttachmentBuilder, type AuditLogEvent, EmbedBuilder, type Guild, type User } from 'discord.js';
 import { t } from '#lib/i18n.js';
 import { logger } from '#lib/logger.js';
 import { getSettings, SETTING_LABELS, type ServerSettings } from '#lib/settings.js';
@@ -17,14 +17,20 @@ function formatSetting(key: keyof ServerSettings, value: ServerSettings[keyof Se
 	return String(value);
 }
 
-async function sendLog(guild: Guild, channelId: string, embed: EmbedBuilder) {
+async function sendLog(guild: Guild, channelId: string, embed: EmbedBuilder, files: AttachmentBuilder[] = []) {
 	const channel = await guild.channels.fetch(channelId).catch(() => null);
 	if (!channel?.isTextBased() || !channel.isSendable()) return;
 
-	await channel.send({ embeds: [embed] }).catch((err) => logger.error(err));
+	try {
+		await channel.send({ embeds: [embed], files });
+	} catch (err) {
+		logger.error(err);
+		// still log the embed if the upload was rejected
+		if (files.length > 0) await channel.send({ embeds: [embed] }).catch((err) => logger.error(err));
+	}
 }
 
-export async function logEmbed(guild: Guild, embed: EmbedBuilder) {
+export async function logEmbed(guild: Guild, embed: EmbedBuilder, files: AttachmentBuilder[] = []) {
 	const settings = await getSettings(guild.id).catch((err) => {
 		logger.error(err);
 		return null;
@@ -32,7 +38,7 @@ export async function logEmbed(guild: Guild, embed: EmbedBuilder) {
 
 	if (!settings?.loggingEnabled || !settings.loggingChannelId) return;
 
-	await sendLog(guild, settings.loggingChannelId, embed);
+	await sendLog(guild, settings.loggingChannelId, embed, files);
 }
 
 // used in settings.ts for all changes

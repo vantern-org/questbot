@@ -6,5 +6,11 @@
 	"progress": "Purged {{deleted}}/{{amount}} messages.",
 	"logTitle": "Purged",
 	"success": "Successfully purged {{deleted}} messages.",
-	"failed": "An error occurred while trying to purge messages."
+	"failed": "An error occurred while trying to purge messages.",
+	"transcript": {
+		"header": "Purge #{{channel}} Transcript",
+		"purged": "Purged: {{date}}",
+		"moderator": "Moderator: <@{{userId}}>",
+		"count": "Messages: {{count}}"
+	}
 }

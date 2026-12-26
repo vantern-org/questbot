@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { InteractionHandler, InteractionHandlerTypes } from '@sapphire/framework';
-import type { Attachment, ButtonInteraction, Message, TextChannel } from 'discord.js';
+import type { ButtonInteraction, Message, TextChannel } from 'discord.js';
 import {
 	ActionRowBuilder,
 	AttachmentBuilder,
@@ -20,6 +20,7 @@ import { t } from '#lib/i18n.js';
 import { logger } from '#lib/logger.js';
 import { getSettings } from '#lib/settings.js';
 import { getTicketId, removeTicket } from '#lib/tickets.js';
+import { formatTranscript } from '#lib/transcripts.js';
 
 async function generateTranscript(
 	channel: TextChannel,
@@ -39,30 +40,16 @@ async function generateTranscript(
 
 	const sortedMessages = Array.from(messages.values()).reverse();
 
-	let transcript = `${t('handlers/tickets:transcript.header', { number: ticket.ticketNumber, userId: ticket.userId })}\n`;
-	transcript += `${t('handlers/tickets:transcript.created', { date: ticket.createdAt.toLocaleString() })}\n`;
-	transcript += `${t('handlers/tickets:transcript.user', { userId: ticket.userId })}\n`;
+	const header = [
+		t('handlers/tickets:transcript.header', { number: ticket.ticketNumber, userId: ticket.userId }),
+		t('handlers/tickets:transcript.created', { date: ticket.createdAt.toLocaleString() }),
+		t('handlers/tickets:transcript.user', { userId: ticket.userId }),
+	];
 	if (ticket.reason) {
-		transcript += `${t('handlers/tickets:transcript.reason', { reason: ticket.reason })}\n`;
-	}
-	transcript += `${'='.repeat(50)}\n\n`;
-
-	for (const message of sortedMessages) {
-		const timestamp = message.createdAt.toLocaleString();
-		const author = message.author.tag;
-		const content = message.content || t('handlers/tickets:transcript.noText');
-
-		transcript += `[${timestamp}] ${author}: ${content}\n`;
-
-		if (message.attachments.size > 0) {
-			const urls = Array.from(message.attachments.values())
-				.map((a: Attachment) => a.url)
-				.join(', ');
-			transcript += `${t('handlers/tickets:transcript.attachments', { urls })}\n`;
-		}
+		header.push(t('handlers/tickets:transcript.reason', { reason: ticket.reason }));
 	}
 
-	return transcript;
+	return formatTranscript(header, sortedMessages);
 }
 
 export class ButtonHandler extends InteractionHandler {

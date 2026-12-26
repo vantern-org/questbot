@@ -6,5 +6,11 @@
 	"progress": "{{deleted}}/{{amount}} berichten verwijderd.",
 	"logTitle": "Berichten verwijderd",
 	"success": "{{deleted}} berichten succesvol verwijderd.",
-	"failed": "Er is een fout opgetreden bij het verwijderen van berichten."
+	"failed": "Er is een fout opgetreden bij het verwijderen van berichten.",
+	"transcript": {
+		"header": "Verwijderde berichten #{{channel}} transcript",
+		"purged": "Verwijderd: {{date}}",
+		"moderator": "Moderator: <@{{userId}}>",
+		"count": "Berichten: {{count}}"
+	}
 }
